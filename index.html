@@ -97,7 +97,7 @@
 </div>
 
 <h1>Telecomando Kiprim DC310S</h1>
-<div class="sub">Versione 6. Comanda l'alimentatore dalla porta USB, dal computer o dal tablet.</div>
+<div class="sub">Versione 7. Comanda l'alimentatore dalla porta USB, dal computer o dal tablet.</div>
 
 <!-- collegamento -->
 <div class="card">
@@ -803,7 +803,12 @@ class TrasportoWebUSB {
 }
 
 /* ---------- quale via usare ---------- */
-const suAndroid = /Android/i.test(navigator.userAgent);
+// Chrome sui tablet (per esempio Samsung) si presenta spesso in "modalità desktop", senza la parola
+// Android: allora lo riconosco da Linux + schermo touch, oppure dai dati della piattaforma.
+const uaTab = navigator.userAgent;
+const suAndroid = /Android/i.test(uaTab) ||
+  /android/i.test((navigator.userAgentData && navigator.userAgentData.platform) || '') ||
+  (/Linux/i.test(uaTab) && !/CrOS/i.test(uaTab) && navigator.maxTouchPoints > 1);
 const haSeriale = 'serial' in navigator, haUSB = 'usb' in navigator;
 let via = carica('kiprim3.via', 'auto');            // 'auto' | 'seriale' | 'usb'
 
@@ -1431,6 +1436,11 @@ async function collega() {
   } catch (e) {
     badge('non collegato', 'b-off');
     evento('collegamento non riuscito: ' + (e && e.message || e), 'er');
+    const v = viaScelta();
+    if (v === 'seriale' && haUSB && e && e.name === 'NotFoundError')
+      evento('se sei sul tablet: nel menu "Collegamento" scegli "USB diretto (tablet)" e riprova', 'wa');
+    else if (v === 'usb' && haSeriale && e && /claim|interface|access/i.test(e.message || ''))
+      evento('se sei sul computer: nel menu "Collegamento" scegli "porta seriale (computer)" e riprova', 'wa');
   }
 }
 
