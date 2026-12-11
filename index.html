@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Telecomando Kiprim DC310S</title>
+<meta name="theme-color" content="#0e1419">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230e1419'/%3E%3Cpath d='M34 8 L16 36 h12 l-4 20 L48 26 H34 z' fill='%232ec4b6'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0e1419; --panel:#161f27; --panel2:#1d2832; --line:#2a3845;
+    --txt:#e8eef4; --dim:#90a4b7; --accent:#2ec4b6; --warn:#ff9f1c; --off:#ff4d5e;
+  }
+  *{box-sizing:border-box}
+  html{overscroll-behavior:contain}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       padding:16px;max-width:880px;margin-inline:auto;padding-bottom:40px;
+       overscroll-behavior:contain;-webkit-text-size-adjust:100%}
+  h1{font-size:19px;margin:0 0 4px;font-weight:600}
+  .sub{color:var(--dim);font-size:13px;margin-bottom:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  button{font:inherit;font-weight:600;border:none;border-radius:11px;padding:14px 20px;
+         background:var(--accent);color:#06211e;cursor:pointer;min-height:52px}
+  button.ghost{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+  button:disabled{opacity:.4;cursor:default}
+  .big{flex:1;min-width:140px;font-size:17px}
+  .meas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center}
+  .meas>div{background:var(--panel2);border-radius:12px;padding:14px 6px}
+  .meas .v{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+  .meas .l{color:var(--dim);font-size:12px;margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
+  .meas.vecchi .v{opacity:.35;text-decoration:line-through}
+  #eta{color:var(--off);font-weight:700;font-size:14px;text-align:center;margin-top:10px;min-height:0}
+  label{display:block;color:var(--dim);font-size:12px;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+  input[type=number]{font:inherit;font-size:20px;width:100%;padding:12px;border-radius:11px;
+        border:1px solid var(--line);background:var(--panel2);color:var(--txt);font-variant-numeric:tabular-nums}
+  input[type=number].small{font-size:16px;padding:9px;width:92px}
+  input.sporco{border-color:var(--warn)}
+  .half{flex:1;min-width:130px}
+  .badge{display:inline-block;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.5px}
+  .b-on{background:#123a2e;color:#5ae3b4}
+  .b-off{background:#3a1a1f;color:#ff8d99}
+  .b-wait{background:#33301a;color:#ffd166}
+  .b-cv{background:#10303a;color:#7fd8ef}
+  .b-cc{background:#3a2a10;color:#ffc473}
+  .b-idle{background:var(--panel2);color:var(--dim)}
+  .registro{background:#0a0f13;border:1px solid var(--line);border-radius:11px;padding:12px;height:190px;overflow:auto;
+       font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;color:#b9c9d6}
+  .registro .tx{color:#79d0ff} .registro .rx{color:#8ce0b8}
+  .registro .er{color:#ff8d99} .registro .ok{color:#8ce0b8} .registro .wa{color:#ffd166}
+  details{margin-top:12px} summary{color:var(--dim);font-size:13px;cursor:pointer;padding:6px 0}
+  .note{font-size:13px;color:var(--dim);line-height:1.5}
+  .alert{border-left:4px solid var(--warn);background:#241d10;padding:12px 14px;border-radius:8px;
+         font-size:13.5px;line-height:1.55;margin-top:10px}
+  .alert.bad{border-color:var(--off);background:#2a1418}
+  #allarme{position:sticky;top:0;z-index:5;background:#7a0f1c;color:#fff;border-radius:12px;padding:14px 16px;
+           margin-bottom:14px;font-weight:600;line-height:1.45;display:flex;gap:12px;align-items:center}
+  #allarme[hidden]{display:none}
+  #allarme button{background:#fff;color:#7a0f1c;min-height:40px;padding:8px 14px;flex:none}
+  .statoUscita{text-align:center;font-weight:800;font-size:18px;letter-spacing:.5px;border-radius:11px;padding:12px;margin-bottom:12px}
+  .statoUscita.su{background:var(--off);color:#fff}
+  .statoUscita.giu{background:var(--panel2);color:var(--dim)}
+  .statoUscita.boh{background:#33301a;color:#ffd166}
+  .spegni{background:var(--off);color:#fff;font-size:20px;min-height:72px;flex:2;min-width:200px}
+  .accendi{font-size:17px;min-height:72px;flex:1;min-width:140px}
+  .conf{border:1px solid var(--warn);background:#241d10;border-radius:11px;padding:14px;margin-top:12px;line-height:1.5}
+  .conf .row{margin-top:10px}
+  .esito{margin-top:10px;font-size:14px;line-height:1.5;color:var(--dim)}
+  .esito.ok{color:#8ce0b8} .esito.er{color:#ff8d99;font-weight:600}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:999px;
+        padding:10px 14px;font-size:14px;min-height:0;font-weight:600}
+  .chip.save{border-color:var(--warn);color:var(--warn)}
+  .cnt{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center}
+  .cnt>div{background:var(--panel2);border-radius:12px;padding:12px 6px}
+  .cnt .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+  .cnt .l{color:var(--dim);font-size:11px;margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
+  .prot{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;font-size:14px}
+  .prot input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+  .prot label{margin:0;text-transform:none;letter-spacing:0;font-size:14px;color:var(--txt)}
+  canvas{width:100%;height:240px;display:block;background:#0a0f13;border:1px solid var(--line);border-radius:11px}
+  .legend{display:flex;gap:16px;font-size:12px;color:var(--dim);margin-top:8px;flex-wrap:wrap}
+  .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .hint{font-size:12.5px;color:var(--dim);margin-top:10px;line-height:1.5}
+  .wa{color:#ffd166}
+  .seg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .seg button{min-height:0;padding:9px 16px;font-size:14px;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:999px}
+  .seg button.sel{background:var(--accent);color:#06211e;border-color:var(--accent)}
+</style>
+</head>
+<body>
+
+<div id="allarme" hidden>
+  <div id="allarmeTesto" style="flex:1"></div>
+  <button id="btnMuto">Silenzia</button>
+</div>
+
+<h1>Telecomando Kiprim DC310S</h1>
+<div class="sub">Versione 6. Comanda l'alimentatore dalla porta USB, dal computer o dal tablet.</div>
+
+<!-- collegamento -->
+<div class="card">
+  <div class="row">
+    <button id="btnConn" class="big">Collega alimentatore</button>
+    <button id="btnDisc" class="ghost" disabled>Scollega</button>
+    <span id="state" class="badge b-off">non collegato</span>
+  </div>
+  <div class="row" style="margin-top:8px;font-size:14px">
+    <label for="via">Collegamento:</label>
+    <select id="via">
+      <option value="auto">automatico</option>
+      <option value="seriale">porta seriale (computer)</option>
+      <option value="usb">USB diretto (tablet)</option>
+    </select>
+    <span id="viaNota" style="color:#666"></span>
+  </div>
+  <div id="chiediScollega" class="conf" hidden>
+    L'uscita non risulta spenta. Scollegando, il telecomando smette di sorvegliarla.
+    <div class="row">
+      <button id="btnDiscSpegni">Spegni e scollega</button>
+      <button id="btnDiscLascia" class="ghost">Scollega e lascia accesa</button>
+      <button id="btnDiscAnnulla" class="ghost">Annulla</button>
+    </div>
+  </div>
+  <div id="ident" class="note" style="margin-top:12px"></div>
+  <div id="prot" class="note"></div>
+  <div id="nosup" class="alert" hidden></div>
+</div>
+
+<!-- misure -->
+<div class="card">
+  <div class="meas" id="meas">
+    <div><div class="v" id="mV">--.--</div><div class="l">Volt</div></div>
+    <div><div class="v" id="mA">-.---</div><div class="l">Ampere</div></div>
+    <div><div class="v" id="mW">--.-</div><div class="l">Watt</div></div>
+  </div>
+  <div id="eta"></div>
+  <div class="row" style="margin-top:12px;justify-content:center">
+    <span id="mode" class="badge b-idle" hidden></span>
+  </div>
+</div>
+
+<!-- uscita -->
+<div class="card">
+  <div id="statoUscita" class="statoUscita boh">non collegato</div>
+  <div class="row">
+    <button id="btnSpegni" class="spegni" disabled>SPEGNI</button>
+    <button id="btnAccendi" class="accendi" disabled>Accendi…</button>
+  </div>
+  <div id="confAccendi" class="conf" hidden>
+    <div id="confAccendiTesto"></div>
+    <div class="row">
+      <button id="btnAccSi">Conferma: accendi</button>
+      <button id="btnAccNo" class="ghost">Annulla</button>
+    </div>
+  </div>
+  <div id="esito" class="esito" hidden></div>
+  <div id="protMsg" class="alert bad" hidden></div>
+  <div class="note" style="margin-top:10px">
+    SPEGNI manda sempre e solo lo spegnimento, e poi controlla. Accendi rilegge prima i valori veri
+    dall'apparecchio e te li mostra. Guarda sempre cosa c'è attaccato ai morsetti.
+  </div>
+</div>
+
+<!-- impostazioni -->
+<div class="card">
+  <div class="row">
+    <div class="half">
+      <label for="setV">Tensione da impostare (V)</label>
+      <input id="setV" type="number" min="0" max="30" step="0.01" value="5.00" disabled>
+    </div>
+    <div class="half">
+      <label for="setA">Limite di corrente (A)</label>
+      <input id="setA" type="number" min="0" max="10" step="0.001" value="0.100" disabled>
+    </div>
+  </div>
+  <div id="notaSporchi" class="hint wa" hidden>Valori scritti ma non ancora applicati.</div>
+  <div id="veri" class="hint"></div>
+  <div class="row" style="margin-top:12px">
+    <button id="btnApply" class="big" disabled>Applica</button>
+    <button id="btnRead" class="ghost big" disabled>Rileggi dall'apparecchio</button>
+  </div>
+  <div id="confApplica" class="conf" hidden>
+    <div id="confApplicaTesto"></div>
+    <div class="row">
+      <button id="btnAppSi">Sì, alza la tensione</button>
+      <button id="btnAppNo" class="ghost">Annulla</button>
+    </div>
+  </div>
+  <div style="margin-top:16px">
+    <label>Memorie</label>
+    <div class="chips" id="chips"></div>
+    <button id="btnEditMem" class="ghost chip" style="margin-top:10px">Cambia una memoria</button>
+    <div class="hint" id="memHint">A uscita spenta una memoria imposta e applica. A uscita accesa riempie solo i campi.</div>
+  </div>
+</div>
+
+<!-- spegnimenti automatici -->
+<div class="card">
+  <label>Spegnimento automatico</label>
+  <div class="prot">
+    <input type="checkbox" id="pTimeOn"><label for="pTimeOn">dopo</label>
+    <input type="number" id="pTime" class="small" min="1" step="1" value="30"><span class="note">minuti di uscita accesa</span>
+  </div>
+  <div class="prot">
+    <input type="checkbox" id="pMahOn"><label for="pMahOn">dopo</label>
+    <input type="number" id="pMah" class="small" min="1" step="1" value="500"><span class="note">mAh erogati</span>
+  </div>
+  <div class="prot">
+    <input type="checkbox" id="pAmpOn"><label for="pAmpOn">se supera</label>
+    <input type="number" id="pAmp" class="small" min="0" step="0.01" value="1.00"><span class="note">ampere</span>
+  </div>
+  <div class="prot">
+    <input type="checkbox" id="pMinOn"><label for="pMinOn">se scende sotto</label>
+    <input type="number" id="pMin" class="small" min="0" step="0.01" value="0.10"><span class="note">ampere per 20 secondi (fine carica)</span>
+  </div>
+  <div id="limNo" class="alert bad" hidden>Una voce ha la spunta ma il valore è vuoto o non valido: così non protegge, e Accendi resta bloccato.</div>
+  <div class="hint">Questi spegnimenti vivono in questa pagina: funzionano solo finché resta aperta, in primo piano e collegata.
+    Se una voce è attiva e le misure smettono di arrivare per 10 secondi, la pagina prova a spegnere.
+    La protezione che resta anche senza pagina sono OVP e OCP dentro l'apparecchio.</div>
+</div>
+
+<!-- grafico -->
+<div class="card">
+  <label>Andamento</label>
+  <div class="seg" id="finestre">
+    <button data-s="600">10 minuti</button>
+    <button data-s="3600">1 ora</button>
+    <button data-s="21600">6 ore</button>
+    <button data-s="0">Tutto</button>
+  </div>
+  <canvas id="plot"></canvas>
+  <div class="legend">
+    <span><span class="sw" style="background:#2ec4b6"></span>Volt — da <span id="scaleV0">0</span> a <span id="scaleV">--</span> V</span>
+    <span><span class="sw" style="background:#ff9f1c"></span>Ampere — da 0 a <span id="scaleA">--</span> A</span>
+    <span id="durata"></span>
+  </div>
+  <div class="hint">«Tutto» mostra dall'inizio delle misure fino ad adesso, anche per molte ore: serve per vedere una carica intera.
+    Per una registrazione lunga tieni questa pagina in una finestra tutta sua e in vista: se la riduci a icona o la copri con un'altra scheda,
+    Chrome rallenta la pagina e nel grafico restano dei buchi.</div>
+</div>
+
+<!-- contatori -->
+<div class="card">
+  <div class="cnt">
+    <div><div class="v" id="cMah">0.0</div><div class="l" id="cMahL">mAh erogati</div></div>
+    <div><div class="v" id="cTime">00:00:00</div><div class="l">tempo acceso</div></div>
+    <div><div class="v" id="cWh">0.00</div><div class="l">Wh erogati</div></div>
+  </div>
+  <div id="cBuco" class="hint wa"></div>
+  <div class="row" style="margin-top:12px">
+    <button id="btnZero" class="ghost big">Azzera contatori</button>
+    <button id="btnCsv" class="ghost big">Scarica le misure (CSV)</button>
+  </div>
+  <div class="hint">I contatori si salvano ogni 5 secondi: se la pagina si ricarica, al ricollegamento ripartono da dov'erano.</div>
+</div>
+
+<!-- registri -->
+<div class="card">
+  <label>Cosa è successo</label>
+  <div id="eventi" class="registro"></div>
+  <details id="boxTraffico">
+    <summary>Comandi e risposte (per cercare un guasto)</summary>
+    <div id="traffico" class="registro"></div>
+  </details>
+</div>
+
+<script>
+/* =====================================================================
+   CUORE DEL PROGRAMMA — non tocca la pagina, si può provare da solo.
+   Tre strati:
+     Trasporto   = il cavo: apre, scrive byte, consegna byte, avvisa se cade
+     Linea       = la fila dei comandi: uno per volta, timeout, riallineamento,
+                   precedenza ai comandi urgenti
+     Apparecchio = i comandi del Kiprim, con la risposta già controllata
+   In fondo: passo() = contatori e spegnimenti automatici, senza schermo.
+   ===================================================================== */
+
+const NUM_RE = /^-?\d+(\.\d+)?$/;            // un numero e nient'altro
+const IDN_RE = /DC310S|KIPRIM|SPE\d|OWON/i;  // come si presenta l'apparecchio
+const pausa = ms => new Promise(r => setTimeout(r, ms));
+
+/* ------------------------------ LINEA ------------------------------ */
+
+class Linea {
+  constructor(trasporto, opz = {}) {
+    this.t = trasporto;
+    this.timeout      = opz.timeout      ?? 1000;  // attesa di una risposta
+    this.silenzio     = opz.silenzio     ?? 300;   // linea zitta prima di riallineare
+    this.assestamento = opz.assestamento ?? 80;    // dopo un'impostazione aspetto un eventuale ERR
+    this.timeoutIdn   = opz.timeoutIdn   ?? 2500;
+    this.onTraffico = opz.onTraffico || (() => {});
+    this.onEvento   = opz.onEvento   || (() => {});
+    this.onStato    = opz.onStato    || (() => {});   // 'ok' | 'perso' | 'chiuso'
+    this.fila = [];
+    this.occupata = false;
+    this.buf = '';
+    this.ultimoRx = 0;
+    this.attesa = null;          // chi sta aspettando la prossima riga
+    this.daRiallineare = false;  // la prossima domanda deve prima riallineare
+    this.errori = 0;
+    this.persa = false;
+    this.chiusa = false;
+    this.dec = new TextDecoder();
+    this.enc = new TextEncoder();
+    trasporto.onDati   = bytes  => this._dati(bytes);
+    trasporto.onChiuso = perche => this._chiuso(perche);
+  }
+
+  /* --- quello che usa il resto del programma --- */
+
+  // una domanda: aspetta UNA riga e la controlla con valida()
+  chiedi(cmd, valida, opz = {}) {
+    return this._accoda({tipo: 'chiedi', cmd, valida, timeout: opz.timeout, urgente: !!opz.urgente});
+  }
+
+  // un'impostazione: l'apparecchio non risponde niente, salvo ERR
+  imposta(cmd, opz = {}) {
+    return this._accoda({tipo: 'imposta', cmd, urgente: !!opz.urgente});
+  }
+
+  // scrive SUBITO, senza aspettare nemmeno il comando in corso.
+  // Serve solo per "output 0": non ha risposta, quindi non può sfasare niente.
+  subito(cmd) {
+    if (this.chiusa) return Promise.reject(new Error('porta chiusa'));
+    return this._scrivi(cmd);
+  }
+
+  chiudi() {
+    this.chiusa = true;
+    this._svuota('porta chiusa');
+  }
+
+  /* --- dentro --- */
+
+  _accoda(job) {
+    if (this.chiusa) return Promise.resolve({ok: false, perche: 'porta chiusa'});
+    return new Promise(res => {
+      job.res = res;
+      if (job.urgente) this.fila.unshift(job);   // i comandi urgenti saltano la fila
+      else this.fila.push(job);
+      this._pompa();
+    });
+  }
+
+  async _pompa() {
+    if (this.occupata) return;
+    this.occupata = true;
+    while (this.fila.length && !this.chiusa) {
+      const job = this.fila.shift();
+      let esito;
+      try { esito = await this._esegui(job); }
+      catch (e) { esito = this._fallito('errore: ' + (e && e.message || e)); }
+      job.res(esito);
+    }
+    this.occupata = false;
+    if (this.chiusa) this._svuota('porta chiusa');
+  }
+
+  _svuota(perche) {
+    while (this.fila.length) this.fila.shift().res({ok: false, perche});
+  }
+
+  async _esegui(job) {
+    const spegnimentoUrgente = job.tipo === 'imposta' && job.urgente;
+
+    // Se la linea è sporca la rimetto in ordine prima di fare domande.
+    // Un'impostazione urgente (output 0) parte subito lo stesso: non ha
+    // bisogno di una risposta per funzionare.
+    if (this.daRiallineare && !spegnimentoUrgente) {
+      if (!await this._riallinea()) return {ok: false, perche: 'linea non allineata'};
+    }
+
+    if (job.tipo === 'imposta') {
+      let arrivata = null;
+      this.attesa = riga => { if (arrivata === null) arrivata = riga; };
+      try { await this._scrivi(job.cmd); }
+      catch (e) { this.attesa = null; return this._fallito('scrittura non riuscita: ' + (e && e.message || e)); }
+      await pausa(this.assestamento);
+      this.attesa = null;
+      if (arrivata === null) return {ok: true};
+      if (/^ERR/i.test(arrivata)) return {ok: false, perche: 'l\'apparecchio ha rifiutato il comando (ERR)', err: true};
+      this.daRiallineare = true;
+      if (spegnimentoUrgente) return {ok: true};
+      return {ok: false, perche: 'risposta inattesa a ' + job.cmd + ': ' + arrivata};
+    }
+
+    // domanda
+    let risolvi;
+    const arrivo = new Promise(r => { risolvi = r; });
+    const timer = setTimeout(() => { this.attesa = null; risolvi(null); }, job.timeout || this.timeout);
+    this.attesa = riga => { clearTimeout(timer); this.attesa = null; risolvi(riga); };
+    try { await this._scrivi(job.cmd); }
+    catch (e) {
+      clearTimeout(timer); this.attesa = null;
+      return this._fallito('scrittura non riuscita: ' + (e && e.message || e));
+    }
+    const riga = await arrivo;
+
+    if (riga === null) {                       // nessuna risposta in tempo
+      this.daRiallineare = true;               // quella in ritardo va buttata
+      return this._fallito('nessuna risposta a ' + job.cmd);
+    }
+    if (/^ERR/i.test(riga)) {                  // ERR è una risposta: la linea è viva
+      this._buona();
+      return {ok: false, perche: 'l\'apparecchio ha risposto ERR a ' + job.cmd, err: true};
+    }
+    const valore = job.valida(riga);
+    if (valore === undefined) {                // forma sbagliata: siamo sfasati
+      this.daRiallineare = true;
+      return this._fallito('risposta di forma sbagliata a ' + job.cmd + ': ' + riga);
+    }
+    this._buona();
+    return {ok: true, valore};
+  }
+
+  // Rimette in fase domande e risposte: aspetto che la linea taccia, butto
+  // tutto, poi chiedo *idn? e scarto ogni riga finché non arriva proprio
+  // la carta d'identità. Da lì in poi so che la prossima riga è per me.
+  async _riallinea() {
+    this.onEvento('riallineo la linea');
+    this.attesa = () => {};
+    const t0 = Date.now();
+    while (Date.now() - this.ultimoRx < this.silenzio && Date.now() - t0 < 2000) await pausa(15);
+    this.buf = '';
+    let trovata;
+    const arrivo = new Promise(r => { trovata = r; });
+    const timer = setTimeout(() => trovata(false), this.timeoutIdn);
+    this.attesa = riga => { if (IDN_RE.test(riga)) { clearTimeout(timer); trovata(true); } };
+    try { await this._scrivi('*idn?'); }
+    catch (e) { clearTimeout(timer); this.attesa = null; this._fallito('scrittura non riuscita'); return false; }
+    const ok = await arrivo;
+    if (ok) { this.attesa = () => {}; await pausa(Math.min(60, this.silenzio)); }
+    this.attesa = null;
+    if (!ok) { this._fallito('nessuna risposta al riallineamento'); return false; }
+    this.daRiallineare = false;
+    this._buona();
+    return true;
+  }
+
+  _scrivi(cmd) {
+    this.onTraffico('>', cmd);
+    return this.t.scrivi(this.enc.encode(cmd + '\n'));
+  }
+
+  _dati(bytes) {
+    this.ultimoRx = Date.now();
+    this.buf += this.dec.decode(bytes, {stream: true});
+    let i;
+    while ((i = this.buf.indexOf('\n')) >= 0) {
+      const riga = this.buf.slice(0, i).replace(/\r$/, '').trim();
+      this.buf = this.buf.slice(i + 1);
+      if (riga) this._riga(riga);
+    }
+    if (this.buf.length > 4096) this.buf = '';   // rumore senza fine riga
+  }
+
+  _riga(riga) {
+    this.onTraffico('<', riga);
+    if (this.attesa) this.attesa(riga);
+    else {                                       // nessuno l'aveva chiesta
+      this.daRiallineare = true;
+      this.onEvento('riga non richiesta: ' + riga);
+    }
+  }
+
+  _fallito(perche) {
+    this.errori++;
+    if (this.errori >= 3 && !this.persa) { this.persa = true; this.onStato('perso'); }
+    return {ok: false, perche};
+  }
+
+  _buona() {
+    this.errori = 0;
+    if (this.persa) { this.persa = false; this.onStato('ok'); }
+  }
+
+  _chiuso(perche) {
+    this.chiusa = true;
+    this.onStato('chiuso', perche);
+  }
+}
+
+/* --------------------------- APPARECCHIO --------------------------- */
+
+const LIM_V = 30, LIM_A = 10;      // i massimi del DC310S
+
+class Apparecchio {
+  constructor(linea) { this.l = linea; }
+
+  static numero(r) { return NUM_RE.test(r) ? parseFloat(r) : undefined; }
+  static acceso(r) {
+    if (/^(ON|1)$/i.test(r)) return true;
+    if (/^(OFF|0)$/i.test(r)) return false;
+    return undefined;
+  }
+  static idn(r) { return IDN_RE.test(r) ? r : undefined; }
+
+  identita()          { return this.l.chiedi('*idn?', Apparecchio.idn, {timeout: 2500}); }
+  tensioneMisurata()  { return this.l.chiedi('measure:voltage?', Apparecchio.numero); }
+  correnteMisurata()  { return this.l.chiedi('measure:current?', Apparecchio.numero); }
+  tensioneImpostata() { return this.l.chiedi('voltage?', Apparecchio.numero); }
+  correnteImpostata() { return this.l.chiedi('current?', Apparecchio.numero); }
+  ovp()               { return this.l.chiedi('voltage:limit?', Apparecchio.numero); }
+  ocp()               { return this.l.chiedi('current:limit?', Apparecchio.numero); }
+  uscita(urgente)     { return this.l.chiedi('output?', Apparecchio.acceso, {urgente}); }
+
+  async impostaTensione(v) {
+    if (!Number.isFinite(v) || v < 0 || v > LIM_V) return {ok: false, perche: 'tensione fuori da 0–' + LIM_V + ' V'};
+    v = Math.round(v * 100) / 100;                       // l'apparecchio lavora a passi di 10 mV
+    const r = await this.l.imposta('voltage ' + v.toFixed(3));
+    if (!r.ok) return r;
+    const c = await this.tensioneImpostata();            // controllo che l'abbia presa
+    if (!c.ok) return c;
+    if (Math.abs(c.valore - v) > 0.011) return {ok: false, perche: 'ho chiesto ' + v.toFixed(2) + ' V ma l\'apparecchio dice ' + c.valore};
+    return {ok: true, valore: c.valore};
+  }
+
+  async impostaCorrente(a) {
+    if (!Number.isFinite(a) || a < 0 || a > LIM_A) return {ok: false, perche: 'corrente fuori da 0–' + LIM_A + ' A'};
+    a = Math.round(a * 1000) / 1000;                     // passi di 1 mA
+    const r = await this.l.imposta('current ' + a.toFixed(3));
+    if (!r.ok) return r;
+    const c = await this.correnteImpostata();
+    if (!c.ok) return c;
+    if (Math.abs(c.valore - a) > 0.0011) return {ok: false, perche: 'ho chiesto ' + a.toFixed(3) + ' A ma l\'apparecchio dice ' + c.valore};
+    return {ok: true, valore: c.valore};
+  }
+
+  // Spegne SEMPRE con output 0 (mai "inverti"), salta la fila, e controlla.
+  async spegni() {
+    let ultimo = '';
+    try { await this.l.subito('output 0'); } catch (e) { ultimo = 'scrittura non riuscita'; }   // prima di tutto
+    for (let giro = 0; giro < 3; giro++) {
+      const r = await this.l.imposta('output 0', {urgente: true});
+      const s = await this.uscita(true);
+      if (s.ok && s.valore === false) return {ok: true};
+      ultimo = !r.ok ? r.perche : (!s.ok ? s.perche : 'l\'apparecchio dice ancora ON');
+    }
+    return {ok: false, perche: ultimo};
+  }
+
+  async accendi() {
+    const r = await this.l.imposta('output 1');
+    if (!r.ok) return r;
+    const s = await this.uscita();
+    if (s.ok && s.valore === true) return {ok: true};
+    return {ok: false, perche: s.ok ? 'l\'apparecchio dice ancora OFF' : s.perche};
+  }
+}
+
+/* ---------------- CONTATORI E SPEGNIMENTI AUTOMATICI ---------------- */
+
+function nuovaSessione() {
+  return {
+    acceso: false,     // l'ultima cosa che so dell'uscita
+    mah: 0, wh: 0,
+    msAcceso: 0,       // tempo con l'uscita accesa, contato sull'orologio
+    sBuco: 0,          // secondi che non ho potuto misurare
+    tPrec: 0,          // orologio del giro precedente
+    tMisura: 0,        // orologio dell'ultima misura buona
+    aPrec: NaN, vPrec: NaN,
+    tAccensione: 0,
+    tSotto: 0          // da quando la corrente è sotto la soglia di fine carica
+  };
+}
+
+/* Un giro. s = sessione (viene aggiornata), m = {v, a, acceso} dove v e a
+   possono essere NaN (lettura mancata) e acceso può essere null (non lo so),
+   ora = millisecondi, lim = soglie. Restituisce la lista delle cose da fare. */
+function passo(s, m, ora, lim) {
+  const azioni = [];
+
+  if (m.acceso === true || m.acceso === false) {
+    if (m.acceso && !s.acceso) { s.tAccensione = ora; s.tSotto = 0; }
+    s.acceso = m.acceso;
+  }
+
+  // Il tempo acceso corre sull'orologio, anche se le misure mancano.
+  const dtGiro = s.tPrec ? Math.max(0, ora - s.tPrec) : 0;
+  s.tPrec = ora;
+  if (s.acceso) s.msAcceso += dtGiro;
+
+  const buona = Number.isFinite(m.v) && Number.isFinite(m.a);
+  if (buona) {
+    if (s.acceso && s.tMisura && Number.isFinite(s.aPrec)) {
+      const dt = Math.max(0, ora - s.tMisura);       // dall'ULTIMA misura buona: copre le letture saltate
+      if (dt <= lim.bucoMaxMs) {
+        s.mah += (m.a + s.aPrec) / 2 * dt / 3600;                    // media fra le due letture
+        s.wh  += (m.v * m.a + s.vPrec * s.aPrec) / 2 * dt / 3600000;
+      } else {                                        // buco troppo lungo: non invento
+        s.sBuco += dt / 1000;
+        azioni.push({tipo: 'evento', testo: 'buco di ' + Math.round(dt / 1000) + ' s senza misure: non contato nei mAh'});
+      }
+    }
+    s.tMisura = ora; s.aPrec = m.a; s.vPrec = m.v;
+  }
+
+  if (!s.acceso) return azioni;
+
+  if (lim.minuti > 0 && s.msAcceso >= lim.minuti * 60000) {
+    azioni.push({tipo: 'spegni', motivo: 'raggiunti ' + lim.minuti + ' minuti'});
+  } else if (lim.mah > 0 && s.mah >= lim.mah) {
+    azioni.push({tipo: 'spegni', motivo: 'raggiunti ' + lim.mah + ' mAh'});
+  } else if (buona && lim.aMax > 0 && m.a > lim.aMax) {
+    azioni.push({tipo: 'spegni', motivo: 'corrente oltre ' + lim.aMax + ' A'});
+  } else if (buona && lim.aMin > 0) {
+    // fine carica: sotto soglia per un po', e non nei primi istanti dopo l'accensione
+    if (ora - s.tAccensione >= lim.graziaMs && m.a < lim.aMin) {
+      if (!s.tSotto) s.tSotto = ora;
+      if (ora - s.tSotto >= lim.sottoMs)
+        azioni.push({tipo: 'spegni', motivo: 'corrente sotto ' + lim.aMin + ' A per ' + Math.round(lim.sottoMs / 1000) + ' s (fine carica)'});
+    } else s.tSotto = 0;
+  }
+
+  // Uscita accesa, protezioni attive e non riesco più a misurare: spengo.
+  if (!buona && lim.armato && azioni.every(a => a.tipo !== 'spegni')) {
+    const daQuando = s.tMisura || s.tAccensione;
+    if (daQuando && ora - daQuando > lim.ciecoMs)
+      azioni.push({tipo: 'spegni', motivo: 'non riesco più a misurare da ' + Math.round((ora - daQuando) / 1000) + ' s'});
+  }
+  return azioni;
+}
+
+</script>
+<script>
+/* =====================================================================
+   LA PAGINA — tutto quello che tocca lo schermo. Usa il cuore qui sopra.
+   ===================================================================== */
+
+const $ = id => document.getElementById(id);
+const PERIODO = 1000;      // un giro di lettura al secondo
+const VECCHI_MS = 4000;    // oltre questo, i numeri a schermo sono "vecchi"
+const MAX_CAMP = 40000;    // misure tenute in memoria; oltre, ne tengo una ogni due
+
+/* ---------- TRASPORTO vero: la porta seriale del browser ---------- */
+
+class TrasportoWebSerial {
+  constructor() { this.onDati = () => {}; this.onChiuso = () => {}; this.aperto = false; }
+
+  async apri() {
+    this.porta = await navigator.serial.requestPort();
+    await this.porta.open({baudRate: 115200, dataBits: 8, stopBits: 1, parity: 'none'});
+    this.scrittore = this.porta.writable.getWriter();
+    this.aperto = true;
+    this._suStacco = e => { if (e.target === this.porta || e.port === this.porta) this._perso('cavo staccato'); };
+    navigator.serial.addEventListener('disconnect', this._suStacco);
+    this._leggi();
+  }
+
+  // Un errore di lettura non fatale non deve fermare tutto: finché la porta
+  // è leggibile prendo un lettore nuovo e ricomincio.
+  async _leggi() {
+    let giriVuoti = 0;
+    while (this.aperto && this.porta.readable && giriVuoti < 20) {
+      this.lettore = this.porta.readable.getReader();
+      try {
+        while (true) {
+          const {value, done} = await this.lettore.read();
+          if (done) break;
+          if (value && value.length) { giriVuoti = 0; this.onDati(value); }
+        }
+      } catch (e) {
+        evento('errore di lettura, riprendo: ' + (e && e.message || e), 'wa');
+      } finally {
+        try { this.lettore.releaseLock(); } catch (e) {}
+      }
+      giriVuoti++;
+      await pausa(50);
+    }
+    if (this.aperto) this._perso('la porta non si legge più');
+  }
+
+  scrivi(bytes) {
+    if (!this.aperto) return Promise.reject(new Error('porta chiusa'));
+    return this.scrittore.write(bytes);
+  }
+
+  _perso(perche) {
+    if (!this.aperto) return;
+    this.aperto = false;
+    this._pulisci();
+    this.onChiuso(perche);
+  }
+
+  async _pulisci() {
+    try { navigator.serial.removeEventListener('disconnect', this._suStacco); } catch (e) {}
+    try { if (this.lettore) await this.lettore.cancel(); } catch (e) {}
+    try { if (this.scrittore) this.scrittore.releaseLock(); } catch (e) {}
+    try { await this.porta.close(); } catch (e) {}
+  }
+
+  async chiudi() { this.aperto = false; await this._pulisci(); }
+}
+
+/* ---------- trasporto WebUSB con driver CH340 (per il tablet Android) ----------
+   Su Android Chrome la porta seriale del Kiprim (chip CH340) di solito non si vede
+   come "porta seriale". Con WebUSB parliamo direttamente col chip: lo prepariamo noi
+   (velocità 115200, 8 bit, niente parità, 1 stop) e poi leggiamo e scriviamo i byte.
+   I numeri di preparazione del chip vengono dal driver CH34x di esp-web-tools
+   (ESPHome, licenza Apache-2.0), che a sua volta copia il driver ch341 di Linux. */
+
+const CH34X_FILTRI = [
+  {vendorId: 0x1a86, productId: 0x7523}, {vendorId: 0x1a86, productId: 0x7522},
+  {vendorId: 0x1a86, productId: 0x5523}, {vendorId: 0x4348, productId: 0x5523},
+];
+
+// Valore dei registri 0x12/0x13 (prescaler e divisore) per una velocità.
+function ch34xDivisore(baud) {
+  const CLOCK = 48000000;
+  const clk = (ps, f) => 1 << (12 - 3 * ps - f);
+  const minimi = [0, 1, 2, 3].map(ps => Math.floor(CLOCK / (clk(ps, 1) * 512)));
+  const v = Math.min(Math.max(baud, 46), 3000000);
+  let fact = 1, ps = 3;
+  while (ps > 0 && v <= minimi[ps]) ps--;
+  let cd = clk(ps, fact);
+  let div = Math.floor(CLOCK / (cd * v));
+  if (div < 9 || div > 255) { div = Math.floor(div / 2); cd *= 2; fact = 0; }
+  if ((16 * CLOCK) / (cd * div) - 16 * v >= 16 * v - (16 * CLOCK) / (cd * (div + 1))) div++;
+  if (fact === 1 && div % 2 === 0) { div /= 2; fact = 0; }
+  return ((0x100 - div) << 8) | (fact << 2) | ps;
+}
+
+class TrasportoWebUSB {
+  constructor() { this.onDati = () => {}; this.onChiuso = () => {}; this.aperto = false; }
+
+  async _ctrlOut(request, value, index) {
+    const r = await this.dev.controlTransferOut({requestType: 'vendor', recipient: 'device', request, value, index});
+    if (r.status !== 'ok') throw new Error('il chip USB ha rifiutato il comando 0x' + request.toString(16));
+  }
+
+  async apri() {
+    this.dev = await navigator.usb.requestDevice({filters: CH34X_FILTRI});
+    await this.dev.open();
+    try {
+      if (this.dev.configuration === null) await this.dev.selectConfiguration(1);
+      const iface = this.dev.configuration.interfaces.find(i => i.alternates[0] && i.alternates[0].interfaceClass === 0xff);
+      if (!iface) throw new Error('questo non sembra un chip CH340');
+      await this.dev.claimInterface(iface.interfaceNumber);
+      const eps = iface.alternates[0].endpoints.filter(e => e.type === 'bulk');
+      this.epIn = eps.find(e => e.direction === 'in');
+      this.epOut = eps.find(e => e.direction === 'out');
+      if (!this.epIn || !this.epOut) throw new Error('il chip USB non ha le vie di lettura e scrittura attese');
+      // preparazione del chip, nello stesso ordine del driver di Linux
+      const ver = await this.dev.controlTransferIn({requestType: 'vendor', recipient: 'device', request: 0x5f, value: 0, index: 0}, 2);
+      if (ver.status !== 'ok') throw new Error('il chip USB non risponde');
+      await this._ctrlOut(0xa1, 0, 0);                                     // inizializza
+      await this._ctrlOut(0x9a, 0x1312, ch34xDivisore(115200) | 0x80);     // velocità 115200
+      await this._ctrlOut(0x9a, 0x2518, 0xc3);                             // 8 bit, niente parità, 1 stop, RX e TX attivi
+      await this._ctrlOut(0xa4, 0xffff, 0);                                // DTR e RTS a riposo (non servono al Kiprim)
+    } catch (e) {
+      try { await this.dev.close(); } catch (e2) {}
+      throw e;
+    }
+    this.aperto = true;
+    this._suStacco = e => { if (e.device === this.dev) this._perso('cavo staccato'); };
+    navigator.usb.addEventListener('disconnect', this._suStacco);
+    this._leggi();
+  }
+
+  async _leggi() {
+    let errori = 0;
+    while (this.aperto) {
+      try {
+        const r = await this.dev.transferIn(this.epIn.endpointNumber, 64);
+        if (!this.aperto) break;
+        if (r.status === 'ok') {
+          errori = 0;
+          if (r.data && r.data.byteLength) this.onDati(new Uint8Array(r.data.buffer, r.data.byteOffset, r.data.byteLength));
+        } else if (r.status === 'stall') {
+          await this.dev.clearHalt('in', this.epIn.endpointNumber);
+        } else errori++;
+      } catch (e) {
+        if (!this.aperto) break;
+        errori++;
+        evento('errore di lettura USB, riprendo: ' + (e && e.message || e), 'wa');
+        await pausa(100);
+      }
+      if (errori >= 10) { this._perso('la porta USB non si legge più'); break; }
+    }
+  }
+
+  async scrivi(bytes) {
+    if (!this.aperto) throw new Error('porta chiusa');
+    const r = await this.dev.transferOut(this.epOut.endpointNumber, bytes);
+    if (r.status !== 'ok') throw new Error('scrittura USB non riuscita: ' + r.status);
+  }
+
+  _perso(perche) {
+    if (!this.aperto) return;
+    this.aperto = false;
+    this._pulisci();
+    this.onChiuso(perche);
+  }
+
+  async _pulisci() {
+    try { navigator.usb.removeEventListener('disconnect', this._suStacco); } catch (e) {}
+    try { if (this.dev && this.dev.opened) await this.dev.close(); } catch (e) {}
+  }
+
+  async chiudi() { this.aperto = false; await this._pulisci(); }
+}
+
+/* ---------- quale via usare ---------- */
+const suAndroid = /Android/i.test(navigator.userAgent);
+const haSeriale = 'serial' in navigator, haUSB = 'usb' in navigator;
+let via = carica('kiprim3.via', 'auto');            // 'auto' | 'seriale' | 'usb'
+
+function viaScelta() {
+  if (via === 'seriale' && haSeriale) return 'seriale';
+  if (via === 'usb' && haUSB) return 'usb';
+  if (suAndroid && haUSB) return 'usb';              // sul tablet: WebUSB
+  return haSeriale ? 'seriale' : (haUSB ? 'usb' : null);
+}
+
+function creaTrasporto() {
+  if (window.__trasportoDiProva) return window.__trasportoDiProva();   // solo per le prove
+  return viaScelta() === 'usb' ? new TrasportoWebUSB() : new TrasportoWebSerial();
+}
+
+/* ---------- stato della pagina ---------- */
+
+const app = {
+  trasporto: null, linea: null, dev: null,
+  aperto: false,           // la porta è aperta
+  gen: 0,                  // cambia a ogni collegamento: ferma i giri vecchi
+  tCollegato: 0,
+  vSet: NaN, aSet: NaN,    // quello che c'è DAVVERO nell'apparecchio
+  sporchi: false,          // campi scritti ma non applicati
+  applicoIo: false,
+  uscitaVista: null,       // true / false / null = non lo so
+  protInCorso: false,
+  allarmi: new Map(), muto: false, ultimoBip: 0,
+  ultimoSalvataggio: 0,
+  modoMemorie: false,
+  girando: null,           // il giro di lettura in corso
+  ultimaStoria: 0
+};
+let sess = nuovaSessione();
+let campioni = [];         // tutte le misure della sessione: grafico e CSV
+let passoCamp = 1, contaCamp = 0;   // quando sono troppe ne tengo una ogni passoCamp
+
+/* ---------- memoria del browser ---------- */
+
+function carica(k, dflt) { try { const s = localStorage.getItem(k); return s === null ? dflt : JSON.parse(s); } catch (e) { return dflt; } }
+function salva(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+let memorie = carica('kiprim3.mem', [
+  {v: 3.30, a: 0.200}, {v: 5.00, a: 0.500}, {v: 12.00, a: 1.000}, {v: 4.20, a: 0.500}
+]);
+
+/* ---------- registri ---------- */
+
+function orario() { return new Date().toTimeString().slice(0, 8); }
+
+function evento(txt, cls) {
+  const box = $('eventi');
+  const s = document.createElement('div');
+  s.className = cls || '';
+  s.textContent = orario() + '  ' + txt;
+  box.appendChild(s);
+  while (box.childNodes.length > 300) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+}
+
+function traffico(verso, riga) {
+  const box = $('traffico');
+  const s = document.createElement('div');
+  s.className = verso === '>' ? 'tx' : 'rx';
+  s.textContent = orario() + '  ' + verso + ' ' + riga;
+  box.appendChild(s);
+  while (box.childNodes.length > 300) box.removeChild(box.firstChild);
+  if ($('boxTraffico').open) box.scrollTop = box.scrollHeight;
+}
+
+function esito(txt, cls) {
+  const el = $('esito');
+  el.textContent = txt;
+  el.className = 'esito ' + (cls || '');
+  el.hidden = !txt;
+}
+
+/* ---------- allarmi ---------- */
+
+let audio = null;
+function bip() {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = 880; g.gain.value = 0.2;
+    o.connect(g); g.connect(audio.destination);
+    o.start(); o.stop(audio.currentTime + 0.3);
+  } catch (e) {}
+}
+
+function allarmeSu(chiave, testo) {
+  const nuovo = !app.allarmi.has(chiave);
+  app.allarmi.set(chiave, testo);
+  if (nuovo) { app.muto = false; evento('ALLARME: ' + testo, 'er'); }
+  disegnaAllarmi();
+}
+function allarmeGiu(chiave) {
+  if (app.allarmi.delete(chiave)) disegnaAllarmi();
+}
+function disegnaAllarmi() {
+  const box = $('allarme');
+  box.hidden = app.allarmi.size === 0;
+  $('allarmeTesto').textContent = Array.from(app.allarmi.values()).join('  •  ');
+  $('btnMuto').textContent = app.muto ? 'suono spento' : 'Silenzia';
+}
+
+/* ---------- piccole funzioni ---------- */
+
+function badge(txt, cls) { const el = $('state'); el.textContent = txt; el.className = 'badge ' + cls; }
+
+function hhmmss(ms) {
+  const t = Math.floor(ms / 1000);
+  return String(Math.floor(t / 3600)).padStart(2, '0') + ':' +
+         String(Math.floor(t % 3600 / 60)).padStart(2, '0') + ':' +
+         String(t % 60).padStart(2, '0');
+}
+
+function abilita() {
+  const a = app.aperto;
+  ['setV', 'setA', 'btnApply', 'btnRead', 'btnAccendi', 'btnSpegni'].forEach(id => { $(id).disabled = !a; });
+  $('btnConn').disabled = a;
+  $('btnDisc').disabled = !a;
+}
+
+function segnaSporchi(si) {
+  app.sporchi = si;
+  $('setV').classList.toggle('sporco', si);
+  $('setA').classList.toggle('sporco', si);
+  $('notaSporchi').hidden = !si;
+}
+
+// le soglie degli spegnimenti automatici, lette dai campi
+function limiti() {
+  const leggi = (spunta, campo) => {
+    if (!$(spunta).checked) return 0;
+    const x = parseFloat($(campo).value);
+    return Number.isFinite(x) && x > 0 ? x : NaN;      // NaN = spuntato ma scritto male
+  };
+  const L = {
+    minuti: leggi('pTimeOn', 'pTime'), mah: leggi('pMahOn', 'pMah'),
+    aMax: leggi('pAmpOn', 'pAmp'), aMin: leggi('pMinOn', 'pMin'),
+    sottoMs: 20000, graziaMs: 60000, bucoMaxMs: 10000, ciecoMs: 10000
+  };
+  const tutti = [L.minuti, L.mah, L.aMax, L.aMin];
+  L.nonValidi = tutti.some(Number.isNaN);
+  L.armato = tutti.some(x => x > 0);
+  return L;
+}
+
+/* ---------- blocco dello schermo ---------- */
+
+let wake = null;
+async function wakeSu() {
+  try {
+    if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+    wake = await navigator.wakeLock.request('screen');
+    wake.addEventListener('release', () => { wake = null; });
+  } catch (e) { wake = null; }
+}
+function wakeGiu() { try { if (wake) wake.release(); } catch (e) {} wake = null; }
+
+let tNascosta = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { tNascosta = Date.now(); return; }
+  if (app.aperto && tNascosta) {
+    const s = Math.round((Date.now() - tNascosta) / 1000);
+    if (s >= 5) evento('pagina tornata in primo piano dopo ' + s + ' s: in quel tempo il telecomando poteva essere fermo', 'wa');
+  }
+  tNascosta = 0;
+  if (app.uscitaVista === true) wakeSu();          // il sistema lo toglie quando la pagina va dietro
+});
+
+window.addEventListener('beforeunload', e => {
+  if (app.aperto && app.uscitaVista !== false) { e.preventDefault(); e.returnValue = ''; }
+});
+
+/* ---------- uscita: quello che si vede ---------- */
+
+function vistaUscita(acceso, fonte) {
+  if (app.uscitaVista === acceso) return;
+  app.uscitaVista = acceso;
+  const el = $('statoUscita');
+  if (acceso === true)       { el.textContent = 'USCITA ACCESA'; el.className = 'statoUscita su'; wakeSu(); }
+  else if (acceso === false) { el.textContent = 'uscita spenta'; el.className = 'statoUscita giu'; wakeGiu(); }
+  else                       { el.textContent = 'stato dell\'uscita sconosciuto'; el.className = 'statoUscita boh'; wakeGiu(); }
+  if (acceso !== null) evento('uscita ' + (acceso ? 'ACCESA' : 'spenta') + ' (' + fonte + ')', acceso ? 'ok' : '');
+  $('confAccendi').hidden = true;
+}
+
+/* CV o CC: l'apparecchio non lo dice, lo ricavo dal confronto fra la
+   corrente misurata e il limite che c'è davvero dentro l'apparecchio. */
+function modo(v, a) {
+  if (app.uscitaVista !== true) return {txt: '', cls: 'b-idle', sigla: ''};
+  if (!Number.isFinite(a) || !Number.isFinite(app.aSet)) return {txt: 'modo non determinabile', cls: 'b-idle', sigla: ''};
+  if (app.aSet < 0.030) return {txt: 'sotto 30 mA non si distingue CV da CC', cls: 'b-idle', sigla: '?'};
+  const margine = Math.max(0.012, app.aSet * 0.02);     // ±10 mA di errore dello strumento
+  if (a >= app.aSet - margine) return {txt: 'CC — corrente costante, la tensione scende', cls: 'b-cc', sigla: 'CC'};
+  return {txt: 'CV — tensione costante', cls: 'b-cv', sigla: 'CV'};
+}
+
+/* ---------- grafico ---------- */
+
+let finestra = carica('kiprim3.finestra', 600);     // secondi mostrati; 0 = tutta la sessione
+
+// ogni quanto mettere una riga verticale con l'ora, perché ce ne stiano al massimo 7
+function passoTempo(durMs) {
+  const passi = [10, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 21600, 43200, 86400];
+  for (const p of passi) if (durMs / (p * 1000) <= 7) return p * 1000;
+  return 86400000;
+}
+
+function durataTesto(ms) {
+  const m = Math.round(ms / 60000);
+  if (m < 1) return Math.round(ms / 1000) + ' s';
+  if (m < 60) return m + ' min';
+  return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' min';
+}
+
+function disegnaGrafico() {
+  const c = $('plot'), dpr = window.devicePixelRatio || 1;
+  const w = c.clientWidth, h = c.clientHeight;
+  if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+  const g = c.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w, h);
+  const L = 42, R = 42, T = 10, B = 20, pw = w - L - R, ph = h - T - B;
+  g.strokeStyle = '#1e2a34'; g.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) { const y = T + ph * i / 4; g.beginPath(); g.moveTo(L, y); g.lineTo(L + pw, y); g.stroke(); }
+  if (campioni.length < 2) {
+    g.fillStyle = '#5c7083'; g.font = '13px system-ui'; g.textAlign = 'left';
+    g.fillText('in attesa di misure…', L + 8, T + ph / 2);
+    $('durata').textContent = '';
+    return;
+  }
+  const t1 = campioni[campioni.length - 1].t;
+  let t0 = finestra ? t1 - finestra * 1000 : campioni[0].t;
+  if (t1 - t0 < 60000) t0 = t1 - 60000;                 // mai meno di un minuto di larghezza
+
+  // primo campione dentro la finestra (ricerca a metà: i campioni sono in ordine di tempo)
+  let lo = 0, hi = campioni.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (campioni[mid].t < t0) lo = mid + 1; else hi = mid; }
+
+  // Le misure possono essere decine di migliaia e i pixel sono poche centinaia:
+  // raggruppo le misure che cadono nella stessa colonna di pixel e ne disegno la media.
+  const nCol = Math.max(50, Math.floor(pw));
+  const col = [];
+  let maxV = 1, maxA = 0.05, minV = Infinity;
+  for (let i = lo; i < campioni.length; i++) {
+    const p = campioni[i];
+    const k = Math.min(nCol - 1, Math.floor((p.t - t0) / (t1 - t0) * nCol));
+    let q = col[col.length - 1];
+    if (!q || q.k !== k) { q = {k, n: 0, v: 0, a: 0, tPrimo: p.t, tUltimo: p.t}; col.push(q); }
+    q.n++; q.v += p.v; q.a += p.a; q.tUltimo = p.t;
+    if (p.v > maxV) maxV = p.v;
+    if (p.v < minV) minV = p.v;
+    if (p.a > maxA) maxA = p.a;
+  }
+  // Se la tensione resta tutta in alto (una batteria in carica va da 12 a 14,4 V) l'asse dei volt
+  // non parte da zero: così la salita si vede. Con una resistenza che parte da 0 V resta da zero.
+  let baseV = 0;
+  if (minV > 0.5 * maxV) {
+    const scarto = Math.max(0.5, maxV - minV);
+    baseV = Math.max(0, Math.floor((minV - 0.15 * scarto) * 2) / 2);
+    maxV = Math.ceil((maxV + 0.15 * scarto) * 2) / 2;
+  } else maxV *= 1.15;
+  maxA *= 1.15;
+  $('scaleV0').textContent = baseV.toFixed(1);
+  $('scaleV').textContent = maxV.toFixed(1);
+  $('scaleA').textContent = maxA.toFixed(3);
+  $('durata').textContent = 'mostrati: ' + durataTesto(t1 - Math.max(t0, campioni[lo] ? campioni[lo].t : t0)) +
+    (passoCamp > 1 ? ' · una misura ogni ' + passoCamp + ' s' : '');
+
+  // righe verticali con l'ora
+  const X = t => L + pw * Math.min(1, Math.max(0, (t - t0) / (t1 - t0)));
+  const tacca = passoTempo(t1 - t0);
+  const fuso = new Date(t1).getTimezoneOffset() * 60000;
+  g.font = '11px system-ui'; g.textAlign = 'center'; g.fillStyle = '#5c7083'; g.strokeStyle = '#1e2a34';
+  for (let t = Math.ceil((t0 - fuso) / tacca) * tacca + fuso; t <= t1; t += tacca) {
+    const x = X(t);
+    g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + ph); g.stroke();
+    const d = new Date(t);
+    let txt = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    if (tacca < 60000) txt += ':' + String(d.getSeconds()).padStart(2, '0');
+    if (x > L + 14 && x < L + pw - 14) g.fillText(txt, x, h - 5);
+  }
+
+  const buco = Math.max(10000, 3 * (t1 - t0) / nCol, 3000 * passoCamp);
+  const linea = (campo, base, max, colore) => {
+    g.strokeStyle = colore; g.lineWidth = 2; g.beginPath();
+    let prima = null;
+    col.forEach(q => {
+      const x = L + pw * (q.k + 0.5) / nCol, y = T + ph * (1 - (q[campo] / q.n - base) / (max - base));
+      if (!prima || q.tPrimo - prima.tUltimo > buco) g.moveTo(x, y);     // un buco resta un buco
+      else g.lineTo(x, y);
+      prima = q;
+    });
+    g.stroke();
+  };
+  linea('v', baseV, maxV, '#2ec4b6');
+  linea('a', 0, maxA, '#ff9f1c');
+  g.fillStyle = '#3f9d94'; g.font = '11px system-ui'; g.textAlign = 'right';
+  g.fillText(maxV.toFixed(1), L - 6, T + 10); g.fillText(baseV ? baseV.toFixed(1) : '0', L - 6, T + ph);
+  g.textAlign = 'left'; g.fillStyle = '#8a6a3a';
+  g.fillText(maxA.toFixed(2), L + pw + 6, T + 10); g.fillText('0', L + pw + 6, T + ph);
+}
+
+function scegliFinestra(sec) {
+  finestra = sec;
+  salva('kiprim3.finestra', sec);
+  document.querySelectorAll('#finestre button').forEach(b => b.classList.toggle('sel', Number(b.dataset.s) === sec));
+  disegnaGrafico();
+}
+document.querySelectorAll('#finestre button').forEach(b => { b.onclick = () => scegliFinestra(Number(b.dataset.s)); });
+
+/* ---------- la storia lunga: salvata ogni minuto, così un ricaricamento non la perde ---------- */
+
+function salvaStoria() {
+  if (!campioni.length) return;
+  const salto = Math.ceil(campioni.length / 1500);           // al massimo 1500 punti nel salvataggio
+  const p = [];
+  for (let i = 0; i < campioni.length; i += salto) {
+    const c = campioni[i];
+    p.push([c.t, +c.v.toFixed(3), +c.a.toFixed(3), c.acceso ? 1 : 0, +c.mah.toFixed(2), +c.wh.toFixed(3), c.modo]);
+  }
+  salva('kiprim3.storia', {quando: Date.now(), p});
+}
+
+window.addEventListener('pagehide', salvaStoria);       // anche quando la pagina viene chiusa o ricaricata
+
+function riprendiStoria() {
+  const s = carica('kiprim3.storia', null);
+  if (!s || !Array.isArray(s.p) || campioni.length) return 0;
+  campioni = s.p.filter(r => Array.isArray(r) && Number.isFinite(r[0]) && Number.isFinite(r[1]) && Number.isFinite(r[2]))
+    .map(r => ({t: r[0], v: r[1], a: r[2], acceso: !!r[3], mah: r[4] || 0, wh: r[5] || 0, modo: r[6] || ''}));
+  return campioni.length;
+}
+
+window.addEventListener('resize', disegnaGrafico);
+
+/* ---------- il giro di lettura: uno alla volta ---------- */
+
+async function ciclo() {
+  const mio = app.gen;
+  let n = 0;
+  while (app.gen === mio && app.aperto) {
+    const t0 = Date.now();
+    app.girando = giro(n++);
+    try { await app.girando; } catch (e) { evento('errore nel giro: ' + (e && e.message || e), 'er'); }
+    await pausa(Math.max(150, PERIODO - (Date.now() - t0)));     // il giro dopo parte solo quando questo è finito
+  }
+}
+
+async function giro(n) {
+  const dev = app.dev, mio = app.gen;
+  const rv = await dev.tensioneMisurata();
+  let ra = {ok: false}, ro = {ok: false};
+  if (rv.ok || rv.err) { ra = await dev.correnteMisurata(); ro = await dev.uscita(); }
+  if (n % 3 === 0 && rv.ok) await rileggi(false);             // la manopola del frontale resta attiva: ricontrollo i valori
+  if (app.gen !== mio) return;
+
+  const m = {v: rv.ok ? rv.valore : NaN, a: ra.ok ? ra.valore : NaN, acceso: ro.ok ? ro.valore : null};
+  const ora = Date.now();
+  const azioni = passo(sess, m, ora, limiti());
+  if (ro.ok) vistaUscita(ro.valore, 'letto dall\'apparecchio');
+  mostra(m, ora);
+  for (const az of azioni) {
+    if (az.tipo === 'evento') evento(az.testo, 'wa');
+    if (az.tipo === 'spegni') await spegniAutomatico(az.motivo);
+  }
+}
+
+function mostra(m, ora) {
+  const buona = Number.isFinite(m.v) && Number.isFinite(m.a);
+  if (buona) {
+    $('mV').textContent = m.v.toFixed(2);
+    $('mA').textContent = m.a.toFixed(3);
+    $('mW').textContent = (m.v * m.a).toFixed(1);
+  }
+  const md = modo(m.v, m.a);
+  $('mode').textContent = md.txt; $('mode').className = 'badge ' + md.cls; $('mode').hidden = !md.txt;
+  $('cMah').textContent = sess.mah.toFixed(1);
+  $('cMahL').textContent = sess.mah >= 1000 ? 'mAh erogati (' + (sess.mah / 1000).toFixed(2) + ' Ah)' : 'mAh erogati';
+  $('cWh').textContent = sess.wh.toFixed(2);
+  $('cTime').textContent = hhmmss(sess.msAcceso);
+  $('cBuco').textContent = sess.sBuco >= 1 ? 'Attenzione: ' + Math.round(sess.sBuco) + ' s con l\'uscita accesa non sono stati misurati. I mAh veri sono di più.' : '';
+  if (buona) {
+    if (contaCamp++ % passoCamp === 0) {
+      campioni.push({t: ora, v: m.v, a: m.a, acceso: sess.acceso, mah: sess.mah, wh: sess.wh, modo: md.sigla});
+      if (campioni.length > MAX_CAMP) {                  // troppe: ne tengo una su due, così la sessione resta intera
+        campioni = campioni.filter((_, i) => i % 2 === 0);
+        passoCamp *= 2;
+        evento('le misure in memoria sono tante: da adesso ne tengo una ogni ' + passoCamp + ' secondi (i contatori non cambiano)', '');
+      }
+    }
+    disegnaGrafico();
+  }
+}
+
+/* ---------- la guardia: gira da sola, non passa dalla fila ---------- */
+
+function guardia() {
+  const ora = Date.now();
+  const L = limiti();
+  $('limNo').hidden = !L.nonValidi;
+  if (!app.aperto) return;
+
+  const eta = ora - (sess.tMisura || app.tCollegato);
+  const vecchi = eta > VECCHI_MS;
+  $('meas').classList.toggle('vecchi', vecchi);
+  $('eta').textContent = vecchi ? 'NUMERI VECCHI di ' + Math.round(eta / 1000) + ' s' : '';
+
+  if (app.linea.persa) badge('non risponde', 'b-off');
+  else if (vecchi) badge('dati vecchi', 'b-wait');
+  else badge('collegato', 'b-on');
+
+  if (vecchi) allarmeSu('vecchi', 'Non ricevo misure: i numeri a schermo sono vecchi.' +
+    (app.uscitaVista === true ? ' L\'ultima volta l\'uscita era ACCESA.' : ''));
+  else allarmeGiu('vecchi');
+
+  if (ora - app.ultimoSalvataggio > 5000) {
+    app.ultimoSalvataggio = ora;
+    salva('kiprim3.sess', {mah: sess.mah, wh: sess.wh, msAcceso: sess.msAcceso, sBuco: sess.sBuco, quando: ora});
+  }
+  if (ora - app.ultimaStoria > 60000) { app.ultimaStoria = ora; salvaStoria(); }
+}
+
+setInterval(() => {
+  guardia();
+  if (app.allarmi.size && !app.muto && Date.now() - app.ultimoBip > 2500) { app.ultimoBip = Date.now(); bip(); }
+}, 500);
+
+function statoLinea(st, perche) {
+  if (st === 'perso') allarmeSu('perso', 'L\'apparecchio non risponde più. Se l\'uscita era accesa, lo è ancora: SPEGNI da qui prova lo stesso, altrimenti usa il tasto On/Off sul frontale (e se non risponde nemmeno lui, l\'interruttore sul retro).');
+  if (st === 'ok') { allarmeGiu('perso'); evento('l\'apparecchio risponde di nuovo', 'ok'); }
+  if (st === 'chiuso') {
+    app.aperto = false; app.gen++;
+    abilita();
+    badge('cavo staccato', 'b-off');
+    allarmeGiu('perso'); allarmeGiu('vecchi');
+    allarmeSu('cavo', 'Collegamento caduto (' + (perche || 'porta chiusa') + '). Il telecomando non comanda più niente: ' +
+      (app.uscitaVista === false ? 'l\'uscita era spenta.' : 'l\'uscita può essere ANCORA ACCESA, e gli spegnimenti automatici non funzionano. Guarda l\'apparecchio e spegni dal tasto On/Off del frontale.'));
+    $('meas').classList.add('vecchi');
+    vistaUscita(null, '');
+  }
+}
+
+/* ---------- leggere e impostare ---------- */
+
+// rilegge dall'apparecchio tensione e limite impostati (la verità)
+async function rileggi(forzaCampi) {
+  const v = await app.dev.tensioneImpostata();
+  const a = await app.dev.correnteImpostata();
+  if (!v.ok || !a.ok) return false;
+  const cambiato = Number.isFinite(app.vSet) &&
+    (Math.abs(v.valore - app.vSet) > 0.005 || Math.abs(a.valore - app.aSet) > 0.0005);
+  if (cambiato && !app.applicoIo)
+    evento('valori cambiati dalle manopole: ora ' + v.valore.toFixed(2) + ' V · ' + a.valore.toFixed(3) + ' A', 'wa');
+  app.vSet = v.valore; app.aSet = a.valore;
+  $('veri').textContent = 'Nell\'apparecchio adesso: ' + v.valore.toFixed(2) + ' V · limite ' + a.valore.toFixed(3) + ' A';
+  if (forzaCampi || !app.sporchi) {
+    $('setV').value = v.valore.toFixed(2);
+    $('setA').value = a.valore.toFixed(3);
+    segnaSporchi(false);
+  }
+  return true;
+}
+
+async function applica(confermato) {
+  $('confApplica').hidden = true;
+  const v = parseFloat($('setV').value), a = parseFloat($('setA').value);
+  if (!(v >= 0 && v <= LIM_V) || !(a >= 0 && a <= LIM_A)) {
+    esito('Valori non validi: la tensione va da 0 a ' + LIM_V + ' V, la corrente da 0 a ' + LIM_A + ' A. Non ho mandato niente.', 'er');
+    return;
+  }
+  const letto = await app.dev.tensioneImpostata();
+  if (!letto.ok) { esito('Non riesco a leggere la tensione attuale: non applico. (' + letto.perche + ')', 'er'); return; }
+  const sale = v > letto.valore + 0.005;
+  if (app.uscitaVista !== false && sale && !confermato) {      // uscita accesa (o ignota) e tensione che sale
+    $('confApplicaTesto').textContent = 'L\'uscita è ACCESA. Alzo la tensione da ' + letto.valore.toFixed(2) + ' V a ' + v.toFixed(2) + ' V sul carico collegato?';
+    $('confApplica').hidden = false;
+    return;
+  }
+  app.applicoIo = true;
+  let rV, rA;
+  if (sale) {            // se la tensione sale, prima metto il limite di corrente
+    rA = await app.dev.impostaCorrente(a);
+    rV = rA.ok ? await app.dev.impostaTensione(v) : {ok: false, perche: 'non mandata'};
+  } else {               // se scende, prima abbasso la tensione
+    rV = await app.dev.impostaTensione(v);
+    rA = rV.ok ? await app.dev.impostaCorrente(a) : {ok: false, perche: 'non mandata'};
+  }
+  const riletti = await rileggi(true);
+  app.applicoIo = false;
+  if (rV.ok && rA.ok && riletti) {
+    esito('Applicato e riletto: ' + app.vSet.toFixed(2) + ' V · limite ' + app.aSet.toFixed(3) + ' A.', 'ok');
+    evento('impostati ' + app.vSet.toFixed(2) + ' V · ' + app.aSet.toFixed(3) + ' A', 'ok');
+  } else {
+    esito('Non applicato del tutto. Tensione: ' + (rV.ok ? 'ok' : rV.perche) + '. Corrente: ' + (rA.ok ? 'ok' : rA.perche) + '. Guarda la riga "Nell\'apparecchio adesso".', 'er');
+    evento('impostazione non riuscita', 'er');
+  }
+}
+
+/* ---------- accendere e spegnere ---------- */
+
+let timerConferma = null;
+
+async function chiediAccendi() {
+  esito('', '');
+  const L = limiti();
+  if (L.nonValidi) { esito('Uno spegnimento automatico ha la spunta ma il valore è vuoto o non valido. Correggilo o togli la spunta: così non accendo.', 'er'); return; }
+  if (!await rileggi(false)) { esito('Non riesco a leggere tensione e limite impostati nell\'apparecchio: non accendo.', 'er'); return; }
+  let t = 'Accendo l\'uscita a ' + app.vSet.toFixed(2) + ' V con limite ' + app.aSet.toFixed(3) + ' A.';
+  if (app.sporchi) t += ' ATTENZIONE: i campi qui sotto sono diversi e non sono stati applicati.';
+  if (!L.armato) t += ' Nessuno spegnimento automatico attivo.';
+  $('confAccendiTesto').textContent = t;
+  $('confAccendi').hidden = false;
+  clearTimeout(timerConferma);
+  timerConferma = setTimeout(() => { $('confAccendi').hidden = true; }, 15000);    // la conferma scade
+}
+
+async function confermaAccendi() {
+  clearTimeout(timerConferma);
+  $('confAccendi').hidden = true;
+  $('protMsg').hidden = true;
+  const r = await app.dev.accendi();
+  if (r.ok) { vistaUscita(true, 'dal telecomando, a ' + app.vSet.toFixed(2) + ' V · ' + app.aSet.toFixed(3) + ' A'); esito('Uscita accesa, controllato sull\'apparecchio.', 'ok'); }
+  else esito('Accensione non riuscita: ' + r.perche, 'er');
+}
+
+// SPEGNI manda sempre e solo "output 0", salta la fila e controlla
+async function spegni(fonte) {
+  $('confAccendi').hidden = true; $('confApplica').hidden = true;
+  esito('Spengo…', '');
+  const r = await app.dev.spegni();
+  if (r.ok) {
+    vistaUscita(false, fonte);
+    allarmeGiu('spegni');
+    esito('Uscita spenta, controllato sull\'apparecchio.', 'ok');
+  } else {
+    esito('Ho mandato lo spegnimento ma NON riesco a verificarlo: ' + r.perche, 'er');
+    allarmeSu('spegni', 'Non riesco a verificare che l\'uscita sia spenta. Spegnila dal tasto On/Off sul frontale.');
+  }
+  return r;
+}
+
+async function spegniAutomatico(motivo) {
+  if (app.protInCorso) return;
+  app.protInCorso = true;
+  evento('SPEGNIMENTO AUTOMATICO: ' + motivo, 'wa');
+  const r = await spegni('spegnimento automatico: ' + motivo);
+  const box = $('protMsg');
+  box.hidden = false;
+  box.textContent = r.ok
+    ? 'Spegnimento automatico: ' + motivo + '. Uscita spenta, controllato sull\'apparecchio.'
+    : 'Spegnimento automatico (' + motivo + ') NON verificato. Spegni dal frontale.';
+  app.protInCorso = false;
+}
+
+/* ---------- memorie ---------- */
+
+function disegnaMemorie() {
+  const box = $('chips');
+  box.innerHTML = '';
+  memorie.forEach((m, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (app.modoMemorie ? ' save' : '');
+    b.textContent = app.modoMemorie ? 'salva qui' : m.v.toFixed(2) + ' V · ' + m.a.toFixed(3) + ' A';
+    b.onclick = () => {
+      if (app.modoMemorie) {
+        const v = parseFloat($('setV').value), a = parseFloat($('setA').value);
+        if (!(v >= 0 && v <= LIM_V) || !(a >= 0 && a <= LIM_A)) { $('memHint').textContent = 'Valori non validi: non salvo.'; return; }
+        memorie[i] = {v, a};
+        salva('kiprim3.mem', memorie);
+        app.modoMemorie = false;
+        $('btnEditMem').textContent = 'Cambia una memoria';
+        $('memHint').textContent = 'Memoria ' + (i + 1) + ' aggiornata.';
+        disegnaMemorie();
+        return;
+      }
+      $('setV').value = m.v.toFixed(2);
+      $('setA').value = m.a.toFixed(3);
+      segnaSporchi(true);
+      if (app.aperto && app.uscitaVista === false) applica(false);      // a uscita spenta applico subito
+      else if (app.aperto) $('memHint').textContent = 'Uscita accesa: ho solo riempito i campi. Se vuoi davvero questi valori, premi Applica.';
+    };
+    box.appendChild(b);
+  });
+}
+
+/* ---------- collegare e scollegare ---------- */
+
+async function collega() {
+  if (app.trasporto) { try { await app.trasporto.chiudi(); } catch (e) {} app.trasporto = null; }
+  ['cavo', 'perso', 'vecchi', 'spegni'].forEach(allarmeGiu);
+  esito('', '');
+  try {
+    badge('apro la porta…', 'b-wait');
+    const t = creaTrasporto();
+    await t.apri();
+    app.trasporto = t;
+    app.linea = new Linea(t, {onTraffico: traffico, onEvento: e => evento(e, 'wa'), onStato: statoLinea});
+    app.dev = new Apparecchio(app.linea);
+
+    const id = await app.dev.identita();
+    if (!id.ok) {                              // non è lui: richiudo senza mandare altro
+      app.linea.chiudi(); await t.chiudi(); app.trasporto = null;
+      badge('non collegato', 'b-off');
+      $('ident').textContent = 'Questa porta non ha risposto come un Kiprim DC310S. L\'ho richiusa senza mandare altri comandi.';
+      evento('porta sbagliata o apparecchio che non risponde: ' + id.perche, 'er');
+      return;
+    }
+    $('ident').textContent = id.valore;
+    app.aperto = true; app.gen++; app.tCollegato = Date.now(); app.ultimaStoria = Date.now();
+    app.vSet = NaN; app.aSet = NaN; app.uscitaVista = undefined;
+    sess = riprendiSessione();
+    $('meas').classList.remove('vecchi');
+    abilita();
+    evento('collegato: ' + id.valore, 'ok');
+    await rileggi(true);
+    const ovp = await app.dev.ovp(), ocp = await app.dev.ocp();
+    $('prot').textContent = (ovp.ok && ocp.ok)
+      ? 'Protezioni dentro l\'apparecchio: OVP ' + ovp.valore.toFixed(2) + ' V · OCP ' + ocp.valore.toFixed(3) + ' A'
+      : '';
+    ciclo();
+  } catch (e) {
+    badge('non collegato', 'b-off');
+    evento('collegamento non riuscito: ' + (e && e.message || e), 'er');
+  }
+}
+
+function riprendiSessione() {
+  const s = nuovaSessione();
+  const p = carica('kiprim3.sess', null);
+  if (p && Date.now() - p.quando < 6 * 3600 * 1000 && (p.mah > 0.05 || p.msAcceso > 5000)) {
+    s.mah = p.mah; s.wh = p.wh; s.msAcceso = p.msAcceso; s.sBuco = p.sBuco || 0;
+    const quanti = riprendiStoria();
+    if (quanti) { evento('ripreso anche il grafico di prima (' + quanti + ' punti)', ''); disegnaGrafico(); }
+    evento('ripresi i contatori di prima: ' + p.mah.toFixed(1) + ' mAh, ' + hhmmss(p.msAcceso) +
+      '. Dall\'ultimo salvataggio sono passati ' + Math.round((Date.now() - p.quando) / 1000) + ' s non contati. "Azzera contatori" per ripartire da zero.', 'wa');
+  }
+  return s;
+}
+
+async function scollega(spegniPrima) {
+  $('chiediScollega').hidden = true;
+  let spenta = app.uscitaVista === false;
+  if (spegniPrima) { const r = await spegni('prima di scollegare'); spenta = r.ok; }
+  app.gen++; app.aperto = false;
+  try { await app.girando; } catch (e) {}                 // aspetto che il giro in corso finisca: dopo non parte più niente
+  salvaStoria();
+  if (app.linea) app.linea.chiudi();
+  try { if (app.trasporto) await app.trasporto.chiudi(); } catch (e) {}
+  app.trasporto = null;
+  abilita();
+  ['cavo', 'perso', 'vecchi'].forEach(allarmeGiu);
+  badge('non collegato', 'b-off');
+  $('ident').textContent = ''; $('prot').textContent = ''; $('veri').textContent = '';
+  $('mV').textContent = '--.--'; $('mA').textContent = '-.---'; $('mW').textContent = '--.-';
+  $('mode').hidden = true; $('eta').textContent = '';
+  const el = $('statoUscita');
+  app.uscitaVista = spenta ? false : null;
+  if (spenta) { el.textContent = 'scollegato — l\'uscita era spenta'; el.className = 'statoUscita giu'; }
+  else { el.textContent = 'scollegato — l\'uscita può essere ANCORA ACCESA'; el.className = 'statoUscita boh'; }
+  wakeGiu();
+  evento('porta chiusa' + (spenta ? '' : ' con l\'uscita forse ancora accesa'), spenta ? '' : 'wa');
+}
+
+/* ---------- CSV ---------- */
+
+function scaricaCsv() {
+  if (!campioni.length) { esito('Non ci sono ancora misure da scaricare.', ''); return; }
+  const n = x => String(x).replace('.', ',');           // virgola decimale: Excel italiano lo apre giusto
+  const righe = ['ora;secondi;volt;ampere;watt;mAh;Wh;uscita;modo'];
+  const t0 = campioni[0].t;
+  campioni.forEach(c => righe.push([
+    new Date(c.t).toTimeString().slice(0, 8), n(((c.t - t0) / 1000).toFixed(1)), n(c.v.toFixed(3)), n(c.a.toFixed(3)),
+    n((c.v * c.a).toFixed(3)), n(c.mah.toFixed(2)), n(c.wh.toFixed(3)), c.acceso ? 'ON' : 'OFF', c.modo
+  ].join(';')));
+  const url = URL.createObjectURL(new Blob([righe.join('\r\n')], {type: 'text/csv'}));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'kiprim-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+/* ---------- i tasti ---------- */
+
+$('btnConn').onclick = collega;
+$('btnDisc').onclick = () => {
+  if (app.uscitaVista === false) scollega(false);
+  else $('chiediScollega').hidden = false;             // accesa o ignota: chiedo
+};
+$('btnDiscSpegni').onclick = () => scollega(true);
+$('btnDiscLascia').onclick = () => scollega(false);
+$('btnDiscAnnulla').onclick = () => { $('chiediScollega').hidden = true; };
+
+$('btnSpegni').onclick = () => spegni('tasto SPEGNI');
+$('btnAccendi').onclick = chiediAccendi;
+$('btnAccSi').onclick = confermaAccendi;
+$('btnAccNo').onclick = () => { clearTimeout(timerConferma); $('confAccendi').hidden = true; };
+
+$('btnApply').onclick = () => applica(false);
+$('btnAppSi').onclick = () => applica(true);
+$('btnAppNo').onclick = () => { $('confApplica').hidden = true; };
+$('btnRead').onclick = async () => { if (await rileggi(true)) esito('Riletto dall\'apparecchio.', 'ok'); else esito('Rilettura non riuscita.', 'er'); };
+$('setV').addEventListener('input', () => segnaSporchi(true));
+$('setA').addEventListener('input', () => segnaSporchi(true));
+
+$('btnEditMem').onclick = () => {
+  app.modoMemorie = !app.modoMemorie;
+  $('btnEditMem').textContent = app.modoMemorie ? 'Annulla' : 'Cambia una memoria';
+  $('memHint').textContent = app.modoMemorie
+    ? 'Scrivi i valori nei due campi qui sopra, poi tocca la memoria da sovrascrivere.'
+    : 'A uscita spenta una memoria imposta e applica. A uscita accesa riempie solo i campi.';
+  disegnaMemorie();
+};
+
+$('btnZero').onclick = () => {
+  sess.mah = 0; sess.wh = 0; sess.msAcceso = 0; sess.sBuco = 0;
+  $('cMah').textContent = '0.0'; $('cWh').textContent = '0.00'; $('cTime').textContent = '00:00:00'; $('cBuco').textContent = '';
+  $('protMsg').hidden = true;
+  campioni = []; passoCamp = 1; contaCamp = 0;
+  salva('kiprim3.sess', null); salva('kiprim3.storia', null);
+  disegnaGrafico();
+  evento('contatori azzerati', 'ok');
+};
+$('btnCsv').onclick = scaricaCsv;
+
+
+$('btnMuto').onclick = () => { app.muto = true; disegnaAllarmi(); };
+
+['pTimeOn', 'pMahOn', 'pAmpOn', 'pMinOn', 'pTime', 'pMah', 'pAmp', 'pMin'].forEach(id => {
+  const el = $(id), k = 'kiprim3.' + id;
+  const v = carica(k, null);
+  if (v !== null) { if (el.type === 'checkbox') el.checked = v; else el.value = v; }
+  el.addEventListener('change', () => salva(k, el.type === 'checkbox' ? el.checked : el.value));
+});
+
+/* ---------- avvio ---------- */
+
+disegnaMemorie();
+scegliFinestra([600, 3600, 21600, 0].includes(finestra) ? finestra : 600);
+abilita();
+
+function mostraVia() {
+  $('via').value = via;
+  const v = viaScelta();
+  $('viaNota').textContent = v === 'usb' ? 'uso USB diretto (driver CH340)' : v === 'seriale' ? 'uso la porta seriale' : '';
+}
+$('via').addEventListener('change', () => { via = $('via').value; salva('kiprim3.via', via); mostraVia(); });
+mostraVia();
+
+if (!haSeriale && !haUSB && !window.__trasportoDiProva) {
+  $('btnConn').disabled = true;
+  $('nosup').hidden = false;
+  $('nosup').textContent = 'Questo browser non mette a disposizione né la porta seriale né l\'USB. Serve Chrome (su computer o su Android) ' +
+    'o Edge, e la pagina deve stare in una finestra tutta sua, non dentro un riquadro di un\'altra pagina.';
+  evento('né porta seriale né USB disponibili in questa finestra', 'er');
+} else {
+  evento('pronto: premi "Collega alimentatore"', 'ok');
+  if (suAndroid) evento('sul tablet tieni questa pagina davanti e lo schermo acceso: se passi a un\'altra app, Chrome la ferma dopo circa un minuto e scatta l\'allarme dei dati vecchi', 'wa');
+}
+
+// Su tablet: se la pagina va in secondo piano con l'uscita accesa, lo scrivo nel registro.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && app.aperto && app.uscitaVista) evento('pagina in secondo piano con l\'uscita accesa: la sorveglianza può fermarsi', 'wa');
+  else if (!document.hidden && app.aperto) evento('pagina di nuovo davanti', '');
+});
+
+</script>
+</body>
+</html>
