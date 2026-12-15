@@ -1417,6 +1417,29 @@ async function giro(n) {
     if (az.tipo === 'evento') evento(az.testo, 'wa');
     if (az.tipo === 'spegni') await spegniAutomatico(az.motivo);
   }
+  const guasto = controlloPinze(m, ora);
+  if (guasto) await spegniAutomatico(guasto);
+}
+
+/* Pinze invertite, sul punto sbagliato o in corto: la corrente passa ma i volt restano bassi.
+   Su una cella litio la soglia è 2,5 V (sotto non si carica); senza cella scelta è 0,5 V (un corto).
+   Tensione negativa = pinze invertite: si spegne subito. Altrimenti dopo 2,5 s di fila. */
+const PINZE_MS = 2500;
+function sogliaPinze() {
+  const b = typeof collegata === 'function' ? collegata() : null;
+  if (b && b.chimica === 'li-ion') return 2.5 * (b.tipo === 'pacco' ? Math.max(1, b.celleSerie || 1) : 1);
+  return 0.5;
+}
+function controlloPinze(m, ora) {
+  if (m.acceso !== true || !Number.isFinite(m.v) || !Number.isFinite(m.a) || m.a < 0.05) { app.pinzeDa = 0; return null; }
+  const soglia = sogliaPinze();
+  const testo = 'passano ' + m.a.toFixed(2) + ' A ma i volt sono ' + m.v.toFixed(2) + ' V: pinze invertite, sul punto sbagliato o in corto';
+  if (m.v < -0.05) return 'tensione NEGATIVA, ' + testo;
+  if (m.v >= soglia) { app.pinzeDa = 0; return null; }
+  if (!app.pinzeDa) { app.pinzeDa = ora; return null; }
+  if (ora - app.pinzeDa < PINZE_MS) return null;
+  app.pinzeDa = 0;
+  return testo + (soglia > 0.5 ? ' (oppure la cella è sotto ' + soglia.toFixed(1) + ' V e NON va caricata)' : '');
 }
 
 function mostra(m, ora) {

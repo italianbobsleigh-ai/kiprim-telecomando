@@ -86,6 +86,12 @@
     f = window.__finto;
     vero(campioni.length > 10 && /ripreso anche il grafico/.test($('eventi').textContent), 'dopo un ricaricamento il grafico lungo viene ripreso dal salvataggio (' + campioni.length + ' punti)');
 
+    // --- novità della versione 13: pinze sbagliate ---
+    f.ohm = 0.2;                                          // come le pinze sul punto sbagliato: 1 A passa, volt quasi zero
+    $('btnAccendi').click(); await aspetta(1200); $('btnAccSi').click(); await aspetta(6000);
+    vero(!f.acceso && visibile('protMsg') && /pinze invertite/.test($('protMsg').textContent), 'corrente che passa con i volt quasi a zero: spegne da sola in pochi secondi e dice "pinze"');
+    f.ohm = 20;
+
     $('btnAccendi').click(); await aspetta(1200); $('btnAccSi').click(); await aspetta(2500);
     f.staccaCavo(); await aspetta(1500);
     vero(/ANCORA ACCESA/.test($('allarmeTesto').textContent) && $('btnSpegni').disabled && !$('btnConn').disabled, 'cavo staccato: allarme "può essere ANCORA ACCESA", tasti spenti, Collega di nuovo attivo');
