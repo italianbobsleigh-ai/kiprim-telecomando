@@ -10,112 +10,155 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230e1419'/%3E%3Cpath d='M34 8 L16 36 h12 l-4 20 L48 26 H34 z' fill='%232ec4b6'/%3E%3C/svg%3E">
 <style>
   :root{
-    --bg:#0e1419; --panel:#161f27; --panel2:#1d2832; --line:#2a3845;
-    --txt:#e8eef4; --dim:#90a4b7; --accent:#2ec4b6; --warn:#ff9f1c; --off:#ff4d5e;
+    --bg:#0f1316; --panel:#171c20; --panel2:#1e252a; --line:#283037;
+    --txt:#e9edf0; --dim:#8d99a2; --faint:#5d6870;
+    --volt:#2ec4b6; --amp:#f2a541; --off:#e5484d; --ok:#3dd68c; --warn:#f2a541;
+    --accent:#2ec4b6;
   }
-  *{box-sizing:border-box}
+  *{box-sizing:border-box;min-width:0}
   html{overscroll-behavior:contain}
   body{margin:0;background:var(--bg);color:var(--txt);
-       font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-       padding:16px;max-width:880px;margin-inline:auto;padding-bottom:40px;
-       overscroll-behavior:contain;-webkit-text-size-adjust:100%}
-  h1{font-size:19px;margin:0 0 4px;font-weight:600}
-  .sub{color:var(--dim);font-size:13px;margin-bottom:16px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
-  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-  button{font:inherit;font-weight:600;border:none;border-radius:11px;padding:14px 20px;
-         background:var(--accent);color:#06211e;cursor:pointer;min-height:52px}
-  button.ghost{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
-  button:disabled{opacity:.4;cursor:default}
-  .big{flex:1;min-width:140px;font-size:17px}
-  .meas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center}
-  .meas>div{background:var(--panel2);border-radius:12px;padding:14px 6px}
-  .meas .v{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-1px}
-  .meas .l{color:var(--dim);font-size:12px;margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
-  .meas.vecchi .v{opacity:.35;text-decoration:line-through}
-  #eta{color:var(--off);font-weight:700;font-size:14px;text-align:center;margin-top:10px;min-height:0}
-  label{display:block;color:var(--dim);font-size:12px;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
-  input[type=number]{font:inherit;font-size:20px;width:100%;padding:12px;border-radius:11px;
+       font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       -webkit-text-size-adjust:100%;overscroll-behavior:contain}
+  .pagina{max-width:1180px;margin-inline:auto;padding:12px 16px 48px}
+  /* testata */
+  .testata{display:flex;align-items:center;gap:14px;padding:6px 2px 16px}
+  .logo{width:36px;height:36px;border-radius:9px;background:var(--panel2);display:grid;place-items:center;flex:none}
+  .testata h1{font-size:19px;font-weight:650;margin:0;line-height:1.2}
+  .sub{color:var(--dim);font-size:13px}
+  .testata .badge{margin-left:auto}
+  /* colonne: su tablet orizzontale e computer due colonne */
+  .colonne{display:grid;gap:14px}
+  .colonna{display:grid;gap:14px;align-content:start}
+  @media(min-width:980px){.colonne{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+  h2{font-size:15px;font-weight:650;margin:0 0 12px;color:var(--txt)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  /* pulsanti */
+  button{font:inherit;font-weight:600;border:1px solid transparent;border-radius:12px;padding:12px 18px;
+         background:var(--accent);color:#04201d;cursor:pointer;min-height:48px}
+  button.ghost{background:transparent;color:var(--txt);border-color:var(--line)}
+  button:disabled{background:var(--panel2);color:var(--dim);border-color:var(--line);opacity:.6;cursor:default}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .big{flex:1;min-width:140px;font-size:16px}
+  select{font:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--txt)}
+  /* misure */
+  .meas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .meas>div{padding:6px 4px}
+  .meas .v{font-size:clamp(34px,6vw,52px);font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.05}
+  .meas .l{color:var(--dim);font-size:14px;margin-top:4px}
+  #mV{color:var(--volt)} #mA{color:var(--amp)}
+  .meas.vecchi .v{opacity:.3;text-decoration:line-through}
+  .misureTesta{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  #eta{color:var(--off);font-weight:650;font-size:14px;margin-top:8px}
+  #eta:empty{display:none}
+  /* campi */
+  label{display:block;color:var(--dim);font-size:14px;margin-bottom:6px}
+  input[type=number],input[type=text]{font:inherit;font-size:20px;width:100%;padding:11px 12px;border-radius:12px;
         border:1px solid var(--line);background:var(--panel2);color:var(--txt);font-variant-numeric:tabular-nums}
-  input[type=number].small{font-size:16px;padding:9px;width:92px}
+  input[type=text]{font-size:17px}
+  input[type=number].small{font-size:16px;padding:8px 10px;width:96px}
   input.sporco{border-color:var(--warn)}
   .half{flex:1;min-width:130px}
-  .badge{display:inline-block;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.5px}
-  .b-on{background:#123a2e;color:#5ae3b4}
-  .b-off{background:#3a1a1f;color:#ff8d99}
-  .b-wait{background:#33301a;color:#ffd166}
-  .b-cv{background:#10303a;color:#7fd8ef}
-  .b-cc{background:#3a2a10;color:#ffc473}
+  /* etichette di stato */
+  .badge{display:inline-block;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:650}
+  .b-on{background:#123527;color:var(--ok)}
+  .b-off{background:#3a1b1e;color:#ff9aa0}
+  .b-wait{background:#352a13;color:#ffd38a}
+  .b-cv{background:#0f3330;color:var(--volt)}
+  .b-cc{background:#3a2a10;color:var(--amp)}
   .b-idle{background:var(--panel2);color:var(--dim)}
-  .registro{background:#0a0f13;border:1px solid var(--line);border-radius:11px;padding:12px;height:190px;overflow:auto;
-       font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;color:#b9c9d6}
-  .registro .tx{color:#79d0ff} .registro .rx{color:#8ce0b8}
-  .registro .er{color:#ff8d99} .registro .ok{color:#8ce0b8} .registro .wa{color:#ffd166}
-  details{margin-top:12px} summary{color:var(--dim);font-size:13px;cursor:pointer;padding:6px 0}
-  .note{font-size:13px;color:var(--dim);line-height:1.5}
-  .alert{border-left:4px solid var(--warn);background:#241d10;padding:12px 14px;border-radius:8px;
-         font-size:13.5px;line-height:1.55;margin-top:10px}
-  .alert.bad{border-color:var(--off);background:#2a1418}
-  #allarme{position:sticky;top:0;z-index:5;background:#7a0f1c;color:#fff;border-radius:12px;padding:14px 16px;
+  /* uscita */
+  .statoUscita{text-align:center;font-weight:700;font-size:17px;border-radius:12px;padding:11px;margin-bottom:12px}
+  .statoUscita.su{background:#2a1517;color:#ff8a8e;border:1px solid var(--off)}
+  .statoUscita.giu{background:var(--panel2);color:var(--dim)}
+  .statoUscita.boh{background:#352a13;color:#ffd38a}
+  .spegni{background:var(--off);color:#fff;font-size:20px;min-height:68px;flex:2;min-width:180px}
+  .accendi{font-size:17px;min-height:68px;flex:1;min-width:130px}
+  .conf{border:1px solid var(--warn);background:#241d10;border-radius:12px;padding:14px;margin-top:12px;line-height:1.5}
+  .conf .row{margin-top:10px}
+  .esito{margin-top:10px;font-size:14px;color:var(--dim)}
+  .esito.ok{color:var(--ok)} .esito.er{color:#ff9aa0;font-weight:600}
+  /* memorie */
+  .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .chip{display:block;text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+        border-radius:12px;padding:10px 12px;min-height:60px;font-weight:600}
+  .chip .nome{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chip .val{display:block;font-size:13px;color:var(--dim);font-weight:500;font-variant-numeric:tabular-nums}
+  .chip.save{border-color:var(--warn);border-style:dashed}
+  .chip.save .nome{color:var(--warn)}
+  .chip.sel{border-style:solid;border-color:var(--volt);box-shadow:0 0 0 1px var(--volt) inset}
+  #memForm{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel2)}
+  /* spegnimento automatico */
+  .prot{display:flex;align-items:center;gap:10px;padding:7px 0;flex-wrap:wrap;font-size:15px;border-top:1px solid var(--line)}
+  .prot:first-of-type{border-top:0}
+  .prot input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);margin:0}
+  .prot label{margin:0;font-size:15px;color:var(--txt)}
+  .prot .note{font-size:14px}
+  /* grafico */
+  canvas{width:100%;height:260px;display:block;background:#0c1013;border:1px solid var(--line);border-radius:12px}
+  .legend{display:flex;gap:16px;font-size:13px;color:var(--dim);margin-top:8px;flex-wrap:wrap}
+  .sw{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:4px}
+  .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;background:var(--panel2);padding:4px;border-radius:12px;width:max-content;max-width:100%}
+  .seg button{min-height:0;padding:7px 14px;font-size:14px;background:transparent;color:var(--dim);border:0;border-radius:9px}
+  .seg button.sel{background:var(--panel);color:var(--txt);box-shadow:0 0 0 1px var(--line)}
+  /* contatori */
+  .cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .cnt .v{font-size:24px;font-weight:650;font-variant-numeric:tabular-nums}
+  .cnt .l{color:var(--dim);font-size:13px}
+  /* testi */
+  .note{font-size:14px;color:var(--dim);line-height:1.5}
+  .hint{font-size:13px;color:var(--dim);margin-top:10px;line-height:1.5}
+  .wa{color:#ffd38a}
+  .alert{border-left:3px solid var(--warn);background:#241d10;padding:12px 14px;border-radius:8px;font-size:14px;line-height:1.5;margin-top:10px}
+  .alert.bad{border-color:var(--off);background:#2a1518}
+  #allarme{position:sticky;top:0;z-index:5;background:#8a1520;color:#fff;border-radius:14px;padding:14px 16px;
            margin-bottom:14px;font-weight:600;line-height:1.45;display:flex;gap:12px;align-items:center}
   #allarme[hidden]{display:none}
-  #allarme button{background:#fff;color:#7a0f1c;min-height:40px;padding:8px 14px;flex:none}
-  .statoUscita{text-align:center;font-weight:800;font-size:18px;letter-spacing:.5px;border-radius:11px;padding:12px;margin-bottom:12px}
-  .statoUscita.su{background:var(--off);color:#fff}
-  .statoUscita.giu{background:var(--panel2);color:var(--dim)}
-  .statoUscita.boh{background:#33301a;color:#ffd166}
-  .spegni{background:var(--off);color:#fff;font-size:20px;min-height:72px;flex:2;min-width:200px}
-  .accendi{font-size:17px;min-height:72px;flex:1;min-width:140px}
-  .conf{border:1px solid var(--warn);background:#241d10;border-radius:11px;padding:14px;margin-top:12px;line-height:1.5}
-  .conf .row{margin-top:10px}
-  .esito{margin-top:10px;font-size:14px;line-height:1.5;color:var(--dim)}
-  .esito.ok{color:#8ce0b8} .esito.er{color:#ff8d99;font-weight:600}
-  .chips{display:flex;gap:8px;flex-wrap:wrap}
-  .chip{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:999px;
-        padding:10px 14px;font-size:14px;min-height:0;font-weight:600}
-  .chip.save{border-color:var(--warn);color:var(--warn)}
-  .cnt{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center}
-  .cnt>div{background:var(--panel2);border-radius:12px;padding:12px 6px}
-  .cnt .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
-  .cnt .l{color:var(--dim);font-size:11px;margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
-  .prot{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;font-size:14px}
-  .prot input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
-  .prot label{margin:0;text-transform:none;letter-spacing:0;font-size:14px;color:var(--txt)}
-  canvas{width:100%;height:240px;display:block;background:#0a0f13;border:1px solid var(--line);border-radius:11px}
-  .legend{display:flex;gap:16px;font-size:12px;color:var(--dim);margin-top:8px;flex-wrap:wrap}
-  .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-  .hint{font-size:12.5px;color:var(--dim);margin-top:10px;line-height:1.5}
-  .wa{color:#ffd166}
-  .seg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-  .seg button{min-height:0;padding:9px 16px;font-size:14px;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:999px}
-  .seg button.sel{background:var(--accent);color:#06211e;border-color:var(--accent)}
+  #allarme button{background:#fff;color:#8a1520;min-height:40px;padding:8px 14px;flex:none}
+  .registro{background:#0c1013;border:1px solid var(--line);border-radius:12px;padding:12px;height:200px;overflow:auto;
+       font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;color:#b7c3cc}
+  .registro .tx{color:#7cc7ff} .registro .rx{color:#8fe0b8}
+  .registro .er{color:#ff9aa0} .registro .ok{color:#8fe0b8} .registro .wa{color:#ffd38a}
+  details{margin-top:12px} summary{color:var(--dim);font-size:14px;cursor:pointer;padding:6px 0}
+  .piccolo{font-size:14px;color:var(--dim)}
+  @media(max-width:520px){.meas .l,.cnt .l{font-size:12px}.cnt .v{font-size:19px}}
 </style>
 </head>
 <body>
+<div class="pagina">
 
 <div id="allarme" hidden>
   <div id="allarmeTesto" style="flex:1"></div>
   <button id="btnMuto">Silenzia</button>
 </div>
 
-<h1>Telecomando Kiprim DC310S</h1>
-<div class="sub">Versione 8. Comanda l'alimentatore dalla porta USB, dal computer o dal tablet.</div>
+<header class="testata">
+  <div class="logo"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M36 4 L14 36 h14 l-5 24 L50 26 H35 z" fill="#2ec4b6"/></svg></div>
+  <div>
+    <h1>Telecomando Kiprim DC310S</h1>
+    <div class="sub">Versione 9</div>
+  </div>
+  <span id="state" class="badge b-off">non collegato</span>
+</header>
+
+<div class="colonne">
+<div class="colonna">
 
 <!-- collegamento -->
-<div class="card">
+<section class="card">
   <div class="row">
     <button id="btnConn" class="big">Collega alimentatore</button>
     <button id="btnDisc" class="ghost" disabled>Scollega</button>
-    <span id="state" class="badge b-off">non collegato</span>
   </div>
-  <div class="row" style="margin-top:8px;font-size:14px">
-    <label for="via">Collegamento:</label>
+  <div class="row" style="margin-top:12px">
+    <label for="via" style="margin:0">Collegamento</label>
     <select id="via">
       <option value="auto">automatico</option>
       <option value="seriale">porta seriale (computer)</option>
       <option value="usb">USB diretto (tablet)</option>
     </select>
-    <span id="viaNota" style="color:#666"></span>
+    <span id="viaNota" class="piccolo"></span>
   </div>
   <div id="chiediScollega" class="conf" hidden>
     L'uscita non risulta spenta. Scollegando, il telecomando smette di sorvegliarla.
@@ -125,26 +168,27 @@
       <button id="btnDiscAnnulla" class="ghost">Annulla</button>
     </div>
   </div>
-  <div id="ident" class="note" style="margin-top:12px"></div>
+  <div id="ident" class="note" style="margin-top:10px"></div>
   <div id="prot" class="note"></div>
   <div id="nosup" class="alert" hidden></div>
-</div>
+</section>
 
 <!-- misure -->
-<div class="card">
-  <div class="meas" id="meas">
-    <div><div class="v" id="mV">--.--</div><div class="l">Volt</div></div>
-    <div><div class="v" id="mA">-.---</div><div class="l">Ampere</div></div>
-    <div><div class="v" id="mW">--.-</div><div class="l">Watt</div></div>
-  </div>
-  <div id="eta"></div>
-  <div class="row" style="margin-top:12px;justify-content:center">
+<section class="card">
+  <div class="misureTesta">
+    <h2 style="margin:0">Misure</h2>
     <span id="mode" class="badge b-idle" hidden></span>
   </div>
-</div>
+  <div class="meas" id="meas">
+    <div><div class="v" id="mV">--.--</div><div class="l">volt</div></div>
+    <div><div class="v" id="mA">-.---</div><div class="l">ampere</div></div>
+    <div><div class="v" id="mW">--.-</div><div class="l">watt</div></div>
+  </div>
+  <div id="eta"></div>
+</section>
 
 <!-- uscita -->
-<div class="card">
+<section class="card">
   <div id="statoUscita" class="statoUscita boh">non collegato</div>
   <div class="row">
     <button id="btnSpegni" class="spegni" disabled>SPEGNI</button>
@@ -159,17 +203,16 @@
   </div>
   <div id="esito" class="esito" hidden></div>
   <div id="protMsg" class="alert bad" hidden></div>
-  <div class="note" style="margin-top:10px">
-    SPEGNI manda sempre e solo lo spegnimento, e poi controlla. Accendi rilegge prima i valori veri
-    dall'apparecchio e te li mostra. Guarda sempre cosa c'è attaccato ai morsetti.
-  </div>
-</div>
+  <div class="hint">SPEGNI manda solo lo spegnimento e poi controlla. Accendi rilegge i valori veri e te li fa confermare.
+    Guarda sempre cosa c'è attaccato ai morsetti.</div>
+</section>
 
 <!-- impostazioni -->
-<div class="card">
+<section class="card">
+  <h2>Impostazioni</h2>
   <div class="row">
     <div class="half">
-      <label for="setV">Tensione da impostare (V)</label>
+      <label for="setV">Tensione (V)</label>
       <input id="setV" type="number" min="0" max="30" step="0.01" value="5.00" disabled>
     </div>
     <div class="half">
@@ -190,17 +233,30 @@
       <button id="btnAppNo" class="ghost">Annulla</button>
     </div>
   </div>
-  <div style="margin-top:16px">
-    <label>Memorie</label>
-    <div class="chips" id="chips"></div>
-    <button id="btnEditMem" class="ghost chip" style="margin-top:10px">Cambia una memoria</button>
-    <div class="hint" id="memHint">A uscita spenta una memoria imposta e applica. A uscita accesa riempie solo i campi.</div>
+
+  <h2 style="margin-top:20px">Memorie</h2>
+  <div class="chips" id="chips"></div>
+  <div id="memForm" hidden>
+    <label for="memNome">Nome della memoria</label>
+    <input id="memNome" type="text" maxlength="24" placeholder="per esempio: Cella Vesco" autocomplete="off">
+    <div id="memCosa" class="hint"></div>
+    <div class="row" style="margin-top:10px">
+      <button id="memSalva">Salva</button>
+      <button id="memAnnulla" class="ghost">Annulla</button>
+    </div>
   </div>
+  <div class="row" style="margin-top:10px">
+    <button id="btnEditMem" class="ghost">Cambia una memoria</button>
+  </div>
+  <div class="hint" id="memHint">A uscita spenta una memoria imposta e applica. A uscita accesa riempie solo i campi.</div>
+</section>
+
 </div>
+<div class="colonna">
 
 <!-- spegnimenti automatici -->
-<div class="card">
-  <label>Spegnimento automatico</label>
+<section class="card">
+  <h2>Spegnimento automatico</h2>
   <div class="prot">
     <input type="checkbox" id="pTimeOn"><label for="pTimeOn">dopo</label>
     <input type="number" id="pTime" class="small" min="1" step="1" value="30"><span class="note">minuti di uscita accesa</span>
@@ -218,14 +274,13 @@
     <input type="number" id="pMin" class="small" min="0" step="0.01" value="0.10"><span class="note">ampere per 20 secondi (fine carica)</span>
   </div>
   <div id="limNo" class="alert bad" hidden>Una voce ha la spunta ma il valore è vuoto o non valido: così non protegge, e Accendi resta bloccato.</div>
-  <div class="hint">Questi spegnimenti vivono in questa pagina: funzionano solo finché resta aperta, in primo piano e collegata.
-    Se una voce è attiva e le misure smettono di arrivare per 10 secondi, la pagina prova a spegnere.
-    La protezione che resta anche senza pagina sono OVP e OCP dentro l'apparecchio.</div>
-</div>
+  <div class="hint">Funzionano solo finché questa pagina resta aperta, davanti e collegata. Se una voce è attiva e le misure
+    si fermano per 10 secondi, la pagina prova a spegnere. Senza pagina proteggono solo OVP e OCP dentro l'apparecchio.</div>
+</section>
 
 <!-- grafico -->
-<div class="card">
-  <label>Andamento</label>
+<section class="card">
+  <h2>Andamento</h2>
   <div class="seg" id="finestre">
     <button data-s="600">10 minuti</button>
     <button data-s="3600">1 ora</button>
@@ -234,17 +289,16 @@
   </div>
   <canvas id="plot"></canvas>
   <div class="legend">
-    <span><span class="sw" style="background:#2ec4b6"></span>Volt — da <span id="scaleV0">0</span> a <span id="scaleV">--</span> V</span>
-    <span><span class="sw" style="background:#ff9f1c"></span>Ampere — da 0 a <span id="scaleA">--</span> A</span>
+    <span><span class="sw" style="background:#2ec4b6"></span>volt, da <span id="scaleV0">0</span> a <span id="scaleV">--</span> V</span>
+    <span><span class="sw" style="background:#f2a541"></span>ampere, da 0 a <span id="scaleA">--</span> A</span>
     <span id="durata"></span>
   </div>
-  <div class="hint">«Tutto» mostra dall'inizio delle misure fino ad adesso, anche per molte ore: serve per vedere una carica intera.
-    Per una registrazione lunga tieni questa pagina in una finestra tutta sua e in vista: se la riduci a icona o la copri con un'altra scheda,
-    Chrome rallenta la pagina e nel grafico restano dei buchi.</div>
-</div>
+  <div class="hint">«Tutto» mostra la carica intera. Tieni la pagina davanti: se passi a un'altra app, Chrome la rallenta e nel grafico restano dei buchi.</div>
+</section>
 
 <!-- contatori -->
-<div class="card">
+<section class="card">
+  <h2>Contatori</h2>
   <div class="cnt">
     <div><div class="v" id="cMah">0.0</div><div class="l" id="cMahL">mAh erogati</div></div>
     <div><div class="v" id="cTime">00:00:00</div><div class="l">tempo acceso</div></div>
@@ -255,17 +309,20 @@
     <button id="btnZero" class="ghost big">Azzera contatori</button>
     <button id="btnCsv" class="ghost big">Scarica le misure (CSV)</button>
   </div>
-  <div class="hint">I contatori si salvano ogni 5 secondi: se la pagina si ricarica, al ricollegamento ripartono da dov'erano.</div>
-</div>
+</section>
 
 <!-- registri -->
-<div class="card">
-  <label>Cosa è successo</label>
+<section class="card">
+  <h2>Cosa è successo</h2>
   <div id="eventi" class="registro"></div>
   <details id="boxTraffico">
     <summary>Comandi e risposte (per cercare un guasto)</summary>
     <div id="traffico" class="registro"></div>
   </details>
+</section>
+
+</div>
+</div>
 </div>
 
 <script>
@@ -841,6 +898,7 @@ const app = {
   allarmi: new Map(), muto: false, ultimoBip: 0,
   ultimoSalvataggio: 0,
   modoMemorie: false,
+  memInModifica: null,
   girando: null,           // il giro di lettura in corso
   ultimaStoria: 0
 };
@@ -854,8 +912,8 @@ function carica(k, dflt) { try { const s = localStorage.getItem(k); return s ===
 function salva(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
 let memorie = carica('kiprim3.mem', [
-  {v: 3.30, a: 0.200}, {v: 5.00, a: 0.500}, {v: 12.00, a: 1.000}, {v: 4.20, a: 0.500}
-]);
+  {v: 3.30, a: 0.200, nome: ''}, {v: 5.00, a: 0.500, nome: ''}, {v: 12.00, a: 1.000, nome: ''}, {v: 4.15, a: 1.000, nome: 'Cella Vesco'}
+]).map(m => ({v: Number(m.v), a: Number(m.a), nome: typeof m.nome === 'string' ? m.nome.slice(0, 24) : ''}));
 
 /* ---------- registri ---------- */
 
@@ -1037,10 +1095,10 @@ function disegnaGrafico() {
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, w, h);
   const L = 42, R = 42, T = 10, B = 20, pw = w - L - R, ph = h - T - B;
-  g.strokeStyle = '#1e2a34'; g.lineWidth = 1;
+  g.strokeStyle = '#232b31'; g.lineWidth = 1;
   for (let i = 0; i <= 4; i++) { const y = T + ph * i / 4; g.beginPath(); g.moveTo(L, y); g.lineTo(L + pw, y); g.stroke(); }
   if (campioni.length < 2) {
-    g.fillStyle = '#5c7083'; g.font = '13px system-ui'; g.textAlign = 'left';
+    g.fillStyle = '#7d8a93'; g.font = '13px system-ui'; g.textAlign = 'left';
     g.fillText('in attesa di misure…', L + 8, T + ph / 2);
     $('durata').textContent = '';
     return;
@@ -1087,7 +1145,7 @@ function disegnaGrafico() {
   const X = t => L + pw * Math.min(1, Math.max(0, (t - t0) / (t1 - t0)));
   const tacca = passoTempo(t1 - t0);
   const fuso = new Date(t1).getTimezoneOffset() * 60000;
-  g.font = '11px system-ui'; g.textAlign = 'center'; g.fillStyle = '#5c7083'; g.strokeStyle = '#1e2a34';
+  g.font = '11px system-ui'; g.textAlign = 'center'; g.fillStyle = '#7d8a93'; g.strokeStyle = '#232b31';
   for (let t = Math.ceil((t0 - fuso) / tacca) * tacca + fuso; t <= t1; t += tacca) {
     const x = X(t);
     g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + ph); g.stroke();
@@ -1110,10 +1168,10 @@ function disegnaGrafico() {
     g.stroke();
   };
   linea('v', baseV, maxV, '#2ec4b6');
-  linea('a', 0, maxA, '#ff9f1c');
-  g.fillStyle = '#3f9d94'; g.font = '11px system-ui'; g.textAlign = 'right';
+  linea('a', 0, maxA, '#f2a541');
+  g.fillStyle = '#2ec4b6'; g.font = '11px system-ui'; g.textAlign = 'right';
   g.fillText(maxV.toFixed(1), L - 6, T + 10); g.fillText(baseV ? baseV.toFixed(1) : '0', L - 6, T + ph);
-  g.textAlign = 'left'; g.fillStyle = '#8a6a3a';
+  g.textAlign = 'left'; g.fillStyle = '#f2a541';
   g.fillText(maxA.toFixed(2), L + pw + 6, T + 10); g.fillText('0', L + pw + 6, T + ph);
 }
 
@@ -1371,34 +1429,70 @@ async function spegniAutomatico(motivo) {
 
 /* ---------- memorie ---------- */
 
+function valoriMemoria(m) { return m.v.toFixed(2) + ' V · ' + m.a.toFixed(3) + ' A'; }
+
 function disegnaMemorie() {
   const box = $('chips');
   box.innerHTML = '';
   memorie.forEach((m, i) => {
     const b = document.createElement('button');
-    b.className = 'chip' + (app.modoMemorie ? ' save' : '');
-    b.textContent = app.modoMemorie ? 'salva qui' : m.v.toFixed(2) + ' V · ' + m.a.toFixed(3) + ' A';
+    b.className = 'chip' + (app.modoMemorie ? ' save' : '') + (app.memInModifica === i ? ' sel' : '');
+    const nome = document.createElement('span'), val = document.createElement('span');
+    nome.className = 'nome'; val.className = 'val';
+    // il nome lo scrive la persona: lo metto sempre come testo, mai come HTML
+    nome.textContent = app.modoMemorie ? 'Cambia la memoria ' + (i + 1) : (m.nome || 'Memoria ' + (i + 1));
+    val.textContent = app.modoMemorie ? (m.nome ? m.nome + ' · ' : '') + valoriMemoria(m) : valoriMemoria(m);
+    b.append(nome, val);
     b.onclick = () => {
-      if (app.modoMemorie) {
-        const v = parseFloat($('setV').value), a = parseFloat($('setA').value);
-        if (!(v >= 0 && v <= LIM_V) || !(a >= 0 && a <= LIM_A)) { $('memHint').textContent = 'Valori non validi: non salvo.'; return; }
-        memorie[i] = {v, a};
-        salva('kiprim3.mem', memorie);
-        app.modoMemorie = false;
-        $('btnEditMem').textContent = 'Cambia una memoria';
-        $('memHint').textContent = 'Memoria ' + (i + 1) + ' aggiornata.';
-        disegnaMemorie();
-        return;
-      }
+      if (app.modoMemorie) { apriModulo(i); return; }
       $('setV').value = m.v.toFixed(2);
       $('setA').value = m.a.toFixed(3);
       segnaSporchi(true);
+      $('memHint').textContent = (m.nome ? m.nome + ': ' : '') + valoriMemoria(m) + '.';
       if (app.aperto && app.uscitaVista === false) applica(false);      // a uscita spenta applico subito
       else if (app.aperto) $('memHint').textContent = 'Uscita accesa: ho solo riempito i campi. Se vuoi davvero questi valori, premi Applica.';
     };
     box.appendChild(b);
   });
 }
+
+// Modulo per dare un nome e salvare: salva i valori che ci sono ADESSO nei due campi Tensione e Corrente.
+function apriModulo(i) {
+  app.memInModifica = i;
+  const v = parseFloat($('setV').value), a = parseFloat($('setA').value);
+  const validi = v >= 0 && v <= LIM_V && a >= 0 && a <= LIM_A;
+  $('memNome').value = memorie[i].nome || '';
+  $('memCosa').textContent = validi
+    ? 'Salvo nella memoria ' + (i + 1) + ': ' + v.toFixed(2) + ' V · ' + a.toFixed(3) + ' A (i valori scritti nei campi qui sopra).'
+    : 'I campi Tensione e Corrente non hanno valori validi: correggili prima di salvare.';
+  $('memSalva').disabled = !validi;
+  $('memForm').hidden = false;
+  $('memHint').textContent = '';
+  disegnaMemorie();
+  $('memNome').focus();
+}
+
+function chiudiModulo(msg) {
+  app.memInModifica = null;
+  app.modoMemorie = false;
+  $('memForm').hidden = true;
+  $('btnEditMem').textContent = 'Cambia una memoria';
+  $('memHint').textContent = msg || 'A uscita spenta una memoria imposta e applica. A uscita accesa riempie solo i campi.';
+  disegnaMemorie();
+}
+
+$('memSalva').onclick = () => {
+  const i = app.memInModifica;
+  if (i == null) return;
+  const v = parseFloat($('setV').value), a = parseFloat($('setA').value);
+  if (!(v >= 0 && v <= LIM_V) || !(a >= 0 && a <= LIM_A)) { $('memCosa').textContent = 'Valori non validi: non salvo.'; return; }
+  const nome = $('memNome').value.replace(/\s+/g, ' ').trim().slice(0, 24);
+  memorie[i] = {v, a, nome};
+  salva('kiprim3.mem', memorie);
+  chiudiModulo('Memoria ' + (i + 1) + ' salvata' + (nome ? ' come «' + nome + '»' : '') + '.');
+};
+$('memAnnulla').onclick = () => chiudiModulo();
+$('memNome').addEventListener('keydown', e => { if (e.key === 'Enter') $('memSalva').click(); });
 
 /* ---------- collegare e scollegare ---------- */
 
@@ -1526,11 +1620,10 @@ $('setV').addEventListener('input', () => segnaSporchi(true));
 $('setA').addEventListener('input', () => segnaSporchi(true));
 
 $('btnEditMem').onclick = () => {
-  app.modoMemorie = !app.modoMemorie;
-  $('btnEditMem').textContent = app.modoMemorie ? 'Annulla' : 'Cambia una memoria';
-  $('memHint').textContent = app.modoMemorie
-    ? 'Scrivi i valori nei due campi qui sopra, poi tocca la memoria da sovrascrivere.'
-    : 'A uscita spenta una memoria imposta e applica. A uscita accesa riempie solo i campi.';
+  if (app.modoMemorie) { chiudiModulo(); return; }
+  app.modoMemorie = true;
+  $('btnEditMem').textContent = 'Annulla';
+  $('memHint').textContent = 'Scrivi tensione e corrente nei campi qui sopra, poi tocca la memoria da cambiare: potrai darle un nome.';
   disegnaMemorie();
 };
 

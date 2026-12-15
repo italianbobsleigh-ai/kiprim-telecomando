@@ -27,6 +27,19 @@
     document.querySelectorAll('#chips .chip')[0].click(); await aspetta(1200);
     vero(f.v === 12 && $('setV').value === '3.30' && visibile('notaSporchi'), 'memoria a uscita ACCESA: riempie i campi ma non manda niente');
 
+    // --- novità della versione 9: memorie con nome ---
+    scrivi('setV', '4.15'); scrivi('setA', '1');
+    $('btnEditMem').click(); await aspetta(100);
+    document.querySelectorAll('#chips .chip')[1].click(); await aspetta(100);
+    vero(visibile('memForm') && /4\.15 V · 1\.000 A/.test($('memCosa').textContent) && f.v === 12, 'cambia memoria: si apre il modulo e dice cosa salverà, senza mandare niente');
+    $('memNome').value = '  Cella <b>Vesco</b>  '; $('memSalva').click(); await aspetta(100);
+    const ch1 = document.querySelectorAll('#chips .chip')[1];
+    vero(!visibile('memForm') && ch1.querySelector('.nome').textContent === 'Cella <b>Vesco</b>' && !ch1.querySelector('b') && /4\.15 V · 1\.000 A/.test(ch1.querySelector('.val').textContent), 'memoria salvata col nome, mostrato come testo e non come HTML');
+    const salvate = JSON.parse(localStorage.getItem('kiprim3.mem'));
+    vero(salvate[1].nome === 'Cella <b>Vesco</b>' && salvate[1].v === 4.15 && salvate[1].a === 1, 'nome e valori salvati nella memoria del tablet');
+    $('btnEditMem').click(); document.querySelectorAll('#chips .chip')[3].click(); $('memAnnulla').click(); await aspetta(100);
+    vero(!visibile('memForm') && JSON.parse(localStorage.getItem('kiprim3.mem'))[3].v === 4.15 && !document.querySelector('#chips .chip.save'), 'Annulla chiude il modulo senza cambiare niente');
+
     scrivi('setV', '24'); scrivi('setA', '1'); $('btnApply').click(); await aspetta(1200);
     vero(visibile('confApplica') && f.v === 12, 'alzare la tensione a uscita accesa chiede conferma, e intanto non manda');
     $('btnAppNo').click(); await aspetta(200);
