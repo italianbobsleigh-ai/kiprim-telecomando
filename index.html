@@ -16,6 +16,7 @@
     --accent:#2ec4b6;
   }
   *{box-sizing:border-box;min-width:0}
+  [hidden]{display:none!important}
   html{overscroll-behavior:contain}
   body{margin:0;background:var(--bg);color:var(--txt);
        font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -122,6 +123,39 @@
   .registro .er{color:#ff9aa0} .registro .ok{color:#8fe0b8} .registro .wa{color:#ffd38a}
   details{margin-top:12px} summary{color:var(--dim);font-size:14px;cursor:pointer;padding:6px 0}
   .piccolo{font-size:14px;color:var(--dim)}
+  input[type=password]{font:inherit;font-size:16px;width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--txt)}
+  textarea{font:inherit;font-size:16px;width:100%;min-height:84px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);resize:vertical}
+  select.largo{width:100%;font-size:16px;padding:10px 12px}
+  /* schede in testata */
+  .viste{margin:0 0 14px}
+  .viste button{font-size:15px;padding:9px 18px}
+  /* registro batterie */
+  .gruppo{margin-top:12px}
+  .gruppo>.titolo{font-size:13px;color:var(--dim);margin:0 0 6px;font-weight:600}
+  .voce{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+        border-radius:10px;padding:9px 12px;min-height:0;margin-top:6px;font-weight:600;font-size:15px}
+  .voce .dx{color:var(--dim);font-weight:500;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .voce.pacco{background:var(--panel)}
+  .voce.sel{border-color:var(--volt);box-shadow:0 0 0 1px var(--volt) inset}
+  .celle{padding-left:14px}
+  .dati{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:14px;margin:6px 0 4px}
+  .dati dt{color:var(--dim)} .dati dd{margin:0}
+  .storia{margin-top:14px;display:grid;gap:10px}
+  .ev{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel2)}
+  .ev .testa{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--dim);margin-bottom:4px}
+  .ev .tipo{font-weight:650;color:var(--txt)}
+  .ev .num{font-variant-numeric:tabular-nums}
+  .ev canvas{height:140px;margin-top:8px}
+  .ev img{max-width:100%;max-height:260px;border-radius:10px;display:block;margin-top:8px}
+  .ev .testo{white-space:pre-wrap;font-size:14.5px;line-height:1.55;margin-top:6px}
+  .ev.claude{border-color:#245a55}
+  .tab{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;margin-top:6px}
+  .tab th,.tab td{text-align:left;padding:6px 8px;border-top:1px solid var(--line)}
+  .tab th{color:var(--dim);font-weight:600;border-top:0}
+  .modulo{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel2);display:grid;gap:10px}
+  .modulo label{margin:0 0 4px}
+  .risposta{white-space:pre-wrap;font-size:14.5px;line-height:1.55;margin-top:10px;background:#0f2422;border:1px solid #245a55;border-radius:12px;padding:12px 14px}
+  .risposta:empty{display:none}
   @media(max-width:520px){.meas .l,.cnt .l{font-size:12px}.cnt .v{font-size:19px}}
 </style>
 </head>
@@ -137,10 +171,18 @@
   <div class="logo"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M36 4 L14 36 h14 l-5 24 L50 26 H35 z" fill="#2ec4b6"/></svg></div>
   <div>
     <h1>Telecomando Kiprim DC310S</h1>
-    <div class="sub">Versione 11</div>
+    <div class="sub">Versione 12</div>
   </div>
   <span id="state" class="badge b-off">non collegato</span>
 </header>
+
+<nav class="seg viste" id="viste">
+  <button data-v="tele" class="sel">Telecomando</button>
+  <button data-v="reg">Registro batterie</button>
+  <button data-v="imp">Claude e Google</button>
+</nav>
+
+<div id="vistaTele">
 
 <div class="colonne">
 <div class="colonna">
@@ -203,6 +245,14 @@
   </div>
   <div id="esito" class="esito" hidden></div>
   <div id="protMsg" class="alert bad" hidden></div>
+  <div id="fineCarica" class="conf" hidden>
+    <div id="fineCaricaTesto"></div>
+    <div class="row">
+      <button id="fcSalva">Salva nel registro</button>
+      <button id="fcNo" class="ghost">Non salvare</button>
+    </div>
+  </div>
+  <div id="fcReferto" class="risposta"></div>
   <div class="hint">SPEGNI manda solo lo spegnimento e poi controlla. Accendi rilegge i valori veri e te li fa confermare.
     Guarda sempre cosa c'è attaccato ai morsetti.</div>
 </section>
@@ -210,7 +260,10 @@
 <!-- impostazioni -->
 <section class="card">
   <h2>Impostazioni</h2>
-  <div class="row">
+  <label for="cellaSel">Collegato ai morsetti</label>
+  <select id="cellaSel" class="largo"><option value="">niente da registrare</option></select>
+  <div class="hint" style="margin-top:6px" id="cellaNota">Scegli la cella o la batteria che stai caricando: a fine carica l'app propone di salvarla nel registro.</div>
+  <div class="row" style="margin-top:14px">
     <div class="half">
       <label for="setV">Tensione (V)</label>
       <input id="setV" type="number" min="0" max="30" step="0.01" value="5.00" disabled>
@@ -239,6 +292,8 @@
   <div id="memForm" hidden>
     <label for="memNome">Nome della memoria</label>
     <input id="memNome" type="text" maxlength="24" placeholder="per esempio: Cella Vesco" autocomplete="off">
+    <label for="memFine" style="margin-top:10px">Fine carica sotto (A), facoltativo</label>
+    <input id="memFine" type="number" min="0" max="10" step="0.01" placeholder="per esempio 0.10" style="font-size:17px">
     <div id="memCosa" class="hint"></div>
     <div class="row" style="margin-top:10px">
       <button id="memSalva">Salva</button>
@@ -249,6 +304,15 @@
     <button id="btnEditMem" class="ghost">Cambia una memoria</button>
   </div>
   <div class="hint" id="memHint">A uscita spenta una memoria imposta e applica. A uscita accesa riempie solo i campi.</div>
+
+  <details id="ricettaBox">
+    <summary>Chiedi una ricetta a Claude</summary>
+    <label for="ricTesto">Cosa colleghi?</label>
+    <textarea id="ricTesto" placeholder="per esempio: batteria auto 12 V da 60 Ah, piombo, un po' scarica"></textarea>
+    <div class="row" style="margin-top:10px"><button id="ricVai" class="ghost">Chiedi la ricetta</button></div>
+    <div id="ricEsito" class="risposta"></div>
+    <div class="hint">Claude riempie solo i campi e gli spegnimenti automatici: Applica e Accendi restano a te. I valori fuori dai limiti dell'apparecchio vengono scartati.</div>
+  </details>
 </section>
 
 </div>
@@ -311,6 +375,15 @@
   </div>
 </section>
 
+<!-- domanda a Claude -->
+<section class="card">
+  <h2>Chiedi a Claude</h2>
+  <textarea id="domTele" placeholder="per esempio: è normale che la corrente scenda così piano?"></textarea>
+  <div class="row" style="margin-top:10px"><button id="domTeleVai" class="ghost">Chiedi</button></div>
+  <div class="hint">Insieme alla domanda partono le misure di adesso, il grafico riassunto e la scheda della cella collegata.</div>
+  <div id="domTeleRisp" class="risposta"></div>
+</section>
+
 <!-- registri -->
 <section class="card">
   <h2>Cosa è successo</h2>
@@ -321,6 +394,94 @@
   </details>
 </section>
 
+</div>
+</div>
+</div><!-- fine vistaTele -->
+
+<!-- ================= REGISTRO BATTERIE ================= -->
+<div id="vistaReg" hidden>
+<div class="colonne">
+<div class="colonna">
+<section class="card">
+  <h2>Batterie e celle</h2>
+  <div class="row">
+    <select id="regFiltro" style="flex:1"></select>
+    <button id="regNuova" class="ghost">Nuova</button>
+  </div>
+  <div id="formNuova" class="modulo" hidden>
+    <div class="row">
+      <div class="half"><label for="nSist">Sistema (3 lettere)</label><input id="nSist" type="text" maxlength="3" placeholder="VES"></div>
+      <div class="half"><label for="nPacco">Pacco (numero)</label><input id="nPacco" type="number" min="1" max="999" step="1" placeholder="5"></div>
+    </div>
+    <div class="row">
+      <div class="half"><label for="nTipo">Cosa</label>
+        <select id="nTipo" class="largo"><option value="pacco">pacco o batteria intera</option><option value="cella">cella (C)</option><option value="gruppo">gruppo in parallelo (G)</option><option value="sfusa">cella sfusa</option></select></div>
+      <div class="half"><label for="nPos">Posizione dal meno</label><input id="nPos" type="number" min="1" max="99" step="1" placeholder="1"></div>
+    </div>
+    <div class="row">
+      <div class="half"><label for="nMarca">Marca</label><input id="nMarca" type="text" maxlength="40"></div>
+      <div class="half"><label for="nModello">Nome batteria</label><input id="nModello" type="text" maxlength="40"></div>
+    </div>
+    <div class="row">
+      <div class="half"><label for="nCella">Nome della pila</label><input id="nCella" type="text" maxlength="40"></div>
+      <div class="half"><label for="nCap">Capacità (mAh)</label><input id="nCap" type="number" min="0" step="1"></div>
+    </div>
+    <div><label for="nDati">Dati (tensione, celle…)</label><input id="nDati" type="text" maxlength="80"></div>
+    <div id="nCodice" class="hint"></div>
+    <div class="row"><button id="nSalva">Crea</button><button id="nAnnulla" class="ghost">Annulla</button></div>
+  </div>
+  <div id="regLista"></div>
+  <div class="row" style="margin-top:14px">
+    <button id="regEsporta" class="ghost big">Esporta (copia)</button>
+    <button id="regImporta" class="ghost big">Importa</button>
+  </div>
+  <input type="file" id="regFile" accept=".json,application/json" hidden>
+  <div id="regMsg" class="hint"></div>
+</section>
+</div>
+<div class="colonna">
+<section class="card" id="scheda">
+  <div class="note">Tocca una batteria o una cella nell'elenco.</div>
+</section>
+</div>
+</div>
+</div>
+
+<!-- ================= IMPOSTAZIONI CLAUDE E GOOGLE ================= -->
+<div id="vistaImp" hidden>
+<div class="colonne">
+<div class="colonna">
+<section class="card">
+  <h2>Claude (API)</h2>
+  <label for="cKey">Chiave API</label>
+  <input id="cKey" type="password" autocomplete="off" placeholder="sk-ant-...">
+  <div class="row" style="margin-top:10px">
+    <button id="cSalva">Salva la chiave</button>
+    <button id="cProva" class="ghost">Prova</button>
+    <button id="cTogli" class="ghost">Togli</button>
+  </div>
+  <div class="prot" style="margin-top:8px"><input type="checkbox" id="cReferto"><label for="cReferto">referto automatico a fine carica</label></div>
+  <div id="cMsg" class="hint"></div>
+  <div class="hint">La chiave resta solo su questo tablet, in questa app. Non finisce nella copia esportata, nel foglio Google o su GitHub.
+    Ogni domanda costa qualche centesimo, sul conto a consumo della Console di Anthropic. Modello: Claude Opus 5.5.</div>
+</section>
+</div>
+<div class="colonna">
+<section class="card">
+  <h2>Foglio Google</h2>
+  <label for="gUrl">Indirizzo dello script (finisce con /exec)</label>
+  <input id="gUrl" type="text" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" style="font-size:15px">
+  <label for="gSeg" style="margin-top:10px">Parola segreta (la stessa scritta nello script)</label>
+  <input id="gSeg" type="password" autocomplete="off">
+  <div class="prot" style="margin-top:8px"><input type="checkbox" id="gOn"><label for="gOn">manda una riga per ogni carica, misura, nota e referto</label></div>
+  <div class="row" style="margin-top:10px">
+    <button id="gSalva">Salva</button>
+    <button id="gProva" class="ghost">Prova</button>
+    <button id="gTutto" class="ghost">Manda tutto il registro</button>
+  </div>
+  <div id="gMsg" class="hint"></div>
+  <div class="hint">Le foto non vengono mandate al foglio: restano sul tablet e nella copia esportata.</div>
+</section>
 </div>
 </div>
 </div>
@@ -912,8 +1073,9 @@ function carica(k, dflt) { try { const s = localStorage.getItem(k); return s ===
 function salva(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
 let memorie = carica('kiprim3.mem', [
-  {v: 3.30, a: 0.200, nome: ''}, {v: 5.00, a: 0.500, nome: ''}, {v: 12.00, a: 1.000, nome: ''}, {v: 4.15, a: 1.000, nome: 'Cella Vesco'}
-]).map(m => ({v: Number(m.v), a: Number(m.a), nome: typeof m.nome === 'string' ? m.nome.slice(0, 24) : ''}));
+  {v: 3.30, a: 0.200, nome: ''}, {v: 5.00, a: 0.500, nome: ''}, {v: 12.00, a: 1.000, nome: ''}, {v: 4.15, a: 1.000, nome: 'Cella Vesco', fine: 0.10}
+]).map(m => ({v: Number(m.v), a: Number(m.a), nome: typeof m.nome === 'string' ? m.nome.slice(0, 24) : '',
+              fine: Number(m.fine) > 0 ? Number(m.fine) : null}));
 
 /* ---------- registri ---------- */
 
@@ -1049,7 +1211,9 @@ window.addEventListener('beforeunload', e => {
 
 function vistaUscita(acceso, fonte) {
   if (app.uscitaVista === acceso) return;
+  const prima = app.uscitaVista;
   app.uscitaVista = acceso;
+  if (typeof suCambioUscita === 'function') { try { suCambioUscita(acceso, prima, fonte); } catch (e) { evento('registro: ' + (e && e.message || e), 'er'); } }
   const el = $('statoUscita');
   if (acceso === true)       { el.textContent = 'USCITA ACCESA'; el.className = 'statoUscita su'; wakeSu(); }
   else if (acceso === false) { el.textContent = 'uscita spenta'; el.className = 'statoUscita giu'; wakeGiu(); }
@@ -1397,7 +1561,12 @@ async function chiediAccendi() {
   if (!await rileggi(false)) { esito('Non riesco a leggere tensione e limite impostati nell\'apparecchio: non accendo.', 'er'); return; }
   let t = 'Accendo l\'uscita a ' + app.vSet.toFixed(2) + ' V con limite ' + app.aSet.toFixed(3) + ' A.';
   if (app.sporchi) t += ' ATTENZIONE: i campi qui sotto sono diversi e non sono stati applicati.';
-  if (!L.armato) t += ' Nessuno spegnimento automatico attivo.';
+  if (!L.armato) t += ' ATTENZIONE: nessuno spegnimento automatico è attivo. L\'uscita resterà accesa finché non premi SPEGNI.';
+  if (typeof controlloRegistro === 'function') {           // la cella scelta nel registro può vietare o avvisare
+    const c = controlloRegistro(app.vSet, app.aSet);
+    if (c.vieta) { esito(c.vieta + ' Non accendo.', 'er'); return; }
+    if (c.avviso) t += ' ' + c.avviso;
+  }
   $('confAccendiTesto').textContent = t;
   $('confAccendi').hidden = false;
   clearTimeout(timerConferma);
@@ -1444,7 +1613,14 @@ async function spegniAutomatico(motivo) {
 
 /* ---------- memorie ---------- */
 
-function valoriMemoria(m) { return m.v.toFixed(2) + ' V · ' + m.a.toFixed(3) + ' A'; }
+function valoriMemoria(m) { return m.v.toFixed(2) + ' V · ' + m.a.toFixed(3) + ' A' + (m.fine ? ' · fine ' + m.fine.toFixed(2) + ' A' : ''); }
+
+// Una memoria con "fine carica" spunta da sola lo spegnimento «se scende sotto»: così non si dimentica.
+function mettiFine(a) {
+  if (!(a > 0)) return;
+  $('pMin').value = a.toFixed(2); $('pMinOn').checked = true;
+  $('pMin').dispatchEvent(new Event('change')); $('pMinOn').dispatchEvent(new Event('change'));
+}
 
 function disegnaMemorie() {
   const box = $('chips');
@@ -1464,6 +1640,7 @@ function disegnaMemorie() {
       $('setA').value = m.a.toFixed(3);
       segnaSporchi(true);
       $('memHint').textContent = (m.nome ? m.nome + ': ' : '') + valoriMemoria(m) + '.';
+      if (app.uscitaVista !== true) mettiFine(m.fine);                  // a uscita accesa non tocco gli spegnimenti
       if (app.aperto && app.uscitaVista === false) applica(false);      // a uscita spenta applico subito
       else if (app.aperto) $('memHint').textContent = 'Uscita accesa: ho solo riempito i campi. Se vuoi davvero questi valori, premi Applica.';
     };
@@ -1477,6 +1654,7 @@ function apriModulo(i) {
   const v = parseFloat($('setV').value), a = parseFloat($('setA').value);
   const validi = v >= 0 && v <= LIM_V && a >= 0 && a <= LIM_A;
   $('memNome').value = memorie[i].nome || '';
+  $('memFine').value = memorie[i].fine ? memorie[i].fine.toFixed(2) : ($('pMinOn').checked ? $('pMin').value : '');
   $('memCosa').textContent = validi
     ? 'Salvo nella memoria ' + (i + 1) + ': ' + v.toFixed(2) + ' V · ' + a.toFixed(3) + ' A (i valori scritti nei campi qui sopra).'
     : 'I campi Tensione e Corrente non hanno valori validi: correggili prima di salvare.';
@@ -1502,7 +1680,9 @@ $('memSalva').onclick = () => {
   const v = parseFloat($('setV').value), a = parseFloat($('setA').value);
   if (!(v >= 0 && v <= LIM_V) || !(a >= 0 && a <= LIM_A)) { $('memCosa').textContent = 'Valori non validi: non salvo.'; return; }
   const nome = $('memNome').value.replace(/\s+/g, ' ').trim().slice(0, 24);
-  memorie[i] = {v, a, nome};
+  const f = parseFloat($('memFine').value);
+  if ($('memFine').value.trim() !== '' && !(f > 0 && f <= LIM_A)) { $('memCosa').textContent = 'La soglia di fine carica non è valida: correggila o lasciala vuota.'; return; }
+  memorie[i] = {v, a, nome, fine: f > 0 ? f : null};
   salva('kiprim3.mem', memorie);
   chiudiModulo('Memoria ' + (i + 1) + ' salvata' + (nome ? ' come «' + nome + '»' : '') + '.');
 };
@@ -1701,6 +1881,817 @@ document.addEventListener('visibilitychange', () => {
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.__trasportoDiProva) {
   navigator.serviceWorker.register('sw.js').catch(e => evento('copia senza internet non attivata: ' + (e && e.message || e), 'wa'));
 }
+
+</script>
+<script>
+/* =====================================================================
+   REGISTRO BATTERIE · CLAUDE · FOGLIO GOOGLE
+   Questo pezzo non manda mai comandi all'alimentatore. Legge le misure
+   della pagina, le salva per batteria e, se la persona lo vuole, le fa
+   commentare a Claude o le copia in un foglio Google.
+   ===================================================================== */
+
+const LITIO_MAX_V = 4.20;          // per cella: sopra si rovina. Limite fisso, non lo decide nessuno a parole.
+const el = (tag, cls, testo) => { const e = document.createElement(tag); if (cls) e.className = cls; if (testo != null) e.textContent = testo; return e; };
+const dataOra = t => new Date(t).toLocaleString('it-IT', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'});
+const nuovoId = () => 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+/* ---------- la memoria grande del browser (IndexedDB) ---------- */
+
+const reg = { batterie: new Map(), eventi: [], pronto: false, scelta: null, memoriaVera: true };
+let dbP = null;
+
+function apriDb() {
+  if (dbP) return dbP;
+  dbP = new Promise((res, rej) => {
+    let r;
+    try { r = indexedDB.open('kiprim-registro', 1); } catch (e) { rej(e); return; }
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      if (!d.objectStoreNames.contains('batterie')) d.createObjectStore('batterie', {keyPath: 'codice'});
+      if (!d.objectStoreNames.contains('eventi')) d.createObjectStore('eventi', {keyPath: 'id'});
+    };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+  return dbP;
+}
+
+function dbFai(store, modo, fn) {
+  if (!reg.memoriaVera) return Promise.resolve();
+  return apriDb().then(d => new Promise((res, rej) => {
+    const t = d.transaction(store, modo);
+    let out; const r = fn(t.objectStore(store));
+    if (r) r.onsuccess = () => { out = r.result; };
+    t.oncomplete = () => res(out);
+    t.onerror = t.onabort = () => rej(t.error);
+  })).catch(e => { evento('registro: non riesco a scrivere nella memoria del tablet (' + (e && e.message || e) + ')', 'er'); });
+}
+
+async function caricaRegistro() {
+  try {
+    const b = await apriDb().then(d => new Promise((res, rej) => { const r = d.transaction('batterie').objectStore('batterie').getAll(); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+    const e = await apriDb().then(d => new Promise((res, rej) => { const r = d.transaction('eventi').objectStore('eventi').getAll(); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+    b.forEach(x => reg.batterie.set(x.codice, x));
+    reg.eventi = e.sort((x, y) => x.t - y.t);
+  } catch (e) {
+    reg.memoriaVera = false;
+    evento('registro: questo browser non dà la memoria grande. Il registro funziona ma si perde chiudendo la pagina: usa «Esporta».', 'wa');
+  }
+  if (!reg.batterie.size) semina();
+  reg.pronto = true;
+}
+
+function salvaBatteria(b) { reg.batterie.set(b.codice, b); return dbFai('batterie', 'readwrite', s => s.put(b)); }
+function salvaEvento(e) {
+  const i = reg.eventi.findIndex(x => x.id === e.id);
+  if (i >= 0) reg.eventi[i] = e; else reg.eventi.push(e);
+  return dbFai('eventi', 'readwrite', s => s.put(e));
+}
+function togliEvento(id) { reg.eventi = reg.eventi.filter(x => x.id !== id); return dbFai('eventi', 'readwrite', s => s.delete(id)); }
+
+/* ---------- i codici: SISTEMA-PACCO-CELLA ---------- */
+
+function faiCodice(sist, pacco, tipo, pos) {
+  sist = String(sist || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
+  if (sist.length < 2 || !(pacco >= 1)) return '';
+  if (tipo === 'sfusa') return sist + '-' + String(pacco).padStart(3, '0');
+  const base = sist + '-' + String(pacco).padStart(2, '0');
+  if (tipo === 'pacco') return base;
+  if (!(pos >= 1)) return '';
+  return base + '-' + (tipo === 'gruppo' ? 'G' : 'C') + pos;
+}
+const codicePacco = c => c.split('-').slice(0, 2).join('-');
+const figli = c => [...reg.batterie.values()].filter(b => b.tipo !== 'pacco' && b.tipo !== 'sfusa' && codicePacco(b.codice) === c).sort((a, b) => a.pos - b.pos);
+
+// Le quattro batterie della forbice, già scritte col pennarello sui pacchi.
+function semina() {
+  for (let p = 1; p <= 4; p++) {
+    const pc = faiCodice('VES', p, 'pacco');
+    salvaBatteria({codice: pc, tipo: 'pacco', sistema: 'VES', pacco: p, pos: 0, marca: 'Vesco', modello: 'X30-B1',
+      dati: '14,4 V · 2,6 Ah · 38 Wh · 4 celle in serie', cella: 'ICR18650 26E', capMah: 2600, chimica: 'li-ion', celleSerie: 4, note: '', creato: Date.now()});
+    for (let c = 1; c <= 4; c++) salvaBatteria({codice: faiCodice('VES', p, 'cella', c), tipo: 'cella', sistema: 'VES', pacco: p, pos: c,
+      marca: 'Vesco', modello: 'X30-B1', dati: '', cella: 'ICR18650 26E', capMah: 2600, chimica: 'li-ion', celleSerie: 1, note: '', creato: Date.now()});
+  }
+}
+
+const eventiDi = c => reg.eventi.filter(e => e.codice === c).sort((a, b) => b.t - a.t);
+function ultimaTensione(c) { return eventiDi(c).find(e => e.tipo === 'misura' && Number.isFinite(e.volt)) || null; }
+function ultimaCarica(c) { return eventiDi(c).find(e => e.tipo === 'carica') || null; }
+
+/* ---------- le tre viste ---------- */
+
+function mostraVista(v) {
+  $('vistaTele').hidden = v !== 'tele'; $('vistaReg').hidden = v !== 'reg'; $('vistaImp').hidden = v !== 'imp';
+  document.querySelectorAll('#viste button').forEach(b => b.classList.toggle('sel', b.dataset.v === v));
+  if (v === 'reg') { disegnaElenco(); disegnaScheda(); }
+  if (v === 'tele') disegnaGrafico();
+}
+document.querySelectorAll('#viste button').forEach(b => { b.onclick = () => mostraVista(b.dataset.v); });
+
+/* ---------- cosa c'è attaccato ai morsetti ---------- */
+
+function riempiCellaSel() {
+  const sel = $('cellaSel'), prima = carica('kiprim3.cella', '');
+  sel.innerHTML = '';
+  sel.appendChild(new Option('niente da registrare', ''));
+  const pacchi = [...reg.batterie.values()].filter(b => b.tipo === 'pacco' || b.tipo === 'sfusa').sort((a, b) => a.codice.localeCompare(b.codice));
+  pacchi.forEach(p => {
+    const g = document.createElement('optgroup'); g.label = p.codice + ' · ' + [p.marca, p.modello].filter(Boolean).join(' ');
+    figli(p.codice).forEach(c => g.appendChild(new Option(c.codice + ' (cella ' + c.pos + ' dal meno)', c.codice)));
+    g.appendChild(new Option(p.codice + (p.tipo === 'pacco' ? ' (batteria intera)' : ''), p.codice));
+    sel.appendChild(g);
+  });
+  sel.value = reg.batterie.has(prima) ? prima : '';
+  notaCella();
+}
+function collegata() { return reg.batterie.get($('cellaSel').value) || null; }
+function notaCella() {
+  const b = collegata();
+  if (!b) { $('cellaNota').textContent = 'Scegli la cella o la batteria che stai caricando: a fine carica l\'app propone di salvarla nel registro.'; return; }
+  const u = ultimaTensione(b.codice);
+  let t = [b.marca, b.modello, b.cella, b.capMah ? b.capMah + ' mAh' : ''].filter(Boolean).join(' · ');
+  if (u) t += ' · ultima misura ' + u.volt.toFixed(3) + ' V (' + dataOra(u.t) + ')';
+  if (b.chimica === 'li-ion' && b.tipo !== 'pacco') t += '. Litio: l\'app non accende sopra ' + LITIO_MAX_V.toFixed(2) + ' V.';
+  $('cellaNota').textContent = t;
+}
+$('cellaSel').addEventListener('change', () => { salva('kiprim3.cella', $('cellaSel').value); notaCella(); });
+
+// Chiamata da «Accendi…»: la batteria scelta può vietare l'accensione o aggiungere un avviso.
+function controlloRegistro(v, a) {
+  const b = collegata();
+  if (!b) return {};
+  const out = {};
+  if (b.chimica === 'li-ion') {
+    const n = b.tipo === 'pacco' ? (b.celleSerie || 0) : 1;
+    if (n && v > LITIO_MAX_V * n + 0.005) {
+      out.vieta = b.codice + ' è al litio: sopra ' + (LITIO_MAX_V * n).toFixed(2) + ' V si rovina e può prendere fuoco. Nell\'apparecchio adesso ci sono ' + v.toFixed(2) + ' V.';
+      return out;
+    }
+    if (b.tipo === 'pacco') out.avviso = 'Stai caricando la batteria intera: così le celle non si pareggiano. Per bilanciare si carica una cella alla volta.';
+    else if (b.capMah && a > b.capMah / 1000 + 0.0005) out.avviso = 'ATTENZIONE: ' + a.toFixed(3) + ' A sono più della capacità della cella (' + (b.capMah / 1000).toFixed(1) + ' A): scalda e invecchia in fretta.';
+  }
+  return out;
+}
+
+/* ---------- catturare una carica: da quando l'uscita si accende a quando si spegne ---------- */
+
+let caricaInSospeso = null;
+
+function riassumiCarica(fonte) {
+  let j = campioni.length - 1;
+  while (j >= 0 && !campioni[j].acceso) j--;
+  if (j < 0) return null;
+  let i = j;
+  while (i > 0 && campioni[i - 1].acceso) i--;
+  const seg = campioni.slice(i, j + 1);
+  if (seg.length < 5) return null;
+  const a = seg[0], z = seg[seg.length - 1];
+  let ccMs = 0, cvMs = 0;
+  for (let k = 1; k < seg.length; k++) {
+    const dt = Math.min(seg[k].t - seg[k - 1].t, 60000);
+    if (seg[k].modo === 'CC') ccMs += dt; else if (seg[k].modo === 'CV') cvMs += dt;
+  }
+  const passo = Math.max(1, Math.ceil(seg.length / 240));
+  const curva = [];
+  for (let k = 0; k < seg.length; k += passo) curva.push([Math.round((seg[k].t - a.t) / 1000), +seg[k].v.toFixed(3), +seg[k].a.toFixed(3)]);
+  curva.push([Math.round((z.t - a.t) / 1000), +z.v.toFixed(3), +z.a.toFixed(3)]);
+  const prima = i > 0 && a.t - campioni[i - 1].t < 30000 && campioni[i - 1].v > 0.5 ? campioni[i - 1].v : null;
+  const L = limiti();
+  return {
+    tipo: 'carica', t: z.t, tInizio: a.t, durataMs: z.t - a.t, ccMs, cvMs,
+    vInizio: +a.v.toFixed(3), vFine: +z.v.toFixed(3), aInizio: +a.a.toFixed(3), aFine: +z.a.toFixed(3), vPrima: prima != null ? +prima.toFixed(3) : null,
+    mah: +Math.max(0, z.mah - (a.mah <= z.mah ? a.mah : 0)).toFixed(1), wh: +Math.max(0, z.wh - (a.wh <= z.wh ? a.wh : 0)).toFixed(3),
+    vSet: Number.isFinite(app.vSet) ? app.vSet : null, aSet: Number.isFinite(app.aSet) ? app.aSet : null, fineA: L.aMin > 0 ? L.aMin : null,
+    motivo: String(fonte || '').slice(0, 120), bucoS: Math.round(sess.sBuco || 0), curva
+  };
+}
+
+function testoCarica(c) {
+  let t = 'da ' + c.vInizio.toFixed(2) + ' a ' + c.vFine.toFixed(2) + ' V · ' + c.mah.toFixed(0) + ' mAh · ' + c.wh.toFixed(2) + ' Wh · ' + durataTesto(c.durataMs);
+  if (c.ccMs || c.cvMs) t += ' (CC ' + durataTesto(c.ccMs) + ', CV ' + durataTesto(c.cvMs) + ')';
+  return t;
+}
+
+function suCambioUscita(acceso, prima, fonte) {
+  if (acceso === true) { $('fineCarica').hidden = true; $('fcReferto').textContent = ''; caricaInSospeso = null; return; }
+  if (acceso !== false || prima !== true) return;
+  const b = collegata();
+  if (!b) return;
+  const c = riassumiCarica(fonte);
+  if (!c || c.durataMs < 30000) return;                 // un'accensione di pochi secondi non è una carica
+  c.codice = b.codice; c.id = nuovoId();
+  caricaInSospeso = c;
+  $('fineCaricaTesto').textContent = 'Uscita spenta dopo una carica su ' + b.codice + ': ' + testoCarica(c) + '. La salvo nel registro?';
+  $('fineCarica').hidden = false;
+}
+
+$('fcNo').onclick = () => { caricaInSospeso = null; $('fineCarica').hidden = true; };
+$('fcSalva').onclick = async () => {
+  const c = caricaInSospeso;
+  if (!c) return;
+  caricaInSospeso = null;
+  $('fineCarica').hidden = true;
+  await salvaEvento(c);
+  evento('carica salvata nel registro: ' + c.codice + ', ' + c.mah.toFixed(0) + ' mAh', 'ok');
+  $('fcReferto').textContent = 'Salvata in ' + c.codice + '. Dopo 10 minuti e dopo un\'ora misura la cella col multimetro e scrivi il valore nella sua scheda (Registro batterie).';
+  mandaGoogle([c]);
+  if (carica('kiprim3.claudeReferto', false) && carica('kiprim3.claudeKey', '')) {
+    $('fcReferto').textContent += '\n\nChiedo il referto a Claude…';
+    const r = await faiReferto(c);
+    $('fcReferto').textContent = r.ok ? 'Referto di Claude per ' + c.codice + '\n\n' + r.testo : 'Carica salvata, ma il referto non è arrivato: ' + r.perche;
+  }
+};
+
+/* ---------- elenco delle batterie ---------- */
+
+function disegnaElenco() {
+  const f = $('regFiltro'), scelto = f.value;
+  const sistemi = [...new Set([...reg.batterie.values()].map(b => b.sistema))].sort();
+  f.innerHTML = '';
+  f.appendChild(new Option('tutti i sistemi', ''));
+  sistemi.forEach(s => f.appendChild(new Option(s, s)));
+  f.value = sistemi.includes(scelto) ? scelto : '';
+  const box = $('regLista'); box.innerHTML = '';
+  const pacchi = [...reg.batterie.values()].filter(b => (b.tipo === 'pacco' || b.tipo === 'sfusa') && (!f.value || b.sistema === f.value))
+    .sort((a, b) => a.codice.localeCompare(b.codice));
+  if (!pacchi.length) box.appendChild(el('div', 'note', 'Nessuna batteria in questo sistema.'));
+  pacchi.forEach(p => {
+    const g = el('div', 'gruppo');
+    const bp = el('button', 'voce pacco' + (reg.scelta === p.codice ? ' sel' : ''));
+    bp.append(el('span', '', p.codice + ' · ' + [p.marca, p.modello].filter(Boolean).join(' ')));
+    const d = sbilancio(p.codice);
+    bp.append(el('span', 'dx', d ? 'differenza ' + d.delta.toFixed(3) + ' V' : (p.tipo === 'sfusa' ? (ultimaTensione(p.codice) ? ultimaTensione(p.codice).volt.toFixed(3) + ' V' : '') : '')));
+    bp.onclick = () => { reg.scelta = p.codice; disegnaElenco(); disegnaScheda(); };
+    g.appendChild(bp);
+    const celle = el('div', 'celle');
+    figli(p.codice).forEach(c => {
+      const bc = el('button', 'voce' + (reg.scelta === c.codice ? ' sel' : ''));
+      const u = ultimaTensione(c.codice);
+      bc.append(el('span', '', c.codice), el('span', 'dx', u ? u.volt.toFixed(3) + ' V' : 'nessuna misura'));
+      bc.onclick = () => { reg.scelta = c.codice; disegnaElenco(); disegnaScheda(); };
+      celle.appendChild(bc);
+    });
+    g.appendChild(celle);
+    box.appendChild(g);
+  });
+}
+$('regFiltro').addEventListener('change', disegnaElenco);
+
+// Differenza fra la cella più alta e la più bassa di un pacco, sulle ultime misure.
+function sbilancio(codPacco) {
+  const m = figli(codPacco).map(c => ultimaTensione(c.codice)).filter(Boolean);
+  if (m.length < 2) return null;
+  const v = m.map(x => x.volt), delta = Math.max(...v) - Math.min(...v);
+  const giudizio = delta < 0.05 ? 'celle in pari: non serve bilanciare' : delta <= 0.10 ? 'differenza piccola: ricontrolla a metà stagione' : 'celle sbilanciate: conviene bilanciare';
+  return {delta, giudizio, quante: m.length};
+}
+
+/* ---------- nuova batteria ---------- */
+
+function anteprimaCodice() {
+  const tipo = $('nTipo').value;
+  $('nPos').disabled = tipo === 'pacco' || tipo === 'sfusa';
+  const c = faiCodice($('nSist').value, parseInt($('nPacco').value, 10), tipo, parseInt($('nPos').value, 10));
+  $('nCodice').textContent = !c ? 'Scrivi sistema e numero per vedere il codice.' : reg.batterie.has(c) ? 'Il codice ' + c + ' esiste già.' : 'Codice: ' + c;
+  $('nSalva').disabled = !c || reg.batterie.has(c);
+  return c;
+}
+['nSist', 'nPacco', 'nTipo', 'nPos'].forEach(id => $(id).addEventListener('input', anteprimaCodice));
+$('regNuova').onclick = () => { $('formNuova').hidden = !$('formNuova').hidden; anteprimaCodice(); };
+$('nAnnulla').onclick = () => { $('formNuova').hidden = true; };
+$('nSalva').onclick = async () => {
+  const c = anteprimaCodice();
+  if (!c || reg.batterie.has(c)) return;
+  const tipo = $('nTipo').value, sist = c.split('-')[0];
+  const testo = id => $(id).value.replace(/\s+/g, ' ').trim();
+  const cap = parseFloat($('nCap').value);
+  const b = {codice: c, tipo, sistema: sist, pacco: parseInt($('nPacco').value, 10), pos: tipo === 'pacco' || tipo === 'sfusa' ? 0 : parseInt($('nPos').value, 10),
+    marca: testo('nMarca'), modello: testo('nModello'), dati: testo('nDati'), cella: testo('nCella'), capMah: cap > 0 ? cap : null,
+    chimica: '', celleSerie: tipo === 'pacco' ? 0 : 1, note: '', creato: Date.now()};
+  const padre = reg.batterie.get(codicePacco(c));                  // una cella eredita i dati del suo pacco
+  if (padre && tipo !== 'pacco') ['marca', 'modello', 'cella', 'capMah', 'chimica'].forEach(k => { if (!b[k]) b[k] = padre[k]; });
+  await salvaBatteria(b);
+  $('formNuova').hidden = true;
+  reg.scelta = c; riempiCellaSel(); disegnaElenco(); disegnaScheda();
+};
+
+/* ---------- la scheda di una batteria o di una cella ---------- */
+
+function riga(dl, nome, valore) { if (valore == null || valore === '') return; dl.append(el('dt', '', nome), el('dd', '', String(valore))); }
+
+function disegnaCurva(cv, curva) {
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 300, h = cv.clientHeight || 140;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  if (!curva || curva.length < 2) return;
+  const tMax = curva[curva.length - 1][0] || 1;
+  const vs = curva.map(p => p[1]), as = curva.map(p => p[2]);
+  const v0 = Math.min(...vs), v1 = Math.max(...vs), a1 = Math.max(...as, 0.05);
+  const L = 6, R = 6, T = 8, B = 8, pw = w - L - R, ph = h - T - B;
+  const traccia = (i, lo, hi, colore) => {
+    g.strokeStyle = colore; g.lineWidth = 2; g.beginPath();
+    curva.forEach((p, k) => { const x = L + pw * p[0] / tMax, y = T + ph * (1 - (p[i] - lo) / ((hi - lo) || 1)); if (k) g.lineTo(x, y); else g.moveTo(x, y); });
+    g.stroke();
+  };
+  traccia(1, v0 - 0.02, v1 + 0.02, '#2ec4b6');
+  traccia(2, 0, a1 * 1.1, '#f2a541');
+}
+
+function disegnaEvento(e) {
+  const box = el('div', 'ev' + (e.tipo === 'referto' || e.tipo === 'domanda' ? ' claude' : ''));
+  const nomi = {carica: 'Carica', misura: 'Misura col multimetro', nota: 'Nota', foto: 'Foto', referto: 'Referto di Claude', domanda: 'Domanda a Claude'};
+  const testa = el('div', 'testa');
+  testa.append(el('span', 'tipo', nomi[e.tipo] || e.tipo), el('span', '', dataOra(e.t)));
+  box.appendChild(testa);
+  if (e.tipo === 'carica') {
+    box.appendChild(el('div', 'num', testoCarica(e)));
+    let s = [];
+    if (e.vSet != null) s.push('impostati ' + e.vSet.toFixed(2) + ' V · ' + e.aSet.toFixed(3) + ' A');
+    if (e.fineA) s.push('fine sotto ' + e.fineA.toFixed(2) + ' A');
+    if (e.motivo) s.push('spenta: ' + e.motivo);
+    if (e.bucoS > 5) s.push(e.bucoS + ' s non misurati');
+    if (s.length) box.appendChild(el('div', 'hint', s.join(' · ')));
+    const cv = el('canvas'); box.appendChild(cv);
+    requestAnimationFrame(() => disegnaCurva(cv, e.curva));
+  } else if (e.tipo === 'misura') {
+    box.appendChild(el('div', 'num', e.volt.toFixed(3) + ' V' + (e.quando ? ' · ' + e.quando : '')));
+    if (e.testo) box.appendChild(el('div', 'testo', e.testo));
+  } else if (e.tipo === 'foto') {
+    const img = el('img'); img.src = e.foto; img.alt = 'foto'; box.appendChild(img);
+    if (e.testo) box.appendChild(el('div', 'testo', e.testo));
+    if (e.letto) box.appendChild(el('div', 'hint', 'Claude ha letto: ' + e.letto));
+    const leggi = el('button', 'ghost', 'Fai leggere a Claude'); leggi.style.marginTop = '8px';
+    const esitoL = el('div', 'risposta');
+    leggi.onclick = () => leggiFoto(e, esitoL, leggi);
+    box.append(leggi, esitoL);
+  } else if (e.tipo === 'domanda') {
+    box.appendChild(el('div', 'hint', e.domanda || ''));
+    box.appendChild(el('div', 'testo', e.testo || ''));
+  } else box.appendChild(el('div', 'testo', e.testo || ''));
+  const via = el('button', 'ghost', 'Elimina');
+  via.style.cssText = 'min-height:0;padding:5px 10px;font-size:12px;margin-top:8px;color:var(--dim)';
+  via.onclick = async () => {                                     // due tocchi: niente finestre di conferma del browser
+    if (via.dataset.sicuro) { await togliEvento(e.id); disegnaElenco(); disegnaScheda(); }
+    else { via.dataset.sicuro = '1'; via.textContent = 'Tocca ancora per eliminare'; setTimeout(() => { delete via.dataset.sicuro; via.textContent = 'Elimina'; }, 4000); }
+  };
+  box.appendChild(via);
+  return box;
+}
+
+function modulo(titolo, campi, alSalva) {
+  const m = el('div', 'modulo'); m.hidden = true;
+  m.appendChild(el('div', 'tipo', titolo));
+  const letti = {};
+  campi.forEach(c => {
+    const w = el('div');
+    w.appendChild(el('label', '', c.nome));
+    let i;
+    if (c.tipo === 'testo') i = el('textarea');
+    else if (c.tipo === 'scelta') { i = el('select', 'largo'); c.voci.forEach(v => i.appendChild(new Option(v, v))); }
+    else { i = el('input'); i.type = c.tipo === 'numero' ? 'number' : 'text'; if (c.tipo === 'numero') { i.step = c.passo || '0.001'; i.min = '0'; } }
+    if (c.valore != null) i.value = c.valore;
+    if (c.segna) i.placeholder = c.segna;
+    i.dataset.campo = c.id; letti[c.id] = i; w.appendChild(i); m.appendChild(w);
+  });
+  const msg = el('div', 'hint'); m.appendChild(msg);
+  const r = el('div', 'row'), si = el('button', '', 'Salva'), no = el('button', 'ghost', 'Annulla');
+  si.onclick = async () => { const err = await alSalva(letti); if (err) msg.textContent = err; };
+  no.onclick = () => { m.hidden = true; };
+  r.append(si, no); m.appendChild(r);
+  return m;
+}
+
+function disegnaScheda() {
+  const box = $('scheda'); box.innerHTML = '';
+  const b = reg.batterie.get(reg.scelta);
+  if (!b) { box.appendChild(el('div', 'note', 'Tocca una batteria o una cella nell\'elenco.')); return; }
+  const nomiTipo = {pacco: 'batteria intera', cella: 'cella ' + b.pos + ' contando dal meno', gruppo: 'gruppo in parallelo ' + b.pos, sfusa: 'cella sfusa'};
+  box.appendChild(el('h2', '', b.codice));
+  const dl = el('dl', 'dati');
+  riga(dl, 'Cosa', nomiTipo[b.tipo]); riga(dl, 'Marca', b.marca); riga(dl, 'Batteria', b.modello); riga(dl, 'Dati', b.dati);
+  riga(dl, 'Pila', b.cella); riga(dl, 'Capacità', b.capMah ? b.capMah + ' mAh' : ''); riga(dl, 'Chimica', b.chimica === 'li-ion' ? 'litio (massimo ' + LITIO_MAX_V.toFixed(2) + ' V per cella)' : b.chimica);
+  riga(dl, 'Note', b.note);
+  box.appendChild(dl);
+
+  if (b.tipo === 'pacco') {                                        // tabella delle celle e controllo del bilanciamento
+    const celle = figli(b.codice);
+    if (celle.length) {
+      const t = el('table', 'tab'), h = el('tr');
+      ['cella', 'ultima misura', 'quando', 'ultima carica'].forEach(x => h.appendChild(el('th', '', x)));
+      t.appendChild(h);
+      celle.forEach(c => {
+        const u = ultimaTensione(c.codice), k = ultimaCarica(c.codice), r = el('tr');
+        r.append(el('td', '', c.codice), el('td', '', u ? u.volt.toFixed(3) + ' V' : '—'), el('td', '', u ? dataOra(u.t) : ''), el('td', '', k ? k.mah.toFixed(0) + ' mAh' : '—'));
+        t.appendChild(r);
+      });
+      box.appendChild(t);
+      const d = sbilancio(b.codice);
+      if (d) box.appendChild(el('div', d.delta > 0.10 ? 'alert bad' : 'alert', 'Differenza fra la più alta e la più bassa: ' + d.delta.toFixed(3) + ' V. ' + d.giudizio.charAt(0).toUpperCase() + d.giudizio.slice(1) + '.'));
+    }
+  }
+
+  const tasti = el('div', 'row'); tasti.style.marginTop = '12px';
+  const mk = (t, fn, pieno) => { const x = el('button', pieno ? '' : 'ghost', t); x.onclick = fn; tasti.appendChild(x); return x; };
+  const fMis = modulo('Misura col multimetro', [
+      {id: 'volt', nome: 'Volt letti', tipo: 'numero', segna: 'per esempio 4.165'},
+      {id: 'quando', nome: 'Quando', tipo: 'scelta', voci: ['a riposo', 'subito dopo la carica', '10 minuti dopo la carica', '1 ora dopo la carica', '1 settimana dopo la carica', 'prima della carica', 'durante la carica']},
+      {id: 'testo', nome: 'Nota (facoltativa)', tipo: 'riga'}],
+    async f => {
+      const v = parseFloat(f.volt.value);
+      if (!(v > 0 && v < 100)) return 'Scrivi i volt letti sul multimetro.';
+      const e = {id: nuovoId(), codice: b.codice, t: Date.now(), tipo: 'misura', volt: v, quando: f.quando.value, testo: f.testo.value.trim()};
+      await salvaEvento(e); mandaGoogle([e]); notaCella(); disegnaElenco(); disegnaScheda();
+    });
+  const fNota = modulo('Nota', [{id: 'testo', nome: 'Cosa vuoi ricordare', tipo: 'testo'}], async f => {
+    if (!f.testo.value.trim()) return 'La nota è vuota.';
+    const e = {id: nuovoId(), codice: b.codice, t: Date.now(), tipo: 'nota', testo: f.testo.value.trim()};
+    await salvaEvento(e); mandaGoogle([e]); disegnaScheda();
+  });
+  const fDati = modulo('Dati della scheda', [
+      {id: 'marca', nome: 'Marca', tipo: 'riga', valore: b.marca}, {id: 'modello', nome: 'Nome batteria', tipo: 'riga', valore: b.modello},
+      {id: 'cella', nome: 'Nome della pila', tipo: 'riga', valore: b.cella}, {id: 'capMah', nome: 'Capacità (mAh)', tipo: 'numero', passo: '1', valore: b.capMah || ''},
+      {id: 'chimica', nome: 'Chimica', tipo: 'scelta', voci: ['', 'li-ion', 'piombo', 'NiMH', 'altro'], valore: b.chimica || ''},
+      {id: 'celleSerie', nome: 'Celle in serie (solo per la batteria intera)', tipo: 'numero', passo: '1', valore: b.celleSerie || ''},
+      {id: 'dati', nome: 'Dati', tipo: 'riga', valore: b.dati}, {id: 'note', nome: 'Note', tipo: 'testo', valore: b.note}],
+    async f => {
+      const cap = parseFloat(f.capMah.value), n = parseInt(f.celleSerie.value, 10);
+      Object.assign(b, {marca: f.marca.value.trim(), modello: f.modello.value.trim(), cella: f.cella.value.trim(), capMah: cap > 0 ? cap : null,
+        chimica: f.chimica.value, celleSerie: n > 0 ? n : (b.tipo === 'pacco' ? 0 : 1), dati: f.dati.value.trim(), note: f.note.value.trim()});
+      await salvaBatteria(b); riempiCellaSel(); disegnaElenco(); disegnaScheda();
+    });
+  const fDom = el('div', 'modulo'); fDom.hidden = true;
+  const dTesto = el('textarea'); dTesto.placeholder = 'per esempio: questa cella sta peggiorando?';
+  const dVai = el('button', '', 'Chiedi'), dRisp = el('div', 'risposta');
+  dVai.onclick = async () => {
+    if (!dTesto.value.trim()) return;
+    dVai.disabled = true; dRisp.textContent = 'Chiedo a Claude…';
+    const r = await domanda(dTesto.value.trim(), b.codice, false);
+    dVai.disabled = false;
+    if (r.ok) disegnaScheda(); else dRisp.textContent = 'Non riuscito: ' + r.perche;
+  };
+  fDom.append(el('div', 'tipo', 'Domanda a Claude su ' + b.codice), dTesto, dVai, dRisp);
+
+  const apri = m => () => { [fMis, fNota, fDati, fDom].forEach(x => { if (x !== m) x.hidden = true; }); m.hidden = !m.hidden; };
+  mk('Misura', apri(fMis), true); mk('Nota', apri(fNota)); mk('Foto', () => fotoIn.click());
+  mk('Chiedi a Claude', apri(fDom)); mk('Modifica dati', apri(fDati));
+  mk('Usa nel telecomando', () => { $('cellaSel').value = b.codice; $('cellaSel').dispatchEvent(new Event('change')); mostraVista('tele'); });
+  const fotoIn = el('input'); fotoIn.type = 'file'; fotoIn.accept = 'image/*'; fotoIn.setAttribute('capture', 'environment'); fotoIn.hidden = true;
+  fotoIn.onchange = async () => {
+    const f = fotoIn.files && fotoIn.files[0]; if (!f) return;
+    try { const e = {id: nuovoId(), codice: b.codice, t: Date.now(), tipo: 'foto', foto: await riduciFoto(f), testo: ''}; await salvaEvento(e); disegnaScheda(); }
+    catch (err) { $('regMsg').textContent = 'Foto non salvata: ' + (err && err.message || err); }
+  };
+  box.append(tasti, fotoIn, fMis, fNota, fDom, fDati);
+
+  const st = el('div', 'storia'), ev = eventiDi(b.codice);
+  if (!ev.length) st.appendChild(el('div', 'note', 'Ancora niente in questa scheda. Le cariche arrivano dal telecomando; misure, note e foto le aggiungi da qui.'));
+  ev.forEach(e => st.appendChild(disegnaEvento(e)));
+  box.appendChild(st);
+}
+
+// La foto viene rimpicciolita prima di salvarla: una foto intera del tablet riempirebbe la memoria.
+function riduciFoto(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1400 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('non è un\'immagine leggibile')); };
+    img.src = url;
+  });
+}
+
+/* ---------- esporta e importa ---------- */
+
+$('regEsporta').onclick = () => {
+  const dati = {cosa: 'registro batterie Kiprim', versione: 1, esportato: new Date().toISOString(), batterie: [...reg.batterie.values()], eventi: reg.eventi};
+  const url = URL.createObjectURL(new Blob([JSON.stringify(dati)], {type: 'application/json'}));
+  const a = document.createElement('a'); a.href = url; a.download = 'registro-batterie-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+  $('regMsg').textContent = 'Copia scaricata: ' + reg.batterie.size + ' schede, ' + reg.eventi.length + ' voci. Tienila anche fuori dal tablet.';
+};
+$('regImporta').onclick = () => $('regFile').click();
+$('regFile').onchange = async () => {
+  const f = $('regFile').files && $('regFile').files[0]; if (!f) return;
+  try { $('regMsg').textContent = await importaRegistro(JSON.parse(await f.text())); }
+  catch (e) { $('regMsg').textContent = 'Importazione non riuscita: il file non è una copia del registro.'; }
+  $('regFile').value = '';
+};
+async function importaRegistro(d) {
+  if (!d || !Array.isArray(d.batterie) || !Array.isArray(d.eventi)) throw new Error('formato');
+  let nb = 0, ne = 0;
+  for (const b of d.batterie) if (b && typeof b.codice === 'string' && /^[A-Z0-9]{2,3}-\d{2,3}(-[CG]\d{1,2})?$/.test(b.codice)) { await salvaBatteria(b); nb++; }
+  for (const e of d.eventi) if (e && typeof e.id === 'string' && reg.batterie.has(e.codice) && Number.isFinite(e.t)) { await salvaEvento(e); ne++; }
+  reg.eventi.sort((x, y) => x.t - y.t);
+  riempiCellaSel(); disegnaElenco(); disegnaScheda();
+  return 'Importate ' + nb + ' schede e ' + ne + ' voci. Quelle con lo stesso codice sono state aggiornate.';
+}
+
+/* =====================================================================
+   CLAUDE (API). La chiave la scrive la persona e resta in questo browser.
+   Claude legge e consiglia: da qui non parte mai un comando all'apparecchio.
+   ===================================================================== */
+
+const CLAUDE_URL = 'https://api.anthropic.com/v1/messages';
+const CLAUDE_MODELLO = 'claude-opus-5-5';
+const CLAUDE_SISTEMA =
+  'Sei l\'assistente dentro un\'app che comanda un alimentatore da banco Kiprim DC310S (30 V, 10 A; il suo strumento sbaglia fino a ±20 mV e ±10 mA) ' +
+  'usato per caricare e controllare batterie. Chi legge sta imparando l\'elettronica da zero: scrivi in italiano semplice, con frasi complete, e spiega ogni sigla la prima volta. ' +
+  'Scrivi testo normale senza simboli di formattazione, perché l\'app lo mostra così com\'è. ' +
+  'L\'app ti passa dati misurati in formato JSON. I codici come VES-01-C2 vogliono dire sistema, pacco e cella; C1 è la cella attaccata al meno del pacco. ' +
+  'Tu non comandi l\'alimentatore: i tasti li preme la persona, quindi puoi solo spiegare e consigliare. ' +
+  'Fatti da rispettare sempre: una cella al litio non va mai oltre 4,20 V e non si lascia in carica senza sorveglianza; i mAh di una carica dicono quanta carica è entrata ' +
+  'partendo da dove si trovava la cella, quindi misurano la capacità vera solo se la cella partiva scarica; sotto 100 mA la corrente letta dall\'alimentatore è poco affidabile. ' +
+  'Se i dati non bastano per una conclusione, dillo chiaramente invece di tirare a indovinare.';
+
+async function chiediClaude(contenuto, schema, maxTok) {
+  const key = carica('kiprim3.claudeKey', '');
+  if (!key) return {ok: false, perche: 'manca la chiave API. Mettila nella scheda «Claude e Google».'};
+  const prendi = window.__fetchDiProva || fetch.bind(window);
+  // Primo tentativo con il ripiego automatico su un altro modello se questo rifiuta; se la richiesta
+  // non passa così com'è, il secondo tentativo è quello più semplice possibile.
+  for (const pieno of [true, false]) {
+    const corpo = {model: CLAUDE_MODELLO, max_tokens: maxTok || 6000, system: CLAUDE_SISTEMA,
+      output_config: {effort: 'medium'}, messages: [{role: 'user', content: contenuto}]};
+    if (schema) corpo.output_config.format = {type: 'json_schema', schema};
+    const testate = {'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-dangerous-direct-browser-access': 'true'};
+    if (pieno) { corpo.fallbacks = 'default'; testate['anthropic-beta'] = 'server-side-fallback-2026-07-01'; }
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 180000);
+    let r;
+    try { r = await prendi(CLAUDE_URL, {method: 'POST', headers: testate, body: JSON.stringify(corpo), signal: stop.signal}); }
+    catch (e) {
+      clearTimeout(timer);
+      if (pieno && !(e && e.name === 'AbortError')) continue;
+      return {ok: false, perche: e && e.name === 'AbortError' ? 'Claude non ha risposto entro tre minuti.' : 'non riesco a raggiungere Claude: controlla internet.'};
+    }
+    clearTimeout(timer);
+    let j = null; try { j = await r.json(); } catch (e) {}
+    if (!r.ok) {
+      const msg = j && j.error && j.error.message || '';
+      if (r.status === 400 && pieno) continue;
+      if (r.status === 401) return {ok: false, perche: 'la chiave API non è valida.'};
+      if (r.status === 429) return {ok: false, perche: 'troppe richieste in poco tempo, oppure il credito della Console è finito.'};
+      if (r.status >= 500) return {ok: false, perche: 'Claude è occupato in questo momento. Riprova fra un minuto.'};
+      return {ok: false, perche: 'errore ' + r.status + (msg ? ': ' + msg : '')};
+    }
+    if (!j || !Array.isArray(j.content)) return {ok: false, perche: 'risposta non leggibile.'};
+    if (j.stop_reason === 'refusal') return {ok: false, perche: 'Claude ha preferito non rispondere a questa richiesta.'};
+    const testo = j.content.filter(b => b.type === 'text').map(b => b.text).join('').trim();
+    if (!testo) return {ok: false, perche: j.stop_reason === 'max_tokens' ? 'la risposta è stata tagliata prima di cominciare. Riprova.' : 'risposta vuota.'};
+    return {ok: true, testo, tagliata: j.stop_reason === 'max_tokens'};
+  }
+  return {ok: false, perche: 'la richiesta non è stata accettata.'};
+}
+
+// Quello che Claude deve sapere di una batteria: scheda, ultime voci (senza foto e senza curve intere), e le sorelle del pacco.
+function contestoBatteria(codice) {
+  const b = reg.batterie.get(codice);
+  if (!b) return null;
+  const voce = e => {
+    const x = {quando: new Date(e.t).toISOString().slice(0, 16), tipo: e.tipo};
+    if (e.tipo === 'carica') Object.assign(x, {volt_inizio: e.vInizio, volt_fine: e.vFine, mAh: e.mah, Wh: e.wh, minuti: Math.round(e.durataMs / 60000),
+      minuti_corrente_costante: Math.round(e.ccMs / 60000), minuti_tensione_costante: Math.round(e.cvMs / 60000), volt_impostati: e.vSet, ampere_impostati: e.aSet, fine_sotto_ampere: e.fineA, spenta_da: e.motivo});
+    else if (e.tipo === 'misura') Object.assign(x, {volt: e.volt, momento: e.quando, nota: e.testo || undefined});
+    else if (e.tipo === 'foto') Object.assign(x, {didascalia: e.testo || undefined, letto_nella_foto: e.letto || undefined});
+    else if (e.tipo === 'domanda') Object.assign(x, {domanda: e.domanda, risposta: (e.testo || '').slice(0, 400)});
+    else x.testo = (e.testo || '').slice(0, 600);
+    return x;
+  };
+  const out = {codice: b.codice, cosa: b.tipo, marca: b.marca, batteria: b.modello, dati: b.dati, pila: b.cella, capacita_nominale_mAh: b.capMah, chimica: b.chimica, note: b.note,
+    storia_dalla_piu_recente: eventiDi(codice).slice(0, 15).map(voce)};
+  const pc = codicePacco(codice), sorelle = figli(pc);
+  if (sorelle.length) out.celle_dello_stesso_pacco = sorelle.map(c => { const u = ultimaTensione(c.codice), k = ultimaCarica(c.codice);
+    return {codice: c.codice, ultima_misura_volt: u ? u.volt : null, misurata: u ? new Date(u.t).toISOString().slice(0, 16) : null, ultima_carica_mAh: k ? k.mah : null}; });
+  return out;
+}
+
+async function faiReferto(c) {
+  const curva = c.curva.filter((_, i) => i % Math.max(1, Math.ceil(c.curva.length / 60)) === 0);
+  const dati = {carica_appena_finita: {codice: c.codice, volt_inizio_sotto_corrente: c.vInizio, volt_prima_di_accendere: c.vPrima, volt_fine: c.vFine, ampere_fine: c.aFine, mAh_entrati: c.mah, Wh: c.wh,
+      minuti_totali: Math.round(c.durataMs / 60000), minuti_corrente_costante: Math.round(c.ccMs / 60000), minuti_tensione_costante: Math.round(c.cvMs / 60000),
+      volt_impostati: c.vSet, ampere_impostati: c.aSet, fine_sotto_ampere: c.fineA, spenta_da: c.motivo, secondi_non_misurati: c.bucoS,
+      curva_secondi_volt_ampere: curva}, batteria: contestoBatteria(c.codice)};
+  const r = await chiediClaude('Scrivi il referto di questa carica appena finita. In sei-dieci righe: cosa è successo, cosa dicono i numeri ' +
+    '(confrontali con la capacità nominale, con le cariche precedenti di questa cella e con le altre celle del pacco, se ci sono), se c\'è qualcosa di strano, ' +
+    'e qual è il prossimo passo utile per la persona.\n\nDati:\n' + JSON.stringify(dati), null, 6000);
+  if (r.ok) { const e = {id: nuovoId(), codice: c.codice, t: Date.now(), tipo: 'referto', testo: r.testo, rif: c.id}; await salvaEvento(e); mandaGoogle([e]); }
+  return r;
+}
+
+function contestoAdesso() {
+  const u = campioni.slice(-1)[0], L = limiti();
+  const n = Math.max(1, Math.ceil(campioni.length / 50));
+  return {adesso: new Date().toISOString().slice(0, 16), collegato_all_alimentatore: app.aperto, uscita: app.uscitaVista === true ? 'accesa' : app.uscitaVista === false ? 'spenta' : 'sconosciuta',
+    volt_impostati: Number.isFinite(app.vSet) ? app.vSet : null, ampere_limite: Number.isFinite(app.aSet) ? app.aSet : null,
+    ultima_misura: u ? {volt: u.v, ampere: u.a, modo: u.modo || null} : null, mAh_erogati: +sess.mah.toFixed(1), minuti_acceso: Math.round(sess.msAcceso / 60000),
+    spegnimento_automatico: {dopo_minuti: L.minuti || null, dopo_mAh: L.mah || null, sopra_ampere: L.aMax || null, sotto_ampere: L.aMin || null},
+    grafico_minuti_volt_ampere: campioni.filter((_, i) => i % n === 0).map(c => [Math.round((c.t - campioni[0].t) / 60000), +c.v.toFixed(3), +c.a.toFixed(3)])};
+}
+
+async function domanda(testo, codice, conMisure) {
+  const dati = {};
+  if (conMisure) dati.telecomando_adesso = contestoAdesso();
+  if (codice) dati.batteria = contestoBatteria(codice);
+  const r = await chiediClaude('Domanda della persona: ' + testo + '\n\nRispondi in poche righe, partendo dalla risposta.\n\nDati dell\'app:\n' + JSON.stringify(dati), null, 6000);
+  if (r.ok && codice) { const e = {id: nuovoId(), codice, t: Date.now(), tipo: 'domanda', domanda: testo, testo: r.testo}; await salvaEvento(e); }
+  return r;
+}
+
+$('domTeleVai').onclick = async () => {
+  const t = $('domTele').value.trim(); if (!t) return;
+  $('domTeleVai').disabled = true; $('domTeleRisp').textContent = 'Chiedo a Claude…';
+  const b = collegata();
+  const r = await domanda(t, b ? b.codice : null, true);
+  $('domTeleVai').disabled = false;
+  $('domTeleRisp').textContent = r.ok ? r.testo + (r.tagliata ? '\n\n(risposta tagliata)' : '') : 'Non riuscito: ' + r.perche;
+};
+
+/* ---------- Claude legge una foto: multimetro o etichetta ---------- */
+
+const SCHEMA_FOTO = {type: 'object', additionalProperties: false,
+  required: ['cosa', 'volt', 'marca', 'modello', 'capacita_mAh', 'chimica', 'testo_letto', 'sicuro'],
+  properties: {
+    cosa: {type: 'string', enum: ['multimetro', 'etichetta', 'altro']},
+    volt: {type: ['number', 'null'], description: 'Solo se è il display di un multimetro in volt: il numero letto. Altrimenti null.'},
+    marca: {type: ['string', 'null']}, modello: {type: ['string', 'null']},
+    capacita_mAh: {type: ['number', 'null'], description: 'Capacità scritta sull\'etichetta, convertita in mAh.'},
+    chimica: {type: ['string', 'null'], enum: ['li-ion', 'piombo', 'NiMH', 'altro', null]},
+    testo_letto: {type: 'string', description: 'In una riga, quello che si legge nella foto.'},
+    sicuro: {type: 'boolean', description: 'false se la foto è sfocata, tagliata o i numeri sono dubbi.'}}};
+
+async function leggiFoto(e, dove, tasto) {
+  tasto.disabled = true; dove.textContent = 'Claude sta guardando la foto…';
+  const m = /^data:(image\/[a-z]+);base64,(.+)$/.exec(e.foto || '');
+  if (!m) { dove.textContent = 'Questa foto non si può mandare.'; tasto.disabled = false; return; }
+  const r = await chiediClaude([
+    {type: 'image', source: {type: 'base64', media_type: m[1], data: m[2]}},
+    {type: 'text', text: 'Questa foto è stata scattata per la scheda della batteria ' + e.codice + '. Può essere il display di un multimetro oppure l\'etichetta di una batteria o di una cella. ' +
+      'Riporta solo quello che si legge davvero: se un numero non è chiaro, lascia null e metti sicuro a false.'}], SCHEMA_FOTO, 4000);
+  tasto.disabled = false;
+  if (!r.ok) { dove.textContent = 'Non riuscito: ' + r.perche; return; }
+  let j; try { j = JSON.parse(r.testo.slice(r.testo.indexOf('{'), r.testo.lastIndexOf('}') + 1)); } catch (err) { dove.textContent = 'Claude ha risposto in un modo che non so leggere.'; return; }
+  e.letto = String(j.testo_letto || '').slice(0, 200) + (j.sicuro === false ? ' (lettura incerta)' : '');
+  await salvaEvento(e);
+  dove.textContent = 'Claude ha letto: ' + e.letto;
+  const b = reg.batterie.get(e.codice), r2 = el('div', 'row'); r2.style.marginTop = '8px';
+  if (Number.isFinite(j.volt) && j.volt > 0 && j.volt < 100) {
+    const t = el('button', '', 'Salva ' + j.volt.toFixed(3) + ' V come misura');
+    t.onclick = async () => { const mis = {id: nuovoId(), codice: e.codice, t: e.t, tipo: 'misura', volt: j.volt, quando: 'letta dalla foto', testo: ''};
+      await salvaEvento(mis); mandaGoogle([mis]); notaCella(); disegnaElenco(); disegnaScheda(); };
+    r2.appendChild(t);
+  }
+  const nuovi = {};
+  if (j.marca) nuovi.marca = String(j.marca).slice(0, 40);
+  if (j.modello) nuovi.cella = String(j.modello).slice(0, 40);
+  if (j.capacita_mAh > 0 && j.capacita_mAh < 1e6) nuovi.capMah = Math.round(j.capacita_mAh);
+  if (['li-ion', 'piombo', 'NiMH', 'altro'].includes(j.chimica)) nuovi.chimica = j.chimica;
+  if (b && j.cosa === 'etichetta' && Object.keys(nuovi).length) {
+    const t = el('button', 'ghost', 'Metti nella scheda: ' + Object.entries(nuovi).map(([k, v]) => v).join(' · '));
+    t.onclick = async () => { Object.assign(b, nuovi); await salvaBatteria(b); riempiCellaSel(); disegnaElenco(); disegnaScheda(); };
+    r2.appendChild(t);
+  }
+  if (r2.children.length) dove.appendChild(r2);
+}
+
+/* ---------- la ricetta: Claude propone, l'app controlla, la persona applica ---------- */
+
+const SCHEMA_RICETTA = {type: 'object', additionalProperties: false,
+  required: ['si_puo_fare', 'tensione_V', 'corrente_A', 'fine_sotto_A', 'minuti_massimi', 'spiegazione', 'avvertenze'],
+  properties: {
+    si_puo_fare: {type: 'boolean', description: 'false se con questo alimentatore non si deve fare, o se mancano dati indispensabili.'},
+    tensione_V: {type: ['number', 'null']}, corrente_A: {type: ['number', 'null']},
+    fine_sotto_A: {type: ['number', 'null'], description: 'Corrente sotto la quale la carica è finita; null se non è una carica.'},
+    minuti_massimi: {type: ['number', 'null'], description: 'Tempo massimo di sicurezza; null se non serve.'},
+    spiegazione: {type: 'string', description: 'Perché questi valori, in tre-cinque righe semplici.'},
+    avvertenze: {type: 'string', description: 'Cosa controllare prima e durante. Se si_puo_fare è false, qui c\'è il motivo o la domanda da fare.'}}};
+
+// I limiti li mette il codice, non Claude: quelli dell'apparecchio più quelli della batteria scelta.
+function controllaRicetta(j) {
+  const v = j.tensione_V, a = j.corrente_A;
+  if (!(Number.isFinite(v) && v > 0 && v <= LIM_V)) return 'tensione fuori dai limiti dell\'alimentatore (0-' + LIM_V + ' V)';
+  if (!(Number.isFinite(a) && a > 0 && a <= LIM_A)) return 'corrente fuori dai limiti dell\'alimentatore (0-' + LIM_A + ' A)';
+  if (j.fine_sotto_A != null && !(j.fine_sotto_A > 0 && j.fine_sotto_A < a)) return 'soglia di fine carica non sensata';
+  if (j.minuti_massimi != null && !(j.minuti_massimi >= 1 && j.minuti_massimi <= 2880)) return 'tempo massimo non sensato';
+  const c = controlloRegistro(v, a);
+  if (c.vieta) return c.vieta;
+  const b = collegata();
+  if (b && b.chimica === 'li-ion' && b.tipo !== 'pacco' && b.capMah && a > b.capMah / 1000 + 0.0005) return 'corrente più alta della capacità della cella (' + (b.capMah / 1000).toFixed(1) + ' A)';
+  return '';
+}
+
+$('ricVai').onclick = async () => {
+  const t = $('ricTesto').value.trim(); if (!t) return;
+  $('ricVai').disabled = true; $('ricEsito').textContent = 'Chiedo a Claude…';
+  const b = collegata();
+  const r = await chiediClaude('La persona descrive cosa vuole collegare all\'alimentatore e chiede con che valori impostarlo. Proponi tensione, limite di corrente e condizione di fine, restando prudente: ' +
+    'meglio una carica un po\' più lenta che una cella stressata. Se è una cosa che non si deve fare con un alimentatore da banco, o se manca un dato indispensabile ' +
+    '(per esempio la capacità o il tipo di batteria), metti si_puo_fare a false e spiega cosa serve.\n\nRichiesta: ' + t +
+    '\n\nDati dell\'app:\n' + JSON.stringify({alimentatore: {volt_massimi: LIM_V, ampere_massimi: LIM_A}, batteria_scelta_nel_registro: b ? contestoBatteria(b.codice) : null}), SCHEMA_RICETTA, 6000);
+  $('ricVai').disabled = false;
+  if (!r.ok) { $('ricEsito').textContent = 'Non riuscito: ' + r.perche; return; }
+  let j; try { j = JSON.parse(r.testo.slice(r.testo.indexOf('{'), r.testo.lastIndexOf('}') + 1)); } catch (e) { $('ricEsito').textContent = 'Claude ha risposto in un modo che non so leggere.'; return; }
+  if (!j.si_puo_fare) { $('ricEsito').textContent = 'Claude non propone valori.\n\n' + (j.avvertenze || j.spiegazione || ''); return; }
+  const no = controllaRicetta(j);
+  if (no) { $('ricEsito').textContent = 'Proposta scartata dall\'app: ' + no + '. Non ho toccato i campi.'; evento('ricetta di Claude scartata: ' + no, 'wa'); return; }
+  let testa = 'Proposta: ' + j.tensione_V.toFixed(2) + ' V · ' + j.corrente_A.toFixed(3) + ' A' + (j.fine_sotto_A ? ' · fine sotto ' + j.fine_sotto_A.toFixed(2) + ' A' : '') +
+    (j.minuti_massimi ? ' · al massimo ' + Math.round(j.minuti_massimi) + ' minuti' : '') + '.';
+  if (app.uscitaVista === true) testa += '\nL\'uscita è accesa: non ho toccato niente. Spegni, poi chiedi di nuovo o scrivi i valori a mano.';
+  else {
+    $('setV').value = j.tensione_V.toFixed(2); $('setA').value = j.corrente_A.toFixed(3); segnaSporchi(true);
+    mettiFine(j.fine_sotto_A);
+    if (j.minuti_massimi) { $('pTime').value = Math.round(j.minuti_massimi); $('pTimeOn').checked = true; $('pTime').dispatchEvent(new Event('change')); $('pTimeOn').dispatchEvent(new Event('change')); }
+    testa += '\nHo riempito i campi e gli spegnimenti automatici. Controlla i valori: se ti tornano, premi Applica.';
+  }
+  $('ricEsito').textContent = testa + '\n\n' + j.spiegazione + '\n\nAttenzione: ' + j.avvertenze;
+  evento('ricetta di Claude: ' + j.tensione_V.toFixed(2) + ' V · ' + j.corrente_A.toFixed(3) + ' A (solo nei campi, non applicata)', '');
+};
+
+/* ---------- impostazioni di Claude ---------- */
+
+function statoClaude() {
+  const k = carica('kiprim3.claudeKey', '');
+  $('cMsg').textContent = k ? 'Chiave salvata su questo tablet (finisce con …' + k.slice(-4) + ').' : 'Nessuna chiave: referto, domande, foto e ricetta sono spenti.';
+  $('cReferto').checked = !!carica('kiprim3.claudeReferto', false);
+  $('cKey').value = '';
+}
+$('cSalva').onclick = () => {
+  const k = $('cKey').value.trim();
+  if (!/^sk-ant-[A-Za-z0-9_\-]{20,}$/.test(k)) { $('cMsg').textContent = 'Non sembra una chiave di Anthropic: comincia con sk-ant- ed è lunga.'; return; }
+  salva('kiprim3.claudeKey', k); if (carica('kiprim3.claudeReferto', null) === null) salva('kiprim3.claudeReferto', true);
+  statoClaude();
+};
+$('cTogli').onclick = () => { try { localStorage.removeItem('kiprim3.claudeKey'); } catch (e) {} statoClaude(); };
+$('cReferto').addEventListener('change', () => salva('kiprim3.claudeReferto', $('cReferto').checked));
+$('cProva').onclick = async () => {
+  $('cMsg').textContent = 'Provo…';
+  const r = await chiediClaude('Rispondi solo con la parola: funziona', null, 2000);
+  $('cMsg').textContent = r.ok ? 'Claude risponde: «' + r.testo.slice(0, 60) + '». La chiave va bene.' : 'Prova non riuscita: ' + r.perche;
+};
+
+/* =====================================================================
+   FOGLIO GOOGLE: una riga per ogni carica, misura, nota e referto.
+   Lo script incollato nel foglio riceve le righe e le aggiunge in fondo.
+   ===================================================================== */
+
+function rigaFoglio(e) {
+  const min = ms => ms == null ? '' : +(ms / 60000).toFixed(1);
+  return {id: e.id, quando: new Date(e.t).toLocaleString('sv-SE').slice(0, 16), codice: e.codice, tipo: e.tipo,
+    volt_inizio: e.vInizio ?? '', volt_fine: e.vFine ?? '', mAh: e.mah ?? '', Wh: e.wh ?? '', durata_min: e.tipo === 'carica' ? min(e.durataMs) : '',
+    cc_min: e.tipo === 'carica' ? min(e.ccMs) : '', cv_min: e.tipo === 'carica' ? min(e.cvMs) : '', V_impostati: e.vSet ?? '', A_impostati: e.aSet ?? '', fine_sotto_A: e.fineA ?? '',
+    spenta_da: e.motivo || '', volt_misurati: e.tipo === 'misura' ? e.volt : '', momento: e.quando || '',
+    testo: e.tipo === 'domanda' ? 'D: ' + (e.domanda || '') + ' R: ' + (e.testo || '') : (e.testo || e.letto || '')};
+}
+
+async function mandaGoogle(eventi, perForza) {
+  const url = carica('kiprim3.gUrl', ''), seg = carica('kiprim3.gSeg', '');
+  if (!url || (!perForza && !carica('kiprim3.gOn', false))) return {ok: false, perche: 'spento'};
+  const righe = eventi.filter(e => e.tipo !== 'foto').map(rigaFoglio);
+  if (!righe.length) return {ok: true, scritte: 0};
+  const prendi = window.__fetchDiProva || fetch.bind(window);
+  const corpo = JSON.stringify({segreto: seg, righe});
+  try {
+    // "text/plain" evita la domanda preliminare del browser, che lo script di Google non sa gestire
+    const r = await prendi(url, {method: 'POST', headers: {'content-type': 'text/plain;charset=utf-8'}, body: corpo, redirect: 'follow'});
+    const j = await r.json();
+    if (!j.ok) { evento('foglio Google: ' + (j.errore || 'rifiutato'), 'er'); return {ok: false, perche: j.errore || 'rifiutato'}; }
+    for (const e of eventi) if (!e.nelFoglio && e.tipo !== 'foto') { e.nelFoglio = true; await salvaEvento(e); }
+    return {ok: true, scritte: j.scritte};
+  } catch (err) {
+    evento('foglio Google non raggiunto: le righe restano sul tablet, le puoi mandare dopo con «Manda tutto il registro»', 'wa');
+    return {ok: false, perche: 'non raggiunto'};
+  }
+}
+
+function statoGoogle(msg) {
+  $('gUrl').value = carica('kiprim3.gUrl', ''); $('gSeg').value = carica('kiprim3.gSeg', ''); $('gOn').checked = !!carica('kiprim3.gOn', false);
+  $('gMsg').textContent = msg || (carica('kiprim3.gUrl', '') ? '' : 'Non ancora collegato a un foglio.');
+}
+$('gSalva').onclick = () => {
+  const u = $('gUrl').value.trim();
+  if (u && !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_\-]+\/exec$/.test(u)) { $('gMsg').textContent = 'L\'indirizzo deve cominciare con https://script.google.com/macros/s/ e finire con /exec.'; return; }
+  salva('kiprim3.gUrl', u); salva('kiprim3.gSeg', $('gSeg').value); salva('kiprim3.gOn', $('gOn').checked && !!u);
+  statoGoogle(u ? 'Salvato.' : 'Tolto.');
+};
+$('gOn').addEventListener('change', () => salva('kiprim3.gOn', $('gOn').checked && !!carica('kiprim3.gUrl', '')));
+$('gProva').onclick = async () => {
+  $('gMsg').textContent = 'Provo…';
+  const r = await mandaGoogle([{id: 'prova-' + Date.now().toString(36), t: Date.now(), codice: 'PROVA', tipo: 'nota', testo: 'riga di prova dal telecomando Kiprim'}], true);
+  $('gMsg').textContent = r.ok ? 'Il foglio ha risposto: guarda in fondo, c\'è una riga di prova che puoi cancellare.' : 'Prova non riuscita (' + r.perche + '). Controlla indirizzo, parola segreta e che lo script sia pubblicato per «Chiunque».';
+};
+$('gTutto').onclick = async () => {
+  $('gMsg').textContent = 'Mando…';
+  const r = await mandaGoogle(reg.eventi, true);
+  $('gMsg').textContent = r.ok ? 'Fatto: ' + r.scritte + ' righe nuove nel foglio (quelle già presenti non vengono ripetute).' : 'Non riuscito (' + r.perche + ').';
+};
+
+/* ---------- avvio ---------- */
+
+caricaRegistro().then(() => { riempiCellaSel(); statoClaude(); statoGoogle(); });
 
 </script>
 </body>

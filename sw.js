@@ -1,6 +1,6 @@
 /* Copia della pagina per usarla senza internet.
    Prima prova la rete (così prendi sempre la versione nuova); se la rete non c'è, usa la copia. */
-const CASSETTO = 'kiprim-v11';
+const CASSETTO = 'kiprim-v12';
 const FILE = ['./', 'index.html', 'manifest.webmanifest', 'icona-192.png', 'icona-512.png'];
 
 self.addEventListener('install', e => {

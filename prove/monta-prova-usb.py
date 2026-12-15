@@ -1,5 +1,5 @@
 """Monta la prova della via USB: pagina vera + finto alimentatore + finto chip CH340 + scenario.
-Uso:  python3 monta-prova-usb.py ../index.html /tmp/prova-usb.html
+Uso:  python3 monta-prova-usb.py ../kiprim-telecomando-v6.html /tmp/prova-usb.html
 Poi Chrome headless come in monta-prova.py e si legge <pre id="RISULTATI">.
 """
 import sys, os

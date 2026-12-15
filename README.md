@@ -11,9 +11,18 @@ Si apre da `index.html`. Serve un indirizzo `https` (per esempio GitHub Pages) o
 L'app è una comodità, non un dispositivo di sicurezza: le protezioni vere sono OVP/OCP e CC/CV dentro l'alimentatore.
 L'accensione dell'uscita chiede sempre conferma; SPEGNI ha la precedenza su tutto; se le misure si fermano scatta un allarme.
 
+## Registro batterie, Claude e foglio Google (dalla versione 12)
+- **Registro batterie**: una scheda per ogni batteria e cella (codici `SISTEMA-PACCO-CELLA`, per esempio `VES-01-C2`), con cariche, misure, note e foto.
+  I dati restano nel browser (IndexedDB); «Esporta» ne fa una copia.
+- **Claude (API)**: referto a fine carica, domande, lettura delle foto e proposta di una ricetta. Claude legge e consiglia soltanto:
+  non parte mai un comando verso l'alimentatore, e le ricette passano da limiti fissi scritti nel codice.
+  La chiave API la scrive chi usa l'app e resta nel suo browser: **in questo repository non c'è e non ci deve finire**.
+- **Foglio Google**: `google/foglio-google-script.gs` è lo script da incollare nel foglio (Extensions > Apps Script) per ricevere una riga per ogni carica.
+
 ## Prove
 - `node prove/prove.js` prova il "cuore" (fila dei comandi, contatori, spegnimenti automatici).
 - `prove/monta-prova.py` e `prove/monta-prova-usb.py` montano la pagina con un alimentatore finto (e un chip CH340 finto) da aprire in Chrome headless.
+- `prove/monta-prova-registro.py` monta la prova del registro (Claude e Google finti); si esegue con `node prove/esegui-prova.js`.
 
 ## Crediti
 I valori di preparazione del chip CH340 (velocità e formato) vengono dal driver CH34x di

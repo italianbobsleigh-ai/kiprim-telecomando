@@ -2,7 +2,7 @@
    Ogni prova provoca un guasto e controlla che il programma non menta. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const {FintoAlimentatore} = require('./finto-alimentatore.js');
-const file = process.argv[2] || path.join(__dirname, '..', 'index.html');
+const file = process.argv[2] || path.join(__dirname, '..', 'kiprim-telecomando-v5.html');
 let sorgente = fs.readFileSync(file, 'utf8');
 if (/\.html$/.test(file)) sorgente = sorgente.match(/<script>\n(\/\* =+\n\s+CUORE[\s\S]*?)<\/script>/)[1];   // prende il cuore dalla pagina vera
 const core = {};

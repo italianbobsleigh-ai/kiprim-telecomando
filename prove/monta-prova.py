@@ -1,5 +1,5 @@
 """Monta la pagina di prova: la pagina vera + il finto alimentatore + lo scenario.
-Uso:  python3 monta-prova.py ../index.html /tmp/prova.html
+Uso:  python3 monta-prova.py ../kiprim-telecomando-v5.html /tmp/prova.html
 Poi:  google-chrome --headless --no-sandbox --disable-gpu --user-data-dir=/tmp/profilo-prova \
         --virtual-time-budget=150000 --dump-dom file:///tmp/prova.html | grep -A40 'id="RISULTATI"'
 """
