@@ -137,7 +137,7 @@
   <div class="logo"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M36 4 L14 36 h14 l-5 24 L50 26 H35 z" fill="#2ec4b6"/></svg></div>
   <div>
     <h1>Telecomando Kiprim DC310S</h1>
-    <div class="sub">Versione 10</div>
+    <div class="sub">Versione 11</div>
   </div>
   <span id="state" class="badge b-off">non collegato</span>
 </header>
@@ -1135,6 +1135,12 @@ function disegnaGrafico() {
     maxV = Math.ceil((maxV + 0.15 * scarto) * 2) / 2;
   } else maxV *= 1.15;
   maxA *= 1.15;
+  // Linee di arrivo: il tetto dei volt impostato nell'apparecchio e la soglia di "fine carica".
+  // Allargo la scala solo se il traguardo è vicino, così un tetto lontano non schiaccia il grafico.
+  const tettoV = Number.isFinite(app.vSet) && app.vSet > baseV && app.vSet <= maxV * 1.3 ? app.vSet : null;
+  if (tettoV && tettoV * 1.02 > maxV) maxV = Math.ceil(tettoV * 1.02 * 20) / 20;
+  const Lf = limiti(), fineA = Lf.aMin > 0 ? Lf.aMin : null;
+  if (fineA && fineA * 1.3 > maxA) maxA = fineA * 1.3;
   $('scaleV0').textContent = baseV.toFixed(1);
   $('scaleV').textContent = maxV.toFixed(1);
   $('scaleA').textContent = maxA.toFixed(3);
@@ -1167,6 +1173,15 @@ function disegnaGrafico() {
     });
     g.stroke();
   };
+  const arrivo = (y, colore, testo, destra) => {
+    g.save(); g.strokeStyle = colore; g.globalAlpha = 0.85; g.lineWidth = 1.5; g.setLineDash([7, 6]);
+    g.beginPath(); g.moveTo(L, y); g.lineTo(L + pw, y); g.stroke(); g.restore();
+    g.font = '600 12px system-ui'; g.fillStyle = colore; g.textAlign = destra ? 'right' : 'left';
+    const tx = destra ? L + pw - 8 : L + 8, ty = y < T + 18 ? y + 15 : y - 6;
+    g.fillText(testo, tx, ty);
+  };
+  if (tettoV) arrivo(T + ph * (1 - (tettoV - baseV) / (maxV - baseV)), '#2ec4b6', 'arrivo ' + tettoV.toFixed(2) + ' V', false);
+  if (fineA) arrivo(T + ph * (1 - fineA / maxA), '#f2a541', 'fine carica ' + fineA.toFixed(2) + ' A', false);
   linea('v', baseV, maxV, '#2ec4b6');
   linea('a', 0, maxA, '#f2a541');
   g.fillStyle = '#2ec4b6'; g.font = '11px system-ui'; g.textAlign = 'right';
@@ -1646,6 +1661,7 @@ $('btnMuto').onclick = () => { app.muto = true; disegnaAllarmi(); };
   const v = carica(k, null);
   if (v !== null) { if (el.type === 'checkbox') el.checked = v; else el.value = v; }
   el.addEventListener('change', () => salva(k, el.type === 'checkbox' ? el.checked : el.value));
+  el.addEventListener('change', disegnaGrafico);           // la linea di fine carica segue la casella
 });
 
 /* ---------- avvio ---------- */
