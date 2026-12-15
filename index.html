@@ -96,7 +96,7 @@
   .prot label{margin:0;font-size:15px;color:var(--txt)}
   .prot .note{font-size:14px}
   /* grafico */
-  canvas{width:100%;height:260px;display:block;background:#0c1013;border:1px solid var(--line);border-radius:12px}
+  canvas{width:100%;height:clamp(300px,52vh,560px);display:block;background:#0c1013;border:1px solid var(--line);border-radius:12px}
   .legend{display:flex;gap:16px;font-size:13px;color:var(--dim);margin-top:8px;flex-wrap:wrap}
   .sw{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:4px}
   .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;background:var(--panel2);padding:4px;border-radius:12px;width:max-content;max-width:100%}
@@ -137,7 +137,7 @@
   <div class="logo"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M36 4 L14 36 h14 l-5 24 L50 26 H35 z" fill="#2ec4b6"/></svg></div>
   <div>
     <h1>Telecomando Kiprim DC310S</h1>
-    <div class="sub">Versione 9</div>
+    <div class="sub">Versione 10</div>
   </div>
   <span id="state" class="badge b-off">non collegato</span>
 </header>
@@ -253,6 +253,24 @@
 
 </div>
 <div class="colonna">
+<!-- grafico -->
+<section class="card">
+  <h2>Andamento</h2>
+  <div class="seg" id="finestre">
+    <button data-s="600">10 minuti</button>
+    <button data-s="3600">1 ora</button>
+    <button data-s="21600">6 ore</button>
+    <button data-s="0">Tutto</button>
+  </div>
+  <canvas id="plot"></canvas>
+  <div class="legend">
+    <span><span class="sw" style="background:#2ec4b6"></span>volt, da <span id="scaleV0">0</span> a <span id="scaleV">--</span> V</span>
+    <span><span class="sw" style="background:#f2a541"></span>ampere, da 0 a <span id="scaleA">--</span> A</span>
+    <span id="durata"></span>
+  </div>
+  <div class="hint">«Tutto» mostra la carica intera. Tieni la pagina davanti: se passi a un'altra app, Chrome la rallenta e nel grafico restano dei buchi.</div>
+</section>
+
 
 <!-- spegnimenti automatici -->
 <section class="card">
@@ -276,24 +294,6 @@
   <div id="limNo" class="alert bad" hidden>Una voce ha la spunta ma il valore è vuoto o non valido: così non protegge, e Accendi resta bloccato.</div>
   <div class="hint">Funzionano solo finché questa pagina resta aperta, davanti e collegata. Se una voce è attiva e le misure
     si fermano per 10 secondi, la pagina prova a spegnere. Senza pagina proteggono solo OVP e OCP dentro l'apparecchio.</div>
-</section>
-
-<!-- grafico -->
-<section class="card">
-  <h2>Andamento</h2>
-  <div class="seg" id="finestre">
-    <button data-s="600">10 minuti</button>
-    <button data-s="3600">1 ora</button>
-    <button data-s="21600">6 ore</button>
-    <button data-s="0">Tutto</button>
-  </div>
-  <canvas id="plot"></canvas>
-  <div class="legend">
-    <span><span class="sw" style="background:#2ec4b6"></span>volt, da <span id="scaleV0">0</span> a <span id="scaleV">--</span> V</span>
-    <span><span class="sw" style="background:#f2a541"></span>ampere, da 0 a <span id="scaleA">--</span> A</span>
-    <span id="durata"></span>
-  </div>
-  <div class="hint">«Tutto» mostra la carica intera. Tieni la pagina davanti: se passi a un'altra app, Chrome la rallenta e nel grafico restano dei buchi.</div>
 </section>
 
 <!-- contatori -->
