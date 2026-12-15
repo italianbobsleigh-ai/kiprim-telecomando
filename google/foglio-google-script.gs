@@ -1,10 +1,12 @@
 /* Registro batterie Kiprim: riceve le righe dall'app del tablet e le aggiunge al foglio "Registro".
    COME SI USA
-   1. Cambia la parola segreta qui sotto con una tua (la stessa la scrivi nell'app).
+   Versione SENZA parola segreta: chi non conosce l'indirizzo /exec non può scrivere.
+   (Se un giorno la vuoi: scrivila fra le virgolette di SEGRETO e la stessa nell'app.)
+   1. Salva.
    2. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
    3. Copia l'indirizzo che finisce con /exec e incollalo nell'app, scheda "Claude e Google". */
 
-const SEGRETO = 'cambia-questa-parola';
+const SEGRETO = '';   // vuota = nessuna parola segreta
 
 const COLONNE = ['id', 'quando', 'codice', 'tipo', 'volt_inizio', 'volt_fine', 'mAh', 'Wh', 'durata_min', 'cc_min', 'cv_min',
                  'V_impostati', 'A_impostati', 'fine_sotto_A', 'spenta_da', 'volt_misurati', 'momento', 'testo'];
@@ -13,8 +15,7 @@ function doPost(e) {
   const blocco = LockService.getScriptLock();
   try {
     const d = JSON.parse(e.postData.contents);
-    if (SEGRETO === 'cambia-questa-parola') return risposta({ok: false, errore: 'nello script la parola segreta è ancora quella di esempio: cambiala'});
-    if (d.segreto !== SEGRETO) return risposta({ok: false, errore: 'parola segreta sbagliata'});
+    if (SEGRETO !== '' && d.segreto !== SEGRETO) return risposta({ok: false, errore: 'parola segreta sbagliata'});
     blocco.waitLock(20000);                       // due invii insieme non devono scrivere sulla stessa riga
     const foglio = prendiFoglio();
     const ultima = foglio.getLastRow();
