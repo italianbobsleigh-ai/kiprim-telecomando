@@ -1,3 +1,4 @@
+/** @OnlyCurrentDoc */   // lo script può toccare SOLO questo foglio, nient altro del tuo account
 /* Registro batterie Kiprim: riceve le righe dall'app del tablet e le aggiunge al foglio "Registro".
    COME SI USA
    Versione SENZA parola segreta: chi non conosce l'indirizzo /exec non può scrivere.
