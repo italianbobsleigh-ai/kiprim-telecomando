@@ -14,6 +14,7 @@
     const allarmeVecchi = () => visibile('allarme') && /sono vecchi/.test($('allarmeTesto').textContent);
     vero($('state').textContent === 'collegato' && /5\.00 V · limite 0\.500 A/.test($('veri').textContent), 'collega, legge identità e valori veri');
     vero(/spenta/.test($('statoUscita').textContent), 'uscita letta come spenta');
+    vero(['accesa', 'rifiutata'].includes(app.veglia) && /secondo piano/.test($('vegliaStato').textContent), 'versione 14: collegando parte la veglia in secondo piano (' + app.veglia + ')');
 
     document.querySelectorAll('#chips .chip')[2].click(); await aspetta(1500);
     vero(f.v === 12 && f.i === 1, 'memoria a uscita spenta: applica 12 V · 1 A');
@@ -81,6 +82,7 @@
     $('btnDisc').click(); await aspetta(1500);
     const nScoll = f.ricevuti.length; await aspetta(2500);
     vero($('state').textContent === 'non collegato' && f.ricevuti.length === nScoll, 'Scollega: la pagina chiude e non manda più niente');
+    vero(app.veglia === 'spenta' && (!vegliaAudio || vegliaAudio.paused), 'Scollega: la veglia in secondo piano si spegne');
     campioni = [];                                        // come dopo un ricaricamento della pagina
     $('btnConn').click(); await aspetta(2500);
     f = window.__finto;
@@ -96,6 +98,7 @@
     f.staccaCavo(); await aspetta(1500);
     vero(/ANCORA ACCESA/.test($('allarmeTesto').textContent) && $('btnSpegni').disabled && !$('btnConn').disabled, 'cavo staccato: allarme "può essere ANCORA ACCESA", tasti spenti, Collega di nuovo attivo');
     vero(/sconosciuto/.test($('statoUscita').textContent), 'e lo stato dell\'uscita diventa "sconosciuto", non "spenta"');
+    vero(app.veglia === 'spenta', 'cavo staccato: la veglia si spegne');
   } catch (e) { ko++; out.push('NO   errore nello scenario: ' + (e && e.stack || e)); }
   const pre = document.createElement('pre'); pre.id = 'RISULTATI';
   pre.textContent = out.join('\n') + '\n' + ok + ' passate, ' + ko + ' fallite';

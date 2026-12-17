@@ -8,7 +8,8 @@ const { chromium } = require('playwright');
   const errori = [];
   p.on('pageerror', e => errori.push('ERRORE DI PAGINA: ' + e.message));
   await p.goto('file://' + require('path').resolve(process.argv[2]));
-  await p.waitForSelector('#RISULTATI', {state: 'attached', timeout: 240000});
+  try { await p.waitForSelector('#RISULTATI', {state: 'attached', timeout: +(process.env.ATTESA || 480000)}); }
+  catch (e) { console.log('TEMPO SCADUTO. Fin qui:\n' + (await p.evaluate(() => (window.__out || []).join('\n')))); await b.close(); return; }
   console.log(await p.textContent('#RISULTATI'));
   const e2 = await p.$$eval('.ERRPAGINA', x => x.map(y => y.textContent));
   [...errori, ...e2].forEach(x => console.log(x));

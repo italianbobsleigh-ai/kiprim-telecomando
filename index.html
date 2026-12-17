@@ -4,40 +4,66 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Telecomando Kiprim DC310S</title>
-<meta name="theme-color" content="#0e1419">
+<meta name="theme-color" content="#000000">
+<script>
+/* L'aspetto scelto va messo prima di disegnare la pagina, così non lampeggia. Senza scelta: «Tutto nero». */
+(function () {
+  var t = 'n';
+  try { var s = JSON.parse(localStorage.getItem('kiprim3.tema')); if (s === 'm' || s === 'n' || s === 'a' || s === 'b' || s === 'c' || s === 'scuro') t = s; } catch (e) {}
+  if (t !== 'scuro') document.documentElement.setAttribute('data-tema', t);
+})();
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icona-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230e1419'/%3E%3Cpath d='M34 8 L16 36 h12 l-4 20 L48 26 H34 z' fill='%232ec4b6'/%3E%3C/svg%3E">
 <style>
+  /* I caratteri dei temi chiari stanno nella cartella font/ accanto alla pagina (licenza libera OFL, vedi licenze/).
+     Se la pagina viene aperta da sola, senza la cartella, usa i caratteri del tablet e funziona lo stesso. */
+  @font-face{font-family:"IBM Plex Sans";font-weight:400 700;font-display:swap;src:url(font/IBMPlexSans-400.woff2) format("woff2")}
+  @font-face{font-family:"IBM Plex Mono";font-weight:500;font-display:swap;src:url(font/IBMPlexMono-500.woff2) format("woff2")}
+  @font-face{font-family:"IBM Plex Mono";font-weight:600;font-display:swap;src:url(font/IBMPlexMono-600.woff2) format("woff2")}
+  @font-face{font-family:"Geist";font-weight:400 700;font-display:swap;src:url(font/Geist-400_700.woff2) format("woff2")}
+  @font-face{font-family:"Geist Mono";font-weight:500 600;font-display:swap;src:url(font/GeistMono-500_600.woff2) format("woff2")}
+  @font-face{font-family:"TeX Gyre Heros";font-weight:400;font-display:swap;src:url(font/TeXGyreHeros-regular.woff2) format("woff2")}
+  @font-face{font-family:"TeX Gyre Heros";font-weight:700;font-display:swap;src:url(font/TeXGyreHeros-bold.woff2) format("woff2")}
+  @font-face{font-family:"Manrope";font-weight:400 800;font-display:swap;src:url(font/Manrope-400_800.woff2) format("woff2")}
+  /* Tema scuro (quello di prima). I temi chiari stanno in fondo al foglio di stile. */
   :root{
     --bg:#0f1316; --panel:#171c20; --panel2:#1e252a; --line:#283037;
     --txt:#e9edf0; --dim:#8d99a2; --faint:#5d6870;
     --volt:#2ec4b6; --amp:#f2a541; --off:#e5484d; --ok:#3dd68c; --warn:#f2a541;
-    --accent:#2ec4b6;
+    --accent:#2ec4b6; --su-accent:#04201d;
+    --ok-bg:#123527; --ok-fg:#3dd68c; --off-bg:#2a1517; --off-fg:#ff9aa0; --warn-bg:#241d10; --warn-fg:#ffd38a;
+    --volt-bg:#0f3330; --volt-fg:#2ec4b6; --volt-line:#245a55; --amp-bg:#3a2a10; --amp-fg:#f2a541;
+    --volt-num:var(--volt); --amp-num:var(--amp);
+    --tela:#0c1013; --griglia:#232b31; --asse:#7d8a93; --log:#b7c3cc; --log-tx:#7cc7ff; --allarme:#8a1520;
+    --raggio:16px; --ombra:none;
   }
   *{box-sizing:border-box;min-width:0}
   [hidden]{display:none!important}
   html{overscroll-behavior:contain}
   body{margin:0;background:var(--bg);color:var(--txt);
-       font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       font:16px/1.5 var(--font,system-ui),system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
        -webkit-text-size-adjust:100%;overscroll-behavior:contain}
-  .pagina{max-width:1180px;margin-inline:auto;padding:12px 16px 48px}
+  .pagina{max-width:1480px;margin-inline:auto;padding:12px 16px 48px}
   /* testata */
   .testata{display:flex;align-items:center;gap:14px;padding:6px 2px 16px}
-  .logo{width:36px;height:36px;border-radius:9px;background:var(--panel2);display:grid;place-items:center;flex:none}
+  .logo{width:36px;height:36px;border-radius:9px;background:var(--panel2);color:var(--accent);display:grid;place-items:center;flex:none}
   .testata h1{font-size:19px;font-weight:650;margin:0;line-height:1.2}
   .sub{color:var(--dim);font-size:13px}
   .testata .badge{margin-left:auto}
   /* colonne: su tablet orizzontale e computer due colonne */
   .colonne{display:grid;gap:14px}
   .colonna{display:grid;gap:14px;align-content:start}
-  @media(min-width:980px){.colonne{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+  @media(min-width:980px){.colonne{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
+  /* il registro e le opzioni restano a metà e metà: l'allargamento serve solo al grafico */
+  @media(min-width:980px){#vistaReg .colonne,#vistaImp .colonne{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--raggio);padding:18px;box-shadow:var(--ombra)}
   h2{font-size:15px;font-weight:650;margin:0 0 12px;color:var(--txt)}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   /* pulsanti */
   button{font:inherit;font-weight:600;border:1px solid transparent;border-radius:12px;padding:12px 18px;
-         background:var(--accent);color:#04201d;cursor:pointer;min-height:48px}
+         background:var(--accent);color:var(--su-accent);cursor:pointer;min-height:48px}
   button.ghost{background:transparent;color:var(--txt);border-color:var(--line)}
   button:disabled{background:var(--panel2);color:var(--dim);border-color:var(--line);opacity:.6;cursor:default}
   button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -46,9 +72,9 @@
   /* misure */
   .meas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   .meas>div{padding:6px 4px}
-  .meas .v{font-size:clamp(34px,6vw,52px);font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.05}
+  .meas .v{font-size:clamp(30px,3.7vw,52px);font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.05}
   .meas .l{color:var(--dim);font-size:14px;margin-top:4px}
-  #mV{color:var(--volt)} #mA{color:var(--amp)}
+  #mV{color:var(--volt-num)} #mA{color:var(--amp-num)}
   .meas.vecchi .v{opacity:.3;text-decoration:line-through}
   .misureTesta{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
   #eta{color:var(--off);font-weight:650;font-size:14px;margin-top:8px}
@@ -63,23 +89,33 @@
   .half{flex:1;min-width:130px}
   /* etichette di stato */
   .badge{display:inline-block;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:650}
-  .b-on{background:#123527;color:var(--ok)}
-  .b-off{background:#3a1b1e;color:#ff9aa0}
-  .b-wait{background:#352a13;color:#ffd38a}
-  .b-cv{background:#0f3330;color:var(--volt)}
-  .b-cc{background:#3a2a10;color:var(--amp)}
+  .b-on{background:var(--ok-bg);color:var(--ok-fg)}
+  .b-off{background:var(--off-bg);color:var(--off-fg)}
+  .b-wait{background:var(--warn-bg);color:var(--warn-fg)}
+  .b-cv{background:var(--volt-bg);color:var(--volt-fg)}
+  .b-cc{background:var(--amp-bg);color:var(--amp-fg)}
   .b-idle{background:var(--panel2);color:var(--dim)}
   /* uscita */
   .statoUscita{text-align:center;font-weight:700;font-size:17px;border-radius:12px;padding:11px;margin-bottom:12px}
-  .statoUscita.su{background:#2a1517;color:#ff8a8e;border:1px solid var(--off)}
+  .statoUscita.su{background:var(--off-bg);color:var(--off-fg);border:1px solid var(--off)}
   .statoUscita.giu{background:var(--panel2);color:var(--dim)}
-  .statoUscita.boh{background:#352a13;color:#ffd38a}
+  .statoUscita.boh{background:var(--warn-bg);color:var(--warn-fg)}
   .spegni{background:var(--off);color:#fff;font-size:20px;min-height:68px;flex:2;min-width:180px}
   .accendi{font-size:17px;min-height:68px;flex:1;min-width:130px}
-  .conf{border:1px solid var(--warn);background:#241d10;border-radius:12px;padding:14px;margin-top:12px;line-height:1.5}
+  .conf{border:1px solid var(--warn);background:var(--warn-bg);border-radius:12px;padding:14px;margin-top:12px;line-height:1.5}
   .conf .row{margin-top:10px}
+  .conf.fatto{border-color:var(--ok);background:var(--ok-bg)}
+  .conf textarea{margin-top:4px}
+  .voce .dx.rotta{color:var(--off-fg);font-weight:700}
+  #cellaNota.guasta{color:var(--off-fg);font-weight:600}
+  .temi{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px}
+  .temi button{display:grid;gap:6px;justify-items:start;text-align:left;padding:10px;background:var(--panel2);color:var(--txt);border:2px solid var(--line);font-weight:600}
+  .temi button.sel{border-color:var(--accent)}
+  .temi .camp{display:flex;width:100%;height:26px;border-radius:5px;overflow:hidden;border:1px solid rgba(0,0,0,.15)}
+  .temi .camp i{flex:1}
+  .temi small{font-weight:400;color:var(--dim);font-size:12.5px;line-height:1.35}
   .esito{margin-top:10px;font-size:14px;color:var(--dim)}
-  .esito.ok{color:var(--ok)} .esito.er{color:#ff9aa0;font-weight:600}
+  .esito.ok{color:var(--ok-fg)} .esito.er{color:var(--off-fg);font-weight:600}
   /* memorie */
   .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .chip{display:block;text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--txt);
@@ -97,7 +133,7 @@
   .prot label{margin:0;font-size:15px;color:var(--txt)}
   .prot .note{font-size:14px}
   /* grafico */
-  canvas{width:100%;height:clamp(300px,52vh,560px);display:block;background:#0c1013;border:1px solid var(--line);border-radius:12px}
+  canvas{width:100%;height:clamp(300px,52vh,560px);display:block;background:var(--tela);border:1px solid var(--line);border-radius:12px}
   .legend{display:flex;gap:16px;font-size:13px;color:var(--dim);margin-top:8px;flex-wrap:wrap}
   .sw{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:4px}
   .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;background:var(--panel2);padding:4px;border-radius:12px;width:max-content;max-width:100%}
@@ -110,17 +146,17 @@
   /* testi */
   .note{font-size:14px;color:var(--dim);line-height:1.5}
   .hint{font-size:13px;color:var(--dim);margin-top:10px;line-height:1.5}
-  .wa{color:#ffd38a}
-  .alert{border-left:3px solid var(--warn);background:#241d10;padding:12px 14px;border-radius:8px;font-size:14px;line-height:1.5;margin-top:10px}
-  .alert.bad{border-color:var(--off);background:#2a1518}
-  #allarme{position:sticky;top:0;z-index:5;background:#8a1520;color:#fff;border-radius:14px;padding:14px 16px;
+  .wa{color:var(--warn-fg)}
+  .alert{border-left:3px solid var(--warn);background:var(--warn-bg);padding:12px 14px;border-radius:8px;font-size:14px;line-height:1.5;margin-top:10px}
+  .alert.bad{border-color:var(--off);background:var(--off-bg)}
+  #allarme{position:sticky;top:0;z-index:5;background:var(--allarme);color:#fff;border-radius:14px;padding:14px 16px;
            margin-bottom:14px;font-weight:600;line-height:1.45;display:flex;gap:12px;align-items:center}
   #allarme[hidden]{display:none}
-  #allarme button{background:#fff;color:#8a1520;min-height:40px;padding:8px 14px;flex:none}
-  .registro{background:#0c1013;border:1px solid var(--line);border-radius:12px;padding:12px;height:200px;overflow:auto;
-       font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;color:#b7c3cc}
-  .registro .tx{color:#7cc7ff} .registro .rx{color:#8fe0b8}
-  .registro .er{color:#ff9aa0} .registro .ok{color:#8fe0b8} .registro .wa{color:#ffd38a}
+  #allarme button{background:#fff;color:var(--allarme);min-height:40px;padding:8px 14px;flex:none}
+  .registro{background:var(--tela);border:1px solid var(--line);border-radius:12px;padding:12px;height:200px;overflow:auto;
+       font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;color:var(--log)}
+  .registro .tx{color:var(--log-tx)} .registro .rx{color:var(--ok-fg)}
+  .registro .er{color:var(--off-fg)} .registro .ok{color:var(--ok-fg)} .registro .wa{color:var(--warn-fg)}
   details{margin-top:12px} summary{color:var(--dim);font-size:14px;cursor:pointer;padding:6px 0}
   .piccolo{font-size:14px;color:var(--dim)}
   input[type=password]{font:inherit;font-size:16px;width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--txt)}
@@ -134,7 +170,7 @@
   .gruppo>.titolo{font-size:13px;color:var(--dim);margin:0 0 6px;font-weight:600}
   .voce{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--txt);
         border-radius:10px;padding:9px 12px;min-height:0;margin-top:6px;font-weight:600;font-size:15px}
-  .voce .dx{color:var(--dim);font-weight:500;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .voce .dx{color:var(--dim);font-weight:500;font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
   .voce.pacco{background:var(--panel)}
   .voce.sel{border-color:var(--volt);box-shadow:0 0 0 1px var(--volt) inset}
   .celle{padding-left:14px}
@@ -148,15 +184,131 @@
   .ev canvas{height:140px;margin-top:8px}
   .ev img{max-width:100%;max-height:260px;border-radius:10px;display:block;margin-top:8px}
   .ev .testo{white-space:pre-wrap;font-size:14.5px;line-height:1.55;margin-top:6px}
-  .ev.claude{border-color:#245a55}
+  .ev.claude{border-color:var(--volt-line)}
   .tab{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;margin-top:6px}
   .tab th,.tab td{text-align:left;padding:6px 8px;border-top:1px solid var(--line)}
   .tab th{color:var(--dim);font-weight:600;border-top:0}
   .modulo{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel2);display:grid;gap:10px}
   .modulo label{margin:0 0 4px}
-  .risposta{white-space:pre-wrap;font-size:14.5px;line-height:1.55;margin-top:10px;background:#0f2422;border:1px solid #245a55;border-radius:12px;padding:12px 14px}
+  .risposta{white-space:pre-wrap;font-size:14.5px;line-height:1.55;margin-top:10px;background:var(--volt-bg);border:1px solid var(--volt-line);border-radius:12px;padding:12px 14px}
   .risposta:empty{display:none}
   @media(max-width:520px){.meas .l,.cnt .l{font-size:12px}.cnt .v{font-size:19px}}
+
+  /* ---------- temi chiari (prova: si sceglie con data-tema sull'elemento html) ---------- */
+  .meas .v,.cnt .v,input[type=number],.chip .val,.voce .dx,.tab{font-family:var(--font-num,inherit),var(--font,system-ui),system-ui,sans-serif}
+
+  /* A. Banco di misura: grigio da laboratorio, bordi netti, finestrella a cristalli liquidi per le misure */
+  :root[data-tema=a]{
+    color-scheme:light; --font:"IBM Plex Sans"; --font-num:"IBM Plex Mono";
+    --bg:#e3e6e2; --panel:#f7f8f6; --panel2:#eceeea; --line:#bfc5be;
+    --txt:#141a1d; --dim:#4f5a5e; --faint:#7d8789;
+    --volt:#0b6f8f; --amp:#c2540a; --off:#c8232c; --ok:#1c7c45; --warn:#b26a00;
+    --accent:#17262e; --su-accent:#f4f6f3;
+    --ok-bg:#d9ecdf; --ok-fg:#14633a; --off-bg:#f6dcdc; --off-fg:#a11a22; --warn-bg:#f4e7cc; --warn-fg:#7a4a00;
+    --volt-bg:#d6e8ee; --volt-fg:#0a5a75; --volt-line:#8fbfce; --amp-bg:#f6e0cf; --amp-fg:#9a4307;
+    --volt-num:#12303a; --amp-num:#12303a;
+    --tela:#fbfcfa; --griglia:#dfe3de; --asse:#5d686b; --log:#2c3639; --log-tx:#0b6f8f; --allarme:#b3141d;
+    --raggio:8px; --ombra:0 1px 0 #fff inset;
+  }
+  :root[data-tema=a] .meas{background:#d5dccb;border:1px solid #a9b39c;border-radius:6px;padding:10px 12px;box-shadow:inset 0 2px 5px rgba(40,55,30,.18)}
+  :root[data-tema=a] .meas .v{font-weight:600;letter-spacing:-.02em;font-size:clamp(30px,4.6vw,46px)}
+  :root[data-tema=a] .meas .l{color:#3c4a3a;text-transform:uppercase;font-size:12px;letter-spacing:.08em}
+  :root[data-tema=a] h2{text-transform:uppercase;font-size:12.5px;letter-spacing:.09em;color:var(--dim)}
+  :root[data-tema=a] button,:root[data-tema=a] input,:root[data-tema=a] select,:root[data-tema=a] .chip,:root[data-tema=a] canvas,:root[data-tema=a] .statoUscita{border-radius:6px}
+  :root[data-tema=a] .spegni{box-shadow:0 3px 0 #8f161d}
+  :root[data-tema=a] .accendi{background:#1c7c45;color:#fff;box-shadow:0 3px 0 #125530}
+  :root[data-tema=a] .seg{border-radius:7px} :root[data-tema=a] .seg button{border-radius:5px}
+
+  /* B. Cruscotto pulito: bianco, linee sottili, un solo colore d'accento */
+  :root[data-tema=b]{
+    color-scheme:light; --font:"Geist"; --font-num:"Geist Mono";
+    --bg:#fafafa; --panel:#ffffff; --panel2:#f4f4f5; --line:#e4e4e7;
+    --txt:#0a0a0b; --dim:#62626b; --faint:#9a9aa3;
+    --volt:#0b63d6; --amp:#c2410c; --off:#dc2626; --ok:#15803d; --warn:#b45309;
+    --accent:#0a0a0b; --su-accent:#ffffff;
+    --ok-bg:#e8f6ec; --ok-fg:#166534; --off-bg:#fdecec; --off-fg:#b91c1c; --warn-bg:#fdf3e1; --warn-fg:#92400e;
+    --volt-bg:#e8f0fd; --volt-fg:#0b55b8; --volt-line:#b9d2f8; --amp-bg:#fdeee3; --amp-fg:#9a3412;
+    --volt-num:var(--volt); --amp-num:var(--amp);
+    --tela:#ffffff; --griglia:#efeff1; --asse:#7a7a84; --log:#27272a; --log-tx:#0b63d6; --allarme:#b91c1c;
+    --raggio:12px; --ombra:none;
+  }
+  :root[data-tema=b] .meas .v{font-weight:600;letter-spacing:-.03em}
+  :root[data-tema=b] h2{font-weight:600;font-size:14px;color:var(--dim)}
+  :root[data-tema=b] button,:root[data-tema=b] input,:root[data-tema=b] select,:root[data-tema=b] .chip{border-radius:9px}
+  :root[data-tema=b] .accendi{background:#fff;color:var(--txt);border-color:var(--txt)}
+
+  /* M. Il misto scelto da marco: riquadri chiari su fondo nero (su uno schermo OLED il nero è spento e non consuma),
+     tasti e numeri del «Cruscotto pulito», testo del «Banco di misura». */
+  :root[data-tema=m]{
+    color-scheme:light; --font:"IBM Plex Sans"; --font-num:"Geist Mono";
+    --bg:#000000; --panel:#ffffff; --panel2:#f4f4f5; --line:#e4e4e7;
+    --txt:#0a0a0b; --dim:#55555e; --faint:#9a9aa3;
+    --volt:#0b63d6; --amp:#c2410c; --off:#dc2626; --ok:#15803d; --warn:#b45309;
+    --accent:#0a0a0b; --su-accent:#ffffff;
+    --ok-bg:#e8f6ec; --ok-fg:#166534; --off-bg:#fdecec; --off-fg:#b91c1c; --warn-bg:#fdf3e1; --warn-fg:#92400e;
+    --volt-bg:#e8f0fd; --volt-fg:#0b55b8; --volt-line:#b9d2f8; --amp-bg:#fdeee3; --amp-fg:#9a3412;
+    --volt-num:var(--volt); --amp-num:var(--amp);
+    --tela:#ffffff; --griglia:#efeff1; --asse:#7a7a84; --log:#27272a; --log-tx:#0b63d6; --allarme:#b91c1c;
+    --raggio:12px; --ombra:none;
+  }
+  :root[data-tema=m] .meas .v{font-weight:600;letter-spacing:-.03em}
+  :root[data-tema=m] h2{text-transform:uppercase;font-size:12.5px;letter-spacing:.09em;color:var(--dim)}
+  :root[data-tema=m] button{font-family:"Geist",var(--font),system-ui,sans-serif}
+  :root[data-tema=m] button,:root[data-tema=m] input,:root[data-tema=m] select,:root[data-tema=m] .chip{border-radius:9px}
+  :root[data-tema=m] .accendi{background:#fff;color:var(--txt);border-color:var(--txt)}
+  :root[data-tema=m] .card{border-color:transparent}
+  /* quello che sta direttamente sul nero */
+  :root[data-tema=m] .testata h1{color:#f4f4f5}
+  :root[data-tema=m] .testata .sub{color:#a1a1aa}
+  :root[data-tema=m] .logo{background:#18181b;color:#fff}
+  :root[data-tema=m] .viste{background:#18181b}
+  :root[data-tema=m] .viste button{color:#a1a1aa}
+  :root[data-tema=m] .viste button.sel{background:#fff;color:#0a0a0b;box-shadow:none}
+
+  /* N. Testo in Helvetica Neue dove c'è (Mac, iPhone); altrove il suo gemello libero TeX Gyre Heros, che viaggia con l'app.
+     Lo stesso misto, ma tutto su nero: riquadri grafite, testo chiaro. È quello che consuma meno sugli schermi OLED. */
+  :root[data-tema=n]{
+    color-scheme:dark; --font:"Helvetica Neue","TeX Gyre Heros",Helvetica; --font-num:"Geist Mono";
+    --bg:#000000; --panel:#0e0e10; --panel2:#18181b; --line:#27272a;
+    --txt:#f4f4f5; --dim:#a1a1aa; --faint:#71717a;
+    --volt:#4c9aff; --amp:#fb8c3c; --off:#ef4444; --ok:#22c55e; --warn:#f59e0b;
+    --accent:#f4f4f5; --su-accent:#0a0a0b;
+    --ok-bg:#0d2a18; --ok-fg:#4ade80; --off-bg:#2a0d0f; --off-fg:#fca5a5; --warn-bg:#2a1d06; --warn-fg:#fcd34d;
+    --volt-bg:#0c1a2e; --volt-fg:#7db6ff; --volt-line:#1e3a5f; --amp-bg:#2a1608; --amp-fg:#fdba74;
+    --volt-num:var(--volt); --amp-num:var(--amp);
+    --tela:#0a0a0c; --griglia:#1c1c20; --asse:#8a8a93; --log:#d4d4d8; --log-tx:#7db6ff; --allarme:#b91c1c;
+    --raggio:12px; --ombra:none;
+  }
+  :root[data-tema=n] .meas .v{font-weight:600;letter-spacing:-.03em}
+  :root[data-tema=n] h2{text-transform:uppercase;font-size:12.5px;letter-spacing:.09em;color:var(--dim)}
+  :root[data-tema=n] button{font-family:"Geist",var(--font),system-ui,sans-serif}
+  :root[data-tema=n] button,:root[data-tema=n] input,:root[data-tema=n] select,:root[data-tema=n] .chip{border-radius:9px}
+  :root[data-tema=n] .accendi{background:transparent;color:var(--txt);border-color:var(--txt)}
+  :root[data-tema=n] .viste button.sel{background:#f4f4f5;color:#0a0a0b;box-shadow:none}
+
+  /* C. Schede morbide: tessere colorate per volt, ampere e watt, numeri grossi */
+  :root[data-tema=c]{
+    color-scheme:light; --font:"Manrope"; --font-num:"Manrope";
+    --bg:#edf1f5; --panel:#ffffff; --panel2:#f2f5f8; --line:#e2e8ee;
+    --txt:#16202a; --dim:#5a6876; --faint:#93a0ad;
+    --volt:#0c8577; --amp:#c85a08; --off:#e03b41; --ok:#16864a; --warn:#b86a00;
+    --accent:#0c8577; --su-accent:#ffffff;
+    --ok-bg:#dff5e8; --ok-fg:#12693b; --off-bg:#fde6e7; --off-fg:#b3232a; --warn-bg:#fdf0d9; --warn-fg:#8a4f00;
+    --volt-bg:#daf3ef; --volt-fg:#096b60; --volt-line:#a6ddd5; --amp-bg:#fde8d6; --amp-fg:#9d4606;
+    --volt-num:#096b60; --amp-num:#9d4606;
+    --tela:#ffffff; --griglia:#edf1f5; --asse:#7b8896; --log:#2a3642; --log-tx:#0c6fb0; --allarme:#c0262d;
+    --raggio:22px; --ombra:0 1px 2px rgba(22,32,42,.05),0 8px 24px rgba(22,32,42,.06);
+  }
+  :root[data-tema=c] .card{border-color:transparent}
+  :root[data-tema=c] .meas>div{border-radius:16px;padding:12px 14px}
+  :root[data-tema=c] .meas>div:nth-child(1){background:var(--volt-bg)}
+  :root[data-tema=c] .meas>div:nth-child(2){background:var(--amp-bg)}
+  :root[data-tema=c] .meas>div:nth-child(3){background:#ebe6fb} :root[data-tema=c] #mW{color:#4b3aa8}
+  :root[data-tema=c] .meas .v{font-weight:800;letter-spacing:-.03em}
+  :root[data-tema=c] h2{font-weight:800;font-size:16px}
+  :root[data-tema=c] button{border-radius:14px;font-weight:700}
+  :root[data-tema=c] .spegni,:root[data-tema=c] .accendi{border-radius:18px}
+  :root[data-tema=c] canvas{border-color:transparent;background:var(--panel2)} 
 </style>
 </head>
 <body>
@@ -168,10 +320,10 @@
 </div>
 
 <header class="testata">
-  <div class="logo"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M36 4 L14 36 h14 l-5 24 L50 26 H35 z" fill="#2ec4b6"/></svg></div>
+  <div class="logo"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M36 4 L14 36 h14 l-5 24 L50 26 H35 z" fill="currentColor"/></svg></div>
   <div>
     <h1>Telecomando Kiprim DC310S</h1>
-    <div class="sub">Versione 12</div>
+    <div class="sub">Versione 14</div>
   </div>
   <span id="state" class="badge b-off">non collegato</span>
 </header>
@@ -179,7 +331,7 @@
 <nav class="seg viste" id="viste">
   <button data-v="tele" class="sel">Telecomando</button>
   <button data-v="reg">Registro batterie</button>
-  <button data-v="imp">Claude e Google</button>
+  <button data-v="imp">Opzioni</button>
 </nav>
 
 <div id="vistaTele">
@@ -247,9 +399,13 @@
   <div id="protMsg" class="alert bad" hidden></div>
   <div id="fineCarica" class="conf" hidden>
     <div id="fineCaricaTesto"></div>
+    <div id="fcNotaBox" style="margin-top:10px">
+      <label for="fcNota">Vuoi aggiungere una nota? (facoltativa)</label>
+      <textarea id="fcNota" rows="2" placeholder="per esempio: la cella era tiepida, pinze sulle linguette di sinistra"></textarea>
+    </div>
     <div class="row">
-      <button id="fcSalva">Salva nel registro</button>
-      <button id="fcNo" class="ghost">Non salvare</button>
+      <button id="fcSalva">Aggiungi la nota</button>
+      <button id="fcNo" class="ghost">Chiudi</button>
     </div>
   </div>
   <div id="fcReferto" class="risposta"></div>
@@ -262,7 +418,7 @@
   <h2>Impostazioni</h2>
   <label for="cellaSel">Collegato ai morsetti</label>
   <select id="cellaSel" class="largo"><option value="">niente da registrare</option></select>
-  <div class="hint" style="margin-top:6px" id="cellaNota">Scegli la cella o la batteria che stai caricando: a fine carica l'app propone di salvarla nel registro.</div>
+  <div class="hint" style="margin-top:6px" id="cellaNota">Scegli la cella o la batteria che stai caricando: a fine carica l'app la salva da sola nel registro.</div>
   <div class="row" style="margin-top:14px">
     <div class="half">
       <label for="setV">Tensione (V)</label>
@@ -328,11 +484,11 @@
   </div>
   <canvas id="plot"></canvas>
   <div class="legend">
-    <span><span class="sw" style="background:#2ec4b6"></span>volt, da <span id="scaleV0">0</span> a <span id="scaleV">--</span> V</span>
-    <span><span class="sw" style="background:#f2a541"></span>ampere, da 0 a <span id="scaleA">--</span> A</span>
+    <span><span class="sw" style="background:var(--volt)"></span>volt, da <span id="scaleV0">0</span> a <span id="scaleV">--</span> V</span>
+    <span><span class="sw" style="background:var(--amp)"></span>ampere, da 0 a <span id="scaleA">--</span> A</span>
     <span id="durata"></span>
   </div>
-  <div class="hint">«Tutto» mostra la carica intera. Tieni la pagina davanti: se passi a un'altra app, Chrome la rallenta e nel grafico restano dei buchi.</div>
+  <div class="hint">«Tutto» mostra la carica intera. <span id="vegliaStato">Quando il Kiprim è collegato registro anche in secondo piano.</span></div>
 </section>
 
 
@@ -447,8 +603,27 @@
 </div>
 </div>
 
-<!-- ================= IMPOSTAZIONI CLAUDE E GOOGLE ================= -->
+<!-- ================= OPZIONI: ASPETTO, CLAUDE, GOOGLE ================= -->
 <div id="vistaImp" hidden>
+<section class="card">
+  <h2>Aspetto</h2>
+  <div class="temi" id="temi">
+    <button data-t="m"><span class="camp"><i style="background:#000"></i><i style="background:#fff"></i><i style="background:#0b63d6"></i><i style="background:#c2410c"></i></span>Chiaro su nero<small>riquadri bianchi su fondo nero: il nero risparmia batteria sugli schermi OLED</small></button>
+    <button data-t="n"><span class="camp"><i style="background:#000"></i><i style="background:#18181b"></i><i style="background:#4c9aff"></i><i style="background:#fb8c3c"></i></span>Tutto nero<small>lo stesso stile su nero: consuma meno di tutti</small></button>
+    <button data-t="a"><span class="camp"><i style="background:#e3e6e2"></i><i style="background:#d5dccb"></i><i style="background:#0b6f8f"></i><i style="background:#c2540a"></i></span>Banco di misura<small>grigio da laboratorio, misure in una finestrella come sugli strumenti</small></button>
+    <button data-t="b"><span class="camp"><i style="background:#fafafa"></i><i style="background:#e4e4e7"></i><i style="background:#0b63d6"></i><i style="background:#c2410c"></i></span>Cruscotto pulito<small>bianco, linee sottili, pochi colori</small></button>
+    <button data-t="c"><span class="camp"><i style="background:#edf1f5"></i><i style="background:#daf3ef"></i><i style="background:#0c8577"></i><i style="background:#c85a08"></i></span>Schede morbide<small>angoli tondi, tessere colorate per volt, ampere e watt</small></button>
+    <button data-t="scuro"><span class="camp"><i style="background:#0f1316"></i><i style="background:#1e252a"></i><i style="background:#2ec4b6"></i><i style="background:#f2a541"></i></span>Scuro<small>quello di prima, comodo al buio</small></button>
+  </div>
+  <div class="hint">Cambia solo i colori e i caratteri: tasti, misure e sicurezze restano gli stessi. La scelta resta su questo tablet.</div>
+</section>
+<section class="card" style="margin-top:14px">
+  <h2>Schermo durante la carica</h2>
+  <div class="prot"><input type="checkbox" id="schermoLibero"><label for="schermoLibero">lascia spegnere lo schermo anche con l'uscita accesa</label></div>
+  <div class="hint">Senza spunta lo schermo resta acceso finché l'uscita è accesa: è la scelta sicura. Con la spunta lo schermo si spegne come sempre e risparmi batteria,
+    ma l'app continua a misurare solo se il tablet non la ferma. Prima di usarla su una carica lunga, fai la prova: carica accesa, schermo spento per 5 minuti, poi controlla che il grafico non abbia un buco.
+    In ogni caso la protezione vera resta quella dentro il Kiprim: tensione e limite di corrente giusti.</div>
+</section>
 <div class="colonne">
 <div class="colonna">
 <section class="card">
@@ -1180,11 +1355,54 @@ function limiti() {
   return L;
 }
 
+/* ---------- veglia in secondo piano ---------- */
+// Chrome su Android ferma le pagine in secondo piano dopo un minuto, tranne quelle che riproducono audio.
+// Mentre il Kiprim è collegato tengo acceso un suono che non si sente (25 Hz, bassissimo): così il giro
+// delle letture continua anche se si passa a un'altra app. A Kiprim scollegato lo spengo.
+// NON è una protezione: se Android ferma lo stesso la pagina, gli spegnimenti automatici si fermano con lei.
+let vegliaAudio = null;
+function suonoMuto() {
+  const hz = 8000, sec = 4, n = hz * sec, buf = new ArrayBuffer(44 + n * 2), d = new DataView(buf);
+  const scrivi = (o, t) => { for (let i = 0; i < t.length; i++) d.setUint8(o + i, t.charCodeAt(i)); };
+  scrivi(0, 'RIFF'); d.setUint32(4, 36 + n * 2, true); scrivi(8, 'WAVEfmt '); d.setUint32(16, 16, true);
+  d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, hz, true); d.setUint32(28, hz * 2, true);
+  d.setUint16(32, 2, true); d.setUint16(34, 16, true); scrivi(36, 'data'); d.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) d.setInt16(44 + i * 2, Math.round(70 * Math.sin(2 * Math.PI * 25 * i / hz)), true);   // 4 s = 100 onde intere: il giro non fa "clic"
+  return URL.createObjectURL(new Blob([buf], {type: 'audio/wav'}));
+}
+function mostraVeglia() {
+  const el = $('vegliaStato'); if (!el) return;
+  el.textContent = app.veglia === 'accesa' ? 'Registro anche in secondo piano: finché il Kiprim è collegato puoi passare a un\'altra app (vedi la notifica audio del tablet).'
+    : app.veglia === 'rifiutata' ? 'Il tablet non mi lascia restare attiva in secondo piano: tieni la pagina davanti, oppure usa la finestra divisa.'
+    : 'Quando il Kiprim è collegato registro anche in secondo piano.';
+}
+async function vegliaSu() {
+  try {
+    if (!vegliaAudio) { vegliaAudio = new Audio(suonoMuto()); vegliaAudio.loop = true; vegliaAudio.volume = 1; }
+    await vegliaAudio.play();
+    app.veglia = 'accesa';
+    if ('mediaSession' in navigator) {
+      try { navigator.mediaSession.metadata = new MediaMetadata({title: 'Kiprim collegato', artist: 'Il telecomando registra anche in secondo piano'}); } catch (e) {}
+      const resta = () => { if (app.aperto && vegliaAudio) vegliaAudio.play().catch(() => {}); };
+      ['play', 'pause', 'stop'].forEach(a => { try { navigator.mediaSession.setActionHandler(a, resta); } catch (e) {} });
+    }
+  } catch (e) { app.veglia = 'rifiutata'; }
+  mostraVeglia();
+}
+function vegliaGiu() {
+  try { if (vegliaAudio) vegliaAudio.pause(); } catch (e) {}
+  app.veglia = 'spenta';
+  mostraVeglia();
+}
+
 /* ---------- blocco dello schermo ---------- */
 
 let wake = null;
+// Di base lo schermo resta acceso mentre l'uscita è accesa: se il tablet ferma la pagina, gli spegnimenti automatici non partono.
+// Con la spunta «lascia spegnere lo schermo» (in Opzioni) lo schermo si spegne come sempre e la pagina conta sul suono muto.
 async function wakeSu() {
   try {
+    if (carica('kiprim3.schermoLibero', false)) { wakeGiu(); return; }
     if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
     wake = await navigator.wakeLock.request('screen');
     wake.addEventListener('release', () => { wake = null; });
@@ -1197,7 +1415,13 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { tNascosta = Date.now(); return; }
   if (app.aperto && tNascosta) {
     const s = Math.round((Date.now() - tNascosta) / 1000);
-    if (s >= 5) evento('pagina tornata in primo piano dopo ' + s + ' s: in quel tempo il telecomando poteva essere fermo', 'wa');
+    if (s >= 5) {
+      let ultimo = tNascosta, buco = 0;
+      for (const c of campioni) { if (c.t < tNascosta) continue; buco = Math.max(buco, c.t - ultimo); ultimo = c.t; }
+      buco = Math.round(Math.max(buco, Date.now() - ultimo) / 1000);
+      if (buco > 10) evento('pagina tornata davanti dopo ' + s + ' s: in secondo piano le misure si sono fermate per ' + buco + ' s (nel grafico resta il buco)', 'wa');
+      else evento('pagina tornata davanti dopo ' + s + ' s: in secondo piano ho continuato a registrare', 'ok');
+    }
   }
   tNascosta = 0;
   if (app.uscitaVista === true) wakeSu();          // il sistema lo toglie quando la pagina va dietro
@@ -1251,6 +1475,15 @@ function durataTesto(ms) {
   return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' min';
 }
 
+// I colori del grafico vengono dal foglio di stile, così seguono il tema scelto.
+let temaVisto = null;
+function tema() {
+  if (temaVisto) return temaVisto;
+  const st = getComputedStyle(document.documentElement), v = n => st.getPropertyValue(n).trim();
+  temaVisto = {volt: v('--volt') || '#2ec4b6', amp: v('--amp') || '#f2a541', griglia: v('--griglia') || '#232b31', asse: v('--asse') || '#7d8a93', tela: v('--tela') || '#0c1013'};
+  return temaVisto;
+}
+
 function disegnaGrafico() {
   const c = $('plot'), dpr = window.devicePixelRatio || 1;
   const w = c.clientWidth, h = c.clientHeight;
@@ -1259,10 +1492,11 @@ function disegnaGrafico() {
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, w, h);
   const L = 42, R = 42, T = 10, B = 20, pw = w - L - R, ph = h - T - B;
-  g.strokeStyle = '#232b31'; g.lineWidth = 1;
-  for (let i = 0; i <= 4; i++) { const y = T + ph * i / 4; g.beginPath(); g.moveTo(L, y); g.lineTo(L + pw, y); g.stroke(); }
+  const K = tema();
+  g.strokeStyle = K.griglia; g.lineWidth = 1;
   if (campioni.length < 2) {
-    g.fillStyle = '#7d8a93'; g.font = '13px system-ui'; g.textAlign = 'left';
+    for (let i = 0; i <= 4; i++) { const y = T + ph * i / 4; g.beginPath(); g.moveTo(L, y); g.lineTo(L + pw, y); g.stroke(); }
+    g.fillStyle = K.asse; g.font = '13px system-ui'; g.textAlign = 'left';
     g.fillText('in attesa di misure…', L + 8, T + ph / 2);
     $('durata').textContent = '';
     return;
@@ -1305,9 +1539,34 @@ function disegnaGrafico() {
   if (tettoV && tettoV * 1.02 > maxV) maxV = Math.ceil(tettoV * 1.02 * 20) / 20;
   const Lf = limiti(), fineA = Lf.aMin > 0 ? Lf.aMin : null;
   if (fineA && fineA * 1.3 > maxA) maxA = fineA * 1.3;
-  $('scaleV0').textContent = baseV.toFixed(1);
-  $('scaleV').textContent = maxV.toFixed(1);
-  $('scaleA').textContent = maxA.toFixed(3);
+  // scale «tonde»: quattro righe a passi come 0.25, 0.3, 0.5… così i numeri sulle righe si leggono subito
+  // Provo 4, 5 o 6 righe e tengo la scala più stretta che contiene tutto.
+  const PASSI = [0.01, 0.02, 0.025, 0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10];
+  const tondo = x => PASSI.find(p => p >= x - 1e-9) || Math.ceil(x);
+  let nR = 4, scelta = null;
+  for (const n of [4, 5, 6]) {
+    let pv = tondo((maxV - baseV) / n), b0 = Math.floor(baseV / pv + 1e-9) * pv;
+    while (b0 + n * pv < maxV - 1e-9) { pv = tondo(pv * 1.01); b0 = Math.floor(baseV / pv + 1e-9) * pv; }
+    if (!scelta || n * pv < scelta.n * scelta.pv - 1e-9) scelta = {n, pv, b0: Math.max(0, b0)};
+  }
+  nR = scelta.n; baseV = +scelta.b0.toFixed(3); maxV = +(baseV + nR * scelta.pv).toFixed(3);
+  maxA = tondo(maxA / nR) * nR;
+  const cifre = (passo, max) => { for (let d = 0; d <= max; d++) if (Math.abs(passo * 10 ** d - Math.round(passo * 10 ** d)) < 1e-6) return Math.max(d, 1); return max; };
+  const passoV = (maxV - baseV) / nR, decV = cifre(passoV, 2), passoA = maxA / nR, decA = cifre(passoA, 3);
+  $('scaleV0').textContent = baseV.toFixed(decV);
+  $('scaleV').textContent = maxV.toFixed(decV);
+  $('scaleA').textContent = maxA.toFixed(decA);
+  // un numero su ogni riga orizzontale: volt a sinistra, ampere a destra, con i colori delle due curve
+  {
+    g.strokeStyle = K.griglia; g.lineWidth = 1;
+    for (let i = 0; i <= nR; i++) { const y = T + ph * i / nR; g.beginPath(); g.moveTo(L, y); g.lineTo(L + pw, y); g.stroke(); }
+    g.font = '11px ' + (getComputedStyle(document.body).fontFamily || 'system-ui');
+    for (let i = 1; i < nR; i++) {
+      const y = T + ph * i / nR + 4;
+      g.fillStyle = K.volt; g.textAlign = 'right'; g.fillText((maxV - passoV * i).toFixed(decV), L - 6, y);
+      g.fillStyle = K.amp; g.textAlign = 'left'; g.fillText((maxA - passoA * i).toFixed(decA), L + pw + 6, y);
+    }
+  }
   $('durata').textContent = 'mostrati: ' + durataTesto(t1 - Math.max(t0, campioni[lo] ? campioni[lo].t : t0)) +
     (passoCamp > 1 ? ' · una misura ogni ' + passoCamp + ' s' : '');
 
@@ -1315,7 +1574,7 @@ function disegnaGrafico() {
   const X = t => L + pw * Math.min(1, Math.max(0, (t - t0) / (t1 - t0)));
   const tacca = passoTempo(t1 - t0);
   const fuso = new Date(t1).getTimezoneOffset() * 60000;
-  g.font = '11px system-ui'; g.textAlign = 'center'; g.fillStyle = '#7d8a93'; g.strokeStyle = '#232b31';
+  g.font = '11px system-ui'; g.textAlign = 'center'; g.fillStyle = K.asse; g.strokeStyle = K.griglia;
   for (let t = Math.ceil((t0 - fuso) / tacca) * tacca + fuso; t <= t1; t += tacca) {
     const x = X(t);
     g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + ph); g.stroke();
@@ -1326,16 +1585,28 @@ function disegnaGrafico() {
   }
 
   const buco = Math.max(10000, 3 * (t1 - t0) / nCol, 3000 * passoCamp);
-  const linea = (campo, base, max, colore) => {
-    g.strokeStyle = colore; g.lineWidth = 2; g.beginPath();
-    let prima = null;
+  const linea = (campo, base, max, colore, area) => {
+    const tratti = []; let tr = null, prima = null;
     col.forEach(q => {
       const x = L + pw * (q.k + 0.5) / nCol, y = T + ph * (1 - (q[campo] / q.n - base) / (max - base));
-      if (!prima || q.tPrimo - prima.tUltimo > buco) g.moveTo(x, y);     // un buco resta un buco
-      else g.lineTo(x, y);
+      if (!prima || q.tPrimo - prima.tUltimo > buco) { tr = []; tratti.push(tr); }     // un buco resta un buco
+      tr.push([x, y]);
       prima = q;
     });
+    if (area) {                                             // una velatura sotto la curva, per leggerla a colpo d'occhio
+      g.save(); g.globalAlpha = 0.10; g.fillStyle = colore;
+      tratti.forEach(t => { if (t.length < 2) return; g.beginPath(); g.moveTo(t[0][0], T + ph); t.forEach(p => g.lineTo(p[0], p[1])); g.lineTo(t[t.length - 1][0], T + ph); g.closePath(); g.fill(); });
+      g.restore();
+    }
+    g.strokeStyle = colore; g.lineWidth = 2.25; g.lineJoin = 'round'; g.lineCap = 'round'; g.beginPath();
+    tratti.forEach(t => t.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
     g.stroke();
+    const fine = tratti.length ? tratti[tratti.length - 1] : null;
+    if (fine && fine.length) {                              // il punto di adesso
+      const p = fine[fine.length - 1];
+      g.fillStyle = K.tela; g.beginPath(); g.arc(p[0], p[1], 5.5, 0, 6.3); g.fill();
+      g.fillStyle = colore; g.beginPath(); g.arc(p[0], p[1], 3.5, 0, 6.3); g.fill();
+    }
   };
   const arrivo = (y, colore, testo, destra) => {
     g.save(); g.strokeStyle = colore; g.globalAlpha = 0.85; g.lineWidth = 1.5; g.setLineDash([7, 6]);
@@ -1344,14 +1615,14 @@ function disegnaGrafico() {
     const tx = destra ? L + pw - 8 : L + 8, ty = y < T + 18 ? y + 15 : y - 6;
     g.fillText(testo, tx, ty);
   };
-  if (tettoV) arrivo(T + ph * (1 - (tettoV - baseV) / (maxV - baseV)), '#2ec4b6', 'arrivo ' + tettoV.toFixed(2) + ' V', false);
-  if (fineA) arrivo(T + ph * (1 - fineA / maxA), '#f2a541', 'fine carica ' + fineA.toFixed(2) + ' A', false);
-  linea('v', baseV, maxV, '#2ec4b6');
-  linea('a', 0, maxA, '#f2a541');
-  g.fillStyle = '#2ec4b6'; g.font = '11px system-ui'; g.textAlign = 'right';
-  g.fillText(maxV.toFixed(1), L - 6, T + 10); g.fillText(baseV ? baseV.toFixed(1) : '0', L - 6, T + ph);
-  g.textAlign = 'left'; g.fillStyle = '#f2a541';
-  g.fillText(maxA.toFixed(2), L + pw + 6, T + 10); g.fillText('0', L + pw + 6, T + ph);
+  if (tettoV) arrivo(T + ph * (1 - (tettoV - baseV) / (maxV - baseV)), K.volt, 'arrivo ' + tettoV.toFixed(2) + ' V', false);
+  if (fineA) arrivo(T + ph * (1 - fineA / maxA), K.amp, 'fine carica ' + fineA.toFixed(2) + ' A', false);
+  linea('v', baseV, maxV, K.volt, true);
+  linea('a', 0, maxA, K.amp, false);
+  g.fillStyle = K.volt; g.font = '11px system-ui'; g.textAlign = 'right';
+  g.fillText(maxV.toFixed(decV), L - 6, T + 10); g.fillText(baseV ? baseV.toFixed(decV) : '0', L - 6, T + ph);
+  g.textAlign = 'left'; g.fillStyle = K.amp;
+  g.fillText(maxA.toFixed(decA), L + pw + 6, T + 10); g.fillText('0', L + pw + 6, T + ph);
 }
 
 function scegliFinestra(sec) {
@@ -1493,6 +1764,7 @@ function guardia() {
   if (ora - app.ultimoSalvataggio > 5000) {
     app.ultimoSalvataggio = ora;
     salva('kiprim3.sess', {mah: sess.mah, wh: sess.wh, msAcceso: sess.msAcceso, sBuco: sess.sBuco, quando: ora});
+    if (typeof ricordaCarica === 'function') { try { ricordaCarica(); } catch (e) {} }   // la carica in corso resta da parte: se l'app si chiude non va persa
   }
   if (ora - app.ultimaStoria > 60000) { app.ultimaStoria = ora; salvaStoria(); }
 }
@@ -1507,13 +1779,14 @@ function statoLinea(st, perche) {
   if (st === 'ok') { allarmeGiu('perso'); evento('l\'apparecchio risponde di nuovo', 'ok'); }
   if (st === 'chiuso') {
     app.aperto = false; app.gen++;
+    vegliaGiu();
     abilita();
     badge('cavo staccato', 'b-off');
     allarmeGiu('perso'); allarmeGiu('vecchi');
     allarmeSu('cavo', 'Collegamento caduto (' + (perche || 'porta chiusa') + '). Il telecomando non comanda più niente: ' +
       (app.uscitaVista === false ? 'l\'uscita era spenta.' : 'l\'uscita può essere ANCORA ACCESA, e gli spegnimenti automatici non funzionano. Guarda l\'apparecchio e spegni dal tasto On/Off del frontale.'));
     $('meas').classList.add('vecchi');
-    vistaUscita(null, '');
+    vistaUscita(null, 'collegamento perso' + (perche ? ' (' + perche + ')' : ''));
   }
 }
 
@@ -1631,6 +1904,7 @@ async function spegniAutomatico(motivo) {
   box.textContent = r.ok
     ? 'Spegnimento automatico: ' + motivo + '. Uscita spenta, controllato sull\'apparecchio.'
     : 'Spegnimento automatico (' + motivo + ') NON verificato. Spegni dal frontale.';
+  if (!r.ok && typeof suSpegnimentoNonVerificato === 'function') { try { suSpegnimentoNonVerificato(motivo); } catch (e) {} }
   app.protInCorso = false;
 }
 
@@ -1736,6 +2010,7 @@ async function collega() {
     }
     $('ident').textContent = id.valore;
     app.aperto = true; app.gen++; app.tCollegato = Date.now(); app.ultimaStoria = Date.now();
+    vegliaSu();                                // da adesso la pagina resta attiva anche in secondo piano
     app.vSet = NaN; app.aSet = NaN; app.uscitaVista = undefined;
     sess = riprendiSessione();
     $('meas').classList.remove('vecchi');
@@ -1776,6 +2051,7 @@ async function scollega(spegniPrima) {
   let spenta = app.uscitaVista === false;
   if (spegniPrima) { const r = await spegni('prima di scollegare'); spenta = r.ok; }
   app.gen++; app.aperto = false;
+  vegliaGiu();
   try { await app.girando; } catch (e) {}                 // aspetto che il giro in corso finisca: dopo non parte più niente
   salvaStoria();
   if (app.linea) app.linea.chiudi();
@@ -1871,6 +2147,27 @@ $('btnMuto').onclick = () => { app.muto = true; disegnaAllarmi(); };
 
 disegnaMemorie();
 scegliFinestra([600, 3600, 21600, 0].includes(finestra) ? finestra : 600);
+
+/* ---------- aspetto: «Chiaro su nero» (scelto da marco), tre temi chiari e quello scuro di prima ---------- */
+
+function mettiTema(t, ricorda) {
+  if (!['m', 'n', 'a', 'b', 'c', 'scuro'].includes(t)) t = 'n';
+  if (t === 'scuro') document.documentElement.removeAttribute('data-tema'); else document.documentElement.setAttribute('data-tema', t);
+  if (ricorda) salva('kiprim3.tema', t);
+  temaVisto = null;                                          // il grafico rilegge i colori
+  document.querySelectorAll('#temi button').forEach(b => b.classList.toggle('sel', b.dataset.t === t));
+  const m = document.querySelector('meta[name=theme-color]');
+  if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#0f1316';
+  disegnaGrafico();
+}
+document.querySelectorAll('#temi button').forEach(b => { b.onclick = () => mettiTema(b.dataset.t, true); });
+$('schermoLibero').checked = !!carica('kiprim3.schermoLibero', false);
+$('schermoLibero').addEventListener('change', () => {
+  salva('kiprim3.schermoLibero', $('schermoLibero').checked);
+  if ($('schermoLibero').checked) { wakeGiu(); evento('lo schermo potrà spegnersi anche con l\'uscita accesa: la sorveglianza conta sulla registrazione in secondo piano', 'wa'); }
+  else if (app.uscitaVista === true) wakeSu();
+});
+mettiTema(carica('kiprim3.tema', 'n'), false);
 abilita();
 
 function mostraVia() {
@@ -1889,13 +2186,12 @@ if (!haSeriale && !haUSB && !window.__trasportoDiProva) {
   evento('né porta seriale né USB disponibili in questa finestra', 'er');
 } else {
   evento('pronto: premi "Collega alimentatore"', 'ok');
-  if (suAndroid) evento('sul tablet tieni questa pagina davanti e lo schermo acceso: se passi a un\'altra app, Chrome la ferma dopo circa un minuto e scatta l\'allarme dei dati vecchi', 'wa');
+  if (suAndroid) evento('sul tablet: a Kiprim collegato provo a registrare anche se passi a un\'altra app. Sotto il grafico c\'è scritto se ci sto riuscendo', '');
 }
 
 // Su tablet: se la pagina va in secondo piano con l'uscita accesa, lo scrivo nel registro.
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && app.aperto && app.uscitaVista) evento('pagina in secondo piano con l\'uscita accesa: la sorveglianza può fermarsi', 'wa');
-  else if (!document.hidden && app.aperto) evento('pagina di nuovo davanti', '');
+  if (document.hidden && app.aperto && app.uscitaVista) evento(app.veglia === 'accesa' ? 'pagina in secondo piano con l\'uscita accesa: provo a continuare (se il tablet ferma la pagina, la sorveglianza si ferma)' : 'pagina in secondo piano con l\'uscita accesa: la sorveglianza può fermarsi', 'wa');
 });
 
 // App installabile: quando la pagina sta su https (GitHub Pages) registro il "service worker",
@@ -2021,17 +2317,49 @@ function riempiCellaSel() {
   const pacchi = [...reg.batterie.values()].filter(b => b.tipo === 'pacco' || b.tipo === 'sfusa').sort((a, b) => a.codice.localeCompare(b.codice));
   pacchi.forEach(p => {
     const g = document.createElement('optgroup'); g.label = p.codice + ' · ' + [p.marca, p.modello].filter(Boolean).join(' ');
-    figli(p.codice).forEach(c => g.appendChild(new Option(c.codice + ' (cella ' + c.pos + ' dal meno)', c.codice)));
-    g.appendChild(new Option(p.codice + (p.tipo === 'pacco' ? ' (batteria intera)' : ''), p.codice));
+    figli(p.codice).forEach(c => g.appendChild(new Option(c.codice + ' (cella ' + c.pos + ' dal meno)' + (guasta(c) ? ' · GUASTA' : ''), c.codice)));
+    g.appendChild(new Option(p.codice + (p.tipo === 'pacco' ? ' (batteria intera)' : '') + (guasta(p) ? ' · GUASTA' : ''), p.codice));
     sel.appendChild(g);
   });
   sel.value = reg.batterie.has(prima) ? prima : '';
   notaCella();
 }
 function collegata() { return reg.batterie.get($('cellaSel').value) || null; }
+
+/* ---------- una cella guasta non si ricarica: l'app lo ricorda e non accende ---------- */
+
+const guasta = b => !!b && b.stato === 'guasta';
+// Il motivo per cui non si deve accendere su questa scheda, oppure '' se va bene.
+function bloccoGuasta(b) {
+  if (!b) return '';
+  if (guasta(b)) return b.codice + ' è segnata come GUASTA' + (b.guastaPerche ? ' (' + b.guastaPerche + ')' : '') + ': non va ricaricata.';
+  if (b.tipo === 'pacco') {
+    const g = figli(b.codice).filter(guasta);
+    if (g.length) return 'Nella batteria ' + b.codice + ' c\'è una cella segnata come GUASTA (' + g.map(c => c.codice).join(', ') + '): la batteria intera non va caricata finché non è sostituita.';
+  }
+  return '';
+}
+async function segnaGuasta(b, perche, quando) {
+  b.stato = 'guasta'; b.guastaPerche = String(perche || '').replace(/\s+/g, ' ').trim().slice(0, 300); b.guastaDa = quando || Date.now();
+  await salvaBatteria(b);
+  const g = new Date(b.guastaDa);
+  const e = {id: 'guasta-' + b.codice + '-' + g.getFullYear() + String(g.getMonth() + 1).padStart(2, '0') + String(g.getDate()).padStart(2, '0'), codice: b.codice, t: b.guastaDa, tipo: 'nota',
+    testo: 'Segnata come GUASTA: ' + (b.guastaPerche || 'motivo non scritto') + '. Non ricaricare.'};
+  await salvaEvento(e); mandaGoogle([e]);
+  riempiCellaSel();
+}
+async function togliGuasta(b) {
+  delete b.stato; delete b.guastaPerche; delete b.guastaDa;
+  await salvaBatteria(b);
+  const e = {id: nuovoId(), codice: b.codice, t: Date.now(), tipo: 'nota', testo: 'Tolto il segno di GUASTA.'};
+  await salvaEvento(e); mandaGoogle([e]);
+  riempiCellaSel();
+}
 function notaCella() {
   const b = collegata();
-  if (!b) { $('cellaNota').textContent = 'Scegli la cella o la batteria che stai caricando: a fine carica l\'app propone di salvarla nel registro.'; return; }
+  $('cellaNota').classList.toggle('guasta', !!b && !!bloccoGuasta(b));
+  if (!b) { $('cellaNota').textContent = 'Scegli la cella o la batteria che stai caricando: a fine carica l\'app la salva da sola nel registro.'; return; }
+  if (bloccoGuasta(b)) { $('cellaNota').textContent = bloccoGuasta(b) + ' L\'app non accende.'; return; }
   const u = ultimaTensione(b.codice);
   let t = [b.marca, b.modello, b.cella, b.capMah ? b.capMah + ' mAh' : ''].filter(Boolean).join(' · ');
   if (u) t += ' · ultima misura ' + u.volt.toFixed(3) + ' V (' + dataOra(u.t) + ')';
@@ -2045,6 +2373,8 @@ function controlloRegistro(v, a) {
   const b = collegata();
   if (!b) return {};
   const out = {};
+  const g = bloccoGuasta(b);
+  if (g) { out.vieta = g; return out; }
   if (b.chimica === 'li-ion') {
     const n = b.tipo === 'pacco' ? (b.celleSerie || 0) : 1;
     if (n && v > LITIO_MAX_V * n + 0.005) {
@@ -2057,17 +2387,31 @@ function controlloRegistro(v, a) {
   return out;
 }
 
-/* ---------- catturare una carica: da quando l'uscita si accende a quando si spegne ---------- */
+/* ---------- catturare una carica: da quando l'uscita si accende a quando si spegne ----------
+   La carica viene salvata DA SOLA nel registro, nel momento in cui finisce, col motivo dello spegnimento.
+   Mentre è in corso viene ricordata ogni 5 secondi: se l'app si chiude o il tablet si spegne, alla
+   riapertura resta comunque una traccia con i dati fino all'ultima misura. */
 
-let caricaInSospeso = null;
+let caricaAperta = carica('kiprim3.caricaAperta', null);   // {codice, tInizio, salvataId, c}
+let riquadro = null;                                        // cosa mostra il riquadro: {modo: 'salvata' | 'proposta', c}
 
-function riassumiCarica(fonte) {
-  let j = campioni.length - 1;
-  while (j >= 0 && !campioni[j].acceso) j--;
+function motivoChiaro(fonte) {
+  const f = String(fonte || '');
+  if (f.startsWith('spegnimento automatico: ')) return f.slice(24);
+  if (f === 'tasto SPEGNI') return 'spenta a mano col tasto SPEGNI';
+  if (f === 'prima di scollegare') return 'spenta a mano prima di scollegare';
+  if (f === 'letto dall\'apparecchio') return 'spenta dal frontale dell\'apparecchio (o da una sua protezione)';
+  return f;
+}
+
+function riassumiCarica(fonte, lista, bucoS) {
+  lista = lista || campioni;
+  let j = lista.length - 1;
+  while (j >= 0 && !lista[j].acceso) j--;
   if (j < 0) return null;
   let i = j;
-  while (i > 0 && campioni[i - 1].acceso) i--;
-  const seg = campioni.slice(i, j + 1);
+  while (i > 0 && lista[i - 1].acceso) i--;
+  const seg = lista.slice(i, j + 1);
   if (seg.length < 5) return null;
   const a = seg[0], z = seg[seg.length - 1];
   let ccMs = 0, cvMs = 0;
@@ -2079,14 +2423,14 @@ function riassumiCarica(fonte) {
   const curva = [];
   for (let k = 0; k < seg.length; k += passo) curva.push([Math.round((seg[k].t - a.t) / 1000), +seg[k].v.toFixed(3), +seg[k].a.toFixed(3)]);
   curva.push([Math.round((z.t - a.t) / 1000), +z.v.toFixed(3), +z.a.toFixed(3)]);
-  const prima = i > 0 && a.t - campioni[i - 1].t < 30000 && campioni[i - 1].v > 0.5 ? campioni[i - 1].v : null;
+  const prima = i > 0 && a.t - lista[i - 1].t < 30000 && lista[i - 1].v > 0.5 ? lista[i - 1].v : null;
   const L = limiti();
   return {
     tipo: 'carica', t: z.t, tInizio: a.t, durataMs: z.t - a.t, ccMs, cvMs,
     vInizio: +a.v.toFixed(3), vFine: +z.v.toFixed(3), aInizio: +a.a.toFixed(3), aFine: +z.a.toFixed(3), vPrima: prima != null ? +prima.toFixed(3) : null,
     mah: +Math.max(0, z.mah - (a.mah <= z.mah ? a.mah : 0)).toFixed(1), wh: +Math.max(0, z.wh - (a.wh <= z.wh ? a.wh : 0)).toFixed(3),
     vSet: Number.isFinite(app.vSet) ? app.vSet : null, aSet: Number.isFinite(app.aSet) ? app.aSet : null, fineA: L.aMin > 0 ? L.aMin : null,
-    motivo: String(fonte || '').slice(0, 120), bucoS: Math.round(sess.sBuco || 0), curva
+    motivo: motivoChiaro(fonte).slice(0, 200), bucoS: Math.round(bucoS != null ? bucoS : (sess.sBuco || 0)), curva
   };
 }
 
@@ -2096,34 +2440,168 @@ function testoCarica(c) {
   return t;
 }
 
-function suCambioUscita(acceso, prima, fonte) {
-  if (acceso === true) { $('fineCarica').hidden = true; $('fcReferto').textContent = ''; caricaInSospeso = null; return; }
-  if (acceso !== false || prima !== true) return;
+const UNA_CARICA_MS = 30000;                                // un'accensione di pochi secondi non è una carica
+const stessaCarica = (x, c) => !!x && Math.abs(x.tInizio - c.tInizio) < 120000;
+function scordaCarica() { caricaAperta = null; try { localStorage.removeItem('kiprim3.caricaAperta'); } catch (e) {} }
+
+// Chiamata dalla pagina ogni 5 secondi mentre l'uscita è accesa: tiene da parte la carica in corso.
+function ricordaCarica() {
   const b = collegata();
-  if (!b) return;
-  const c = riassumiCarica(fonte);
-  if (!c || c.durataMs < 30000) return;                 // un'accensione di pochi secondi non è una carica
-  c.codice = b.codice; c.id = nuovoId();
-  caricaInSospeso = c;
-  $('fineCaricaTesto').textContent = 'Uscita spenta dopo una carica su ' + b.codice + ': ' + testoCarica(c) + '. La salvo nel registro?';
-  $('fineCarica').hidden = false;
+  if (app.uscitaVista !== true || !b) return;
+  const c = riassumiCarica('');
+  if (!c || c.durataMs < UNA_CARICA_MS) return;
+  const stessa = caricaAperta && caricaAperta.codice === b.codice && stessaCarica(caricaAperta, c);
+  caricaAperta = {codice: b.codice, tInizio: stessa ? caricaAperta.tInizio : c.tInizio, salvataId: stessa ? caricaAperta.salvataId : null, c};
+  salva('kiprim3.caricaAperta', caricaAperta);
 }
 
-$('fcNo').onclick = () => { caricaInSospeso = null; $('fineCarica').hidden = true; };
-$('fcSalva').onclick = async () => {
-  const c = caricaInSospeso;
-  if (!c) return;
-  caricaInSospeso = null;
-  $('fineCarica').hidden = true;
+// Scrive la carica nel registro (e nel foglio Google, se è collegato).
+// finita = true: l'uscita è spenta, la carica è chiusa. finita = false: traccia di una carica di cui non ho visto la fine.
+async function registraCarica(c, codice, finita) {
+  const vecchia = caricaAperta && caricaAperta.salvataId && stessaCarica(caricaAperta, c) ? reg.eventi.find(e => e.id === caricaAperta.salvataId) : null;
+  c.codice = codice;
+  if (finita) delete c.parziale; else c.parziale = true;
+  if (vecchia && !finita) { c.id = vecchia.id; c.nelFoglio = vecchia.nelFoglio; }   // aggiorno la traccia che c'è già
+  else {
+    if (vecchia) await togliEvento(vecchia.id);                // la carica finita prende il posto della traccia
+    c.id = nuovoId();
+  }
   await salvaEvento(c);
-  evento('carica salvata nel registro: ' + c.codice + ', ' + c.mah.toFixed(0) + ' mAh', 'ok');
-  $('fcReferto').textContent = 'Salvata in ' + c.codice + '. Dopo 10 minuti e dopo un\'ora misura la cella col multimetro e scrivi il valore nella sua scheda (Registro batterie).';
-  mandaGoogle([c]);
+  if (finita) scordaCarica();
+  else { caricaAperta = {codice, tInizio: c.tInizio, salvataId: c.id, c}; salva('kiprim3.caricaAperta', caricaAperta); }
+  evento('carica ' + (finita ? 'salvata' : 'annotata (non ne ho visto la fine)') + ' nel registro: ' + codice + ', ' + c.mah.toFixed(0) + ' mAh', finita ? 'ok' : 'wa');
+  if (!c.nelFoglio) mandaGoogle([c]);
+  notaCella();
+  if (!$('vistaReg').hidden) { disegnaElenco(); disegnaScheda(); }
+  return c;
+}
+
+function mostraRiquadro(modo, c, testo) {
+  riquadro = {modo, c};
+  $('fineCaricaTesto').textContent = testo;
+  $('fineCarica').classList.toggle('fatto', modo === 'salvata' && !c.parziale);
+  $('fcNotaBox').hidden = modo !== 'salvata';
+  $('fcNota').value = '';
+  $('fcSalva').textContent = modo === 'salvata' ? 'Aggiungi la nota' : 'Salva nel registro';
+  $('fcNo').textContent = modo === 'salvata' ? 'Chiudi' : 'Non salvare';
+  $('fcSalva').hidden = false;
+  $('fineCarica').hidden = false;
+}
+function chiudiRiquadro() { riquadro = null; $('fineCarica').hidden = true; }
+
+async function dopoCaricaFinita(c) {
+  mostraRiquadro('salvata', c, 'Carica salvata nel registro di ' + c.codice + ': ' + testoCarica(c) + '. Spenta: ' + (c.motivo || 'motivo non noto') + '.');
+  $('fcReferto').textContent = 'Dopo 10 minuti e dopo un\'ora misura la cella col multimetro e scrivi il valore nella sua scheda (Registro batterie).';
   if (carica('kiprim3.claudeReferto', false) && carica('kiprim3.claudeKey', '')) {
     $('fcReferto').textContent += '\n\nChiedo il referto a Claude…';
     const r = await faiReferto(c);
     $('fcReferto').textContent = r.ok ? 'Referto di Claude per ' + c.codice + '\n\n' + r.testo : 'Carica salvata, ma il referto non è arrivato: ' + r.perche;
   }
+}
+
+function suCambioUscita(acceso, prima, fonte) {
+  if (acceso === true) {
+    chiudiRiquadro(); $('fcReferto').textContent = '';
+    if (prima === false) scordaCarica();                    // accensione nuova: comincia un'altra carica
+    return;                                                 // (se mi ricollego a uscita già accesa, è la stessa carica che continua)
+  }
+  const b = collegata();
+  if (acceso === false && prima === true) {                 // l'uscita si è spenta sotto i miei occhi
+    const c = riassumiCarica(fonte);
+    if (!c || c.durataMs < UNA_CARICA_MS) { scordaCarica(); return; }
+    if (b) registraCarica(c, b.codice, true).then(dopoCaricaFinita);
+    else { scordaCarica(); salva('kiprim3.caricaPersa', c); proponiCarica(c, 'Uscita spenta dopo una carica: ' + testoCarica(c) + '. Non l\'ho salvata perché non era scelta nessuna cella.'); }
+    return;
+  }
+  if (acceso === false && caricaAperta && caricaAperta.salvataId) {   // mi ricollego e trovo l'uscita spenta: completo la traccia
+    const e = reg.eventi.find(x => x.id === caricaAperta.salvataId);
+    if (e && e.parziale) { e.motivo = (e.motivo + ' Al ricollegamento (' + dataOra(Date.now()) + ') l\'uscita era spenta.').slice(0, 300); salvaEvento(e); }
+    scordaCarica();
+    return;
+  }
+  if (acceso == null && prima === true && b) {              // collegamento caduto a uscita accesa
+    const c = riassumiCarica((fonte || 'collegamento perso') + ': da qui non vedo più niente, l\'uscita può essere rimasta accesa');
+    if (!c || c.durataMs < UNA_CARICA_MS) return;
+    registraCarica(c, b.codice, false).then(() => mostraRiquadro('salvata', c,
+      'Collegamento perso durante la carica di ' + c.codice + '. Ho annotato nel registro i dati fino all\'ultima misura: ' + testoCarica(c) + '. Se ti ricolleghi e la carica continua, alla fine la traccia viene sostituita dalla carica intera.'));
+  }
+}
+
+// Lo spegnimento automatico è partito ma non riesco a verificarlo: lascio comunque la traccia.
+function suSpegnimentoNonVerificato(motivo) {
+  const b = collegata();
+  if (!b) return;
+  const c = riassumiCarica('spegnimento automatico (' + motivo + ') mandato ma NON verificato: l\'uscita può essere rimasta accesa');
+  if (!c || c.durataMs < UNA_CARICA_MS) return;
+  registraCarica(c, b.codice, false);
+}
+
+/* ----- una carica trovata nella memoria del tablet ma non nel registro: la propongo, non la salvo da solo ----- */
+
+function proponiCarica(c, testo) {
+  const adesso = () => { const b = collegata(); return b ? ' La salvo nel registro di ' + b.codice + ' (la cella scelta in «Collegato ai morsetti»)?' : ' Scegli la cella in «Collegato ai morsetti», poi tocca «Salva nel registro».'; };
+  mostraRiquadro('proposta', c, testo + adesso());
+  riquadro.testo = testo; riquadro.adesso = adesso;
+}
+$('cellaSel').addEventListener('change', () => { if (riquadro && riquadro.modo === 'proposta') $('fineCaricaTesto').textContent = riquadro.testo + riquadro.adesso(); });
+
+function giaNelRegistro(c) { return reg.eventi.some(e => e.tipo === 'carica' && (Math.abs(e.t - c.t) < 120000 || stessaCarica(e, c))); }
+
+async function cercaCarichePerse() {
+  // 1. una carica era in corso quando l'app si è chiusa: la annoto subito, è già legata alla sua cella
+  const gia = caricaAperta && caricaAperta.salvataId ? reg.eventi.find(e => e.id === caricaAperta.salvataId) : null;
+  if (caricaAperta && caricaAperta.c && reg.batterie.has(caricaAperta.codice) && (gia ? caricaAperta.c.t > gia.t + 10000 : !giaNelRegistro(caricaAperta.c))) {
+    const c = caricaAperta.c;
+    c.motivo = 'app chiusa o tablet spento durante la carica (ultima misura ' + dataOra(c.t) + '): non ne ho visto la fine, l\'uscita può essere rimasta accesa';
+    await registraCarica(c, caricaAperta.codice, false);
+    mostraRiquadro('salvata', c, 'L\'app si è chiusa durante una carica di ' + c.codice + '. Ho annotato nel registro i dati fino all\'ultima misura (' + dataOra(c.t) + '): ' + testoCarica(c) + '. Controlla sull\'apparecchio se l\'uscita è ancora accesa.');
+    return;
+  }
+  // 2. una carica già proposta e non ancora decisa
+  let c = carica('kiprim3.caricaPersa', null);
+  // 3. una carica finita con una versione vecchia dell'app, rimasta solo nel grafico salvato
+  if (!c) {
+    const s = carica('kiprim3.storia', null);
+    if (!s || !Array.isArray(s.p)) return;
+    const lista = s.p.filter(r => Array.isArray(r) && Number.isFinite(r[0]) && Number.isFinite(r[1]) && Number.isFinite(r[2]))
+      .map(r => ({t: r[0], v: r[1], a: r[2], acceso: !!r[3], mah: r[4] || 0, wh: r[5] || 0, modo: r[6] || ''}));
+    const vecchia = carica('kiprim3.sess', null);
+    c = riassumiCarica('', lista, vecchia && vecchia.sBuco || 0);
+    if (!c) return;
+    const dopo = lista[lista.length - 1];
+    c.vSet = null; c.aSet = null;                             // non so con che valori era impostato l'apparecchio
+    c.motivo = 'recuperata dalla memoria del tablet: l\'app si è chiusa prima di salvarla. ' +
+      (dopo.acceso ? 'L\'ultima misura salvata è a uscita ancora accesa: la fine non c\'è.' : 'Dopo, alle ' + dataOra(dopo.t) + ', l\'uscita risultava spenta.');
+  }
+  if (!c || !(c.durataMs >= UNA_CARICA_MS) || giaNelRegistro(c) || carica('kiprim3.recuperoNo', 0) === c.t) { try { localStorage.removeItem('kiprim3.caricaPersa'); } catch (e) {} return; }
+  salva('kiprim3.caricaPersa', c);
+  proponiCarica(c, 'Ho trovato nella memoria del tablet una carica che non è nel registro, finita il ' + dataOra(c.t) + ': ' + testoCarica(c) + '.');
+}
+
+$('fcNo').onclick = () => {
+  if (riquadro && riquadro.modo === 'proposta') { salva('kiprim3.recuperoNo', riquadro.c.t); try { localStorage.removeItem('kiprim3.caricaPersa'); } catch (e) {} }
+  chiudiRiquadro();
+};
+$('fcSalva').onclick = async () => {
+  if (!riquadro) return;
+  const c = riquadro.c;
+  if (riquadro.modo === 'proposta') {
+    const b = collegata();
+    if (!b) { $('fineCaricaTesto').textContent = riquadro.testo + ' Prima scegli la cella in «Collegato ai morsetti».'; return; }
+    try { localStorage.removeItem('kiprim3.caricaPersa'); } catch (e) {}
+    chiudiRiquadro();
+    await registraCarica(c, b.codice, !/la fine non c'è/.test(c.motivo || ''));
+    await dopoCaricaFinita(c);
+    return;
+  }
+  const t = $('fcNota').value.trim();                        // la carica è già salvata: qui si aggiunge solo una nota
+  if (!t) { $('fcNota').focus(); return; }
+  const n = {id: nuovoId(), codice: c.codice, t: Date.now(), tipo: 'nota', testo: 'Sulla carica finita il ' + dataOra(c.t) + ': ' + t, rif: c.id};
+  await salvaEvento(n); mandaGoogle([n]);
+  $('fcNota').value = '';
+  $('fineCaricaTesto').textContent = 'Nota aggiunta alla scheda di ' + c.codice + '.';
+  $('fcNotaBox').hidden = true; $('fcSalva').hidden = true;
+  setTimeout(() => { $('fcSalva').hidden = false; if (riquadro && riquadro.c === c) chiudiRiquadro(); }, 4000);
 };
 
 /* ---------- elenco delle batterie ---------- */
@@ -2144,14 +2622,23 @@ function disegnaElenco() {
     const bp = el('button', 'voce pacco' + (reg.scelta === p.codice ? ' sel' : ''));
     bp.append(el('span', '', p.codice + ' · ' + [p.marca, p.modello].filter(Boolean).join(' ')));
     const d = sbilancio(p.codice);
-    bp.append(el('span', 'dx', d ? 'differenza ' + d.delta.toFixed(3) + ' V' : (p.tipo === 'sfusa' ? (ultimaTensione(p.codice) ? ultimaTensione(p.codice).volt.toFixed(3) + ' V' : '') : '')));
+    const rotte = figli(p.codice).filter(guasta).length, tutte = figli(p.codice), fatte = tutte.filter(c => ultimaCarica(c.codice)).length;
+    const pezzi = [];
+    if (guasta(p)) pezzi.push('GUASTA');
+    else {
+      if (rotte) pezzi.push(rotte === 1 ? 'una cella guasta' : rotte + ' celle guaste');
+      if (tutte.length) pezzi.push('celle caricate: ' + fatte + ' su ' + tutte.length);
+      if (d) pezzi.push('differenza ' + d.delta.toFixed(3) + ' V');
+      if (p.tipo === 'sfusa') pezzi.push(statoRiga(p.codice));
+    }
+    bp.append(el('span', 'dx' + (guasta(p) || rotte ? ' rotta' : ''), pezzi.join(' · ')));
     bp.onclick = () => { reg.scelta = p.codice; disegnaElenco(); disegnaScheda(); };
     g.appendChild(bp);
     const celle = el('div', 'celle');
     figli(p.codice).forEach(c => {
       const bc = el('button', 'voce' + (reg.scelta === c.codice ? ' sel' : ''));
       const u = ultimaTensione(c.codice);
-      bc.append(el('span', '', c.codice), el('span', 'dx', u ? u.volt.toFixed(3) + ' V' : 'nessuna misura'));
+      bc.append(el('span', '', c.codice), el('span', 'dx' + (guasta(c) ? ' rotta' : ''), guasta(c) ? 'GUASTA' : statoRiga(c.codice)));
       bc.onclick = () => { reg.scelta = c.codice; disegnaElenco(); disegnaScheda(); };
       celle.appendChild(bc);
     });
@@ -2162,8 +2649,15 @@ function disegnaElenco() {
 $('regFiltro').addEventListener('change', disegnaElenco);
 
 // Differenza fra la cella più alta e la più bassa di un pacco, sulle ultime misure.
+// Cosa scrivere accanto a una cella nell'elenco: l'ultima misura del multimetro e quando è stata caricata l'ultima volta.
+function statoRiga(codice) {
+  const u = ultimaTensione(codice), k = ultimaCarica(codice);
+  const giorno = t => new Date(t).toLocaleDateString('it-IT', {day: '2-digit', month: '2-digit'});
+  return [u ? u.volt.toFixed(3) + ' V' : 'nessuna misura', k ? 'caricata il ' + giorno(k.t) + (k.parziale ? ' (senza fine)' : '') : 'mai caricata'].join(' · ');
+}
+
 function sbilancio(codPacco) {
-  const m = figli(codPacco).map(c => ultimaTensione(c.codice)).filter(Boolean);
+  const m = figli(codPacco).filter(c => !guasta(c)).map(c => ultimaTensione(c.codice)).filter(Boolean);   // una cella guasta non entra nel confronto
   if (m.length < 2) return null;
   const v = m.map(x => x.volt), delta = Math.max(...v) - Math.min(...v);
   const giudizio = delta < 0.05 ? 'celle in pari: non serve bilanciare' : delta <= 0.10 ? 'differenza piccola: ricontrolla a metà stagione' : 'celle sbilanciate: conviene bilanciare';
@@ -2217,20 +2711,20 @@ function disegnaCurva(cv, curva) {
     curva.forEach((p, k) => { const x = L + pw * p[0] / tMax, y = T + ph * (1 - (p[i] - lo) / ((hi - lo) || 1)); if (k) g.lineTo(x, y); else g.moveTo(x, y); });
     g.stroke();
   };
-  traccia(1, v0 - 0.02, v1 + 0.02, '#2ec4b6');
-  traccia(2, 0, a1 * 1.1, '#f2a541');
+  traccia(1, v0 - 0.02, v1 + 0.02, tema().volt);
+  traccia(2, 0, a1 * 1.1, tema().amp);
 }
 
 function disegnaEvento(e) {
   const box = el('div', 'ev' + (e.tipo === 'referto' || e.tipo === 'domanda' ? ' claude' : ''));
   const nomi = {carica: 'Carica', misura: 'Misura col multimetro', nota: 'Nota', foto: 'Foto', referto: 'Referto di Claude', domanda: 'Domanda a Claude'};
   const testa = el('div', 'testa');
-  testa.append(el('span', 'tipo', nomi[e.tipo] || e.tipo), el('span', '', dataOra(e.t)));
+  testa.append(el('span', 'tipo', e.tipo === 'carica' && e.parziale ? 'Carica (traccia: non ne ho visto la fine)' : nomi[e.tipo] || e.tipo), el('span', '', dataOra(e.t)));
   box.appendChild(testa);
   if (e.tipo === 'carica') {
     box.appendChild(el('div', 'num', testoCarica(e)));
     let s = [];
-    if (e.vSet != null) s.push('impostati ' + e.vSet.toFixed(2) + ' V · ' + e.aSet.toFixed(3) + ' A');
+    if (e.vSet != null && e.aSet != null) s.push('impostati ' + e.vSet.toFixed(2) + ' V · ' + e.aSet.toFixed(3) + ' A');
     if (e.fineA) s.push('fine sotto ' + e.fineA.toFixed(2) + ' A');
     if (e.motivo) s.push('spenta: ' + e.motivo);
     if (e.bucoS > 5) s.push(e.bucoS + ' s non misurati');
@@ -2291,6 +2785,8 @@ function disegnaScheda() {
   if (!b) { box.appendChild(el('div', 'note', 'Tocca una batteria o una cella nell\'elenco.')); return; }
   const nomiTipo = {pacco: 'batteria intera', cella: 'cella ' + b.pos + ' contando dal meno', gruppo: 'gruppo in parallelo ' + b.pos, sfusa: 'cella sfusa'};
   box.appendChild(el('h2', '', b.codice));
+  if (guasta(b)) box.appendChild(el('div', 'alert bad', 'GUASTA dal ' + dataOra(b.guastaDa || b.creato).slice(0, 10) + (b.guastaPerche ? ': ' + b.guastaPerche : '') + '. Non va ricaricata: l\'app non accende su questa scheda.'));
+  else if (bloccoGuasta(b)) box.appendChild(el('div', 'alert bad', bloccoGuasta(b) + ' L\'app non accende.'));
   const dl = el('dl', 'dati');
   riga(dl, 'Cosa', nomiTipo[b.tipo]); riga(dl, 'Marca', b.marca); riga(dl, 'Batteria', b.modello); riga(dl, 'Dati', b.dati);
   riga(dl, 'Pila', b.cella); riga(dl, 'Capacità', b.capMah ? b.capMah + ' mAh' : ''); riga(dl, 'Chimica', b.chimica === 'li-ion' ? 'litio (massimo ' + LITIO_MAX_V.toFixed(2) + ' V per cella)' : b.chimica);
@@ -2305,12 +2801,12 @@ function disegnaScheda() {
       t.appendChild(h);
       celle.forEach(c => {
         const u = ultimaTensione(c.codice), k = ultimaCarica(c.codice), r = el('tr');
-        r.append(el('td', '', c.codice), el('td', '', u ? u.volt.toFixed(3) + ' V' : '—'), el('td', '', u ? dataOra(u.t) : ''), el('td', '', k ? k.mah.toFixed(0) + ' mAh' : '—'));
+        r.append(el('td', '', c.codice + (guasta(c) ? ' · GUASTA' : '')), el('td', '', u ? u.volt.toFixed(3) + ' V' : '—'), el('td', '', u ? dataOra(u.t) : ''), el('td', '', k ? k.mah.toFixed(0) + ' mAh' : '—'));
         t.appendChild(r);
       });
       box.appendChild(t);
       const d = sbilancio(b.codice);
-      if (d) box.appendChild(el('div', d.delta > 0.10 ? 'alert bad' : 'alert', 'Differenza fra la più alta e la più bassa: ' + d.delta.toFixed(3) + ' V. ' + d.giudizio.charAt(0).toUpperCase() + d.giudizio.slice(1) + '.'));
+      if (d) box.appendChild(el('div', d.delta > 0.10 ? 'alert bad' : 'alert', 'Differenza fra la più alta e la più bassa' + (celle.some(guasta) ? ' (senza la cella guasta)' : '') + ': ' + d.delta.toFixed(3) + ' V. ' + d.giudizio.charAt(0).toUpperCase() + d.giudizio.slice(1) + '.'));
     }
   }
 
@@ -2343,6 +2839,10 @@ function disegnaScheda() {
         chimica: f.chimica.value, celleSerie: n > 0 ? n : (b.tipo === 'pacco' ? 0 : 1), dati: f.dati.value.trim(), note: f.note.value.trim()});
       await salvaBatteria(b); riempiCellaSel(); disegnaElenco(); disegnaScheda();
     });
+  const fGuasta = modulo('Segna ' + b.codice + ' come guasta', [{id: 'perche', nome: 'Cosa è successo (resta scritto nella scheda)', tipo: 'testo', segna: 'per esempio: scesa sotto 2 V, non tiene la carica'}], async f => {
+    if (!f.perche.value.trim()) return 'Scrivi in due parole cosa è successo: fra un anno non te lo ricorderai.';
+    await segnaGuasta(b, f.perche.value); disegnaElenco(); disegnaScheda();
+  });
   const fDom = el('div', 'modulo'); fDom.hidden = true;
   const dTesto = el('textarea'); dTesto.placeholder = 'per esempio: questa cella sta peggiorando?';
   const dVai = el('button', '', 'Chiedi'), dRisp = el('div', 'risposta');
@@ -2355,17 +2855,23 @@ function disegnaScheda() {
   };
   fDom.append(el('div', 'tipo', 'Domanda a Claude su ' + b.codice), dTesto, dVai, dRisp);
 
-  const apri = m => () => { [fMis, fNota, fDati, fDom].forEach(x => { if (x !== m) x.hidden = true; }); m.hidden = !m.hidden; };
+  const apri = m => () => { [fMis, fNota, fDati, fDom, fGuasta].forEach(x => { if (x !== m) x.hidden = true; }); m.hidden = !m.hidden; };
   mk('Misura', apri(fMis), true); mk('Nota', apri(fNota)); mk('Foto', () => fotoIn.click());
   mk('Chiedi a Claude', apri(fDom)); mk('Modifica dati', apri(fDati));
   mk('Usa nel telecomando', () => { $('cellaSel').value = b.codice; $('cellaSel').dispatchEvent(new Event('change')); mostraVista('tele'); });
+  if (guasta(b)) {
+    const via = mk('Non è più guasta', async () => {              // due tocchi, come per «Elimina»
+      if (via.dataset.sicuro) { await togliGuasta(b); disegnaElenco(); disegnaScheda(); }
+      else { via.dataset.sicuro = '1'; via.textContent = 'Tocca ancora per confermare'; setTimeout(() => { delete via.dataset.sicuro; via.textContent = 'Non è più guasta'; }, 4000); }
+    });
+  } else mk('Segna come guasta', apri(fGuasta));
   const fotoIn = el('input'); fotoIn.type = 'file'; fotoIn.accept = 'image/*'; fotoIn.setAttribute('capture', 'environment'); fotoIn.hidden = true;
   fotoIn.onchange = async () => {
     const f = fotoIn.files && fotoIn.files[0]; if (!f) return;
     try { const e = {id: nuovoId(), codice: b.codice, t: Date.now(), tipo: 'foto', foto: await riduciFoto(f), testo: ''}; await salvaEvento(e); disegnaScheda(); }
     catch (err) { $('regMsg').textContent = 'Foto non salvata: ' + (err && err.message || err); }
   };
-  box.append(tasti, fotoIn, fMis, fNota, fDom, fDati);
+  box.append(tasti, fotoIn, fMis, fNota, fDom, fDati, fGuasta);
 
   const st = el('div', 'storia'), ev = eventiDi(b.codice);
   if (!ev.length) st.appendChild(el('div', 'note', 'Ancora niente in questa scheda. Le cariche arrivano dal telecomando; misure, note e foto le aggiungi da qui.'));
@@ -2434,7 +2940,7 @@ const CLAUDE_SISTEMA =
 
 async function chiediClaude(contenuto, schema, maxTok) {
   const key = carica('kiprim3.claudeKey', '');
-  if (!key) return {ok: false, perche: 'manca la chiave API. Mettila nella scheda «Claude e Google».'};
+  if (!key) return {ok: false, perche: 'manca la chiave API. Mettila nella scheda «Opzioni».'};
   const prendi = window.__fetchDiProva || fetch.bind(window);
   // Primo tentativo con il ripiego automatico su un altro modello se questo rifiuta; se la richiesta
   // non passa così com'è, il secondo tentativo è quello più semplice possibile.
@@ -2486,10 +2992,11 @@ function contestoBatteria(codice) {
     return x;
   };
   const out = {codice: b.codice, cosa: b.tipo, marca: b.marca, batteria: b.modello, dati: b.dati, pila: b.cella, capacita_nominale_mAh: b.capMah, chimica: b.chimica, note: b.note,
+    stato: guasta(b) ? 'GUASTA, non va ricaricata: ' + (b.guastaPerche || '') : undefined,
     storia_dalla_piu_recente: eventiDi(codice).slice(0, 15).map(voce)};
   const pc = codicePacco(codice), sorelle = figli(pc);
   if (sorelle.length) out.celle_dello_stesso_pacco = sorelle.map(c => { const u = ultimaTensione(c.codice), k = ultimaCarica(c.codice);
-    return {codice: c.codice, ultima_misura_volt: u ? u.volt : null, misurata: u ? new Date(u.t).toISOString().slice(0, 16) : null, ultima_carica_mAh: k ? k.mah : null}; });
+    return {codice: c.codice, guasta: guasta(c) || undefined, ultima_misura_volt: u ? u.volt : null, misurata: u ? new Date(u.t).toISOString().slice(0, 16) : null, ultima_carica_mAh: k ? k.mah : null}; });
   return out;
 }
 
@@ -2663,7 +3170,7 @@ $('cProva').onclick = async () => {
 
 function rigaFoglio(e) {
   const min = ms => ms == null ? '' : +(ms / 60000).toFixed(1);
-  return {id: e.id, quando: new Date(e.t).toLocaleString('sv-SE').slice(0, 16), codice: e.codice, tipo: e.tipo,
+  return {id: e.id, quando: new Date(e.t).toLocaleString('sv-SE').slice(0, 16), codice: e.codice, tipo: e.tipo === 'carica' && e.parziale ? 'carica (traccia)' : e.tipo,
     volt_inizio: e.vInizio ?? '', volt_fine: e.vFine ?? '', mAh: e.mah ?? '', Wh: e.wh ?? '', durata_min: e.tipo === 'carica' ? min(e.durataMs) : '',
     cc_min: e.tipo === 'carica' ? min(e.ccMs) : '', cv_min: e.tipo === 'carica' ? min(e.cvMs) : '', V_impostati: e.vSet ?? '', A_impostati: e.aSet ?? '', fine_sotto_A: e.fineA ?? '',
     spenta_da: e.motivo || '', volt_misurati: e.tipo === 'misura' ? e.volt : '', momento: e.quando || '',
@@ -2714,7 +3221,31 @@ $('gTutto').onclick = async () => {
 
 /* ---------- avvio ---------- */
 
-caricaRegistro().then(() => { riempiCellaSel(); statoClaude(); statoGoogle(); });
+/* Passaggio alla versione 14, una volta sola per tablet.
+   Il 16/12/2026 i pacchi sono stati rinominati: quello che fino al 15/12 era VES-01 è diventato VES-04 (il pacco dei ricambi),
+   e la sua cella C2, caricata per sbaglio con le pinze invertite, è guasta. */
+async function passaggio14() {
+  if (carica('kiprim3.migr14', false)) return;
+  const taglio = new Date(2026, 11, 16).getTime();
+  let spostate = 0;
+  for (const e of reg.eventi.filter(x => /^VES-01(-C[1-4])?$/.test(x.codice) && x.t < taglio)) {
+    const nuovo = e.codice.replace('VES-01', 'VES-04');
+    if (!reg.batterie.has(nuovo)) continue;
+    e.codice = nuovo; await salvaEvento(e); spostate++;
+  }
+  if (spostate) evento('registro: ' + spostate + ' voci del 15/12 spostate da VES-01 a VES-04 (il pacco rinominato)', 'ok');
+  const c2 = reg.batterie.get('VES-04-C2');
+  if (c2 && !guasta(c2)) {
+    await segnaGuasta(c2, 'caricata con le pinze invertite il 15/12/2026: scesa a 1,07 V. Da smaltire all\'isola ecologica', new Date(2026, 11, 15, 15, 30).getTime());
+    evento('registro: VES-04-C2 segnata come GUASTA', 'wa');
+  }
+  salva('kiprim3.migr14', true);
+}
+
+caricaRegistro().then(async () => {
+  riempiCellaSel(); statoClaude(); statoGoogle();
+  try { await passaggio14(); await cercaCarichePerse(); } catch (e) { evento('registro: ' + (e && e.message || e), 'er'); }
+});
 
 </script>
 </body>

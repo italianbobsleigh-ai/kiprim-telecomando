@@ -19,6 +19,16 @@ L'accensione dell'uscita chiede sempre conferma; SPEGNI ha la precedenza su tutt
   La chiave API la scrive chi usa l'app e resta nel suo browser: **in questo repository non c'è e non ci deve finire**.
 - **Foglio Google**: `google/foglio-google-script.gs` è lo script da incollare nel foglio (Extensions > Apps Script) per ricevere una riga per ogni carica.
 
+## Versione 14
+- Ogni carica viene **salvata da sola** nel registro quando l'uscita si spegne, col motivo (fine carica, tempo, mAh, tasto SPEGNI, frontale, collegamento perso).
+  Mentre carica, la carica in corso viene messa da parte ogni 5 secondi: se l'app si chiude resta una «traccia».
+- Celle **guaste**: segnate nella scheda, l'app non accende su di loro né sul pacco che le contiene.
+- Aspetto scelto nelle **Opzioni** («Tutto nero» di partenza). Spunta per lasciar spegnere lo schermo durante la carica (parte spenta).
+
+## Caratteri
+In `font/`: IBM Plex Sans e Mono, Geist e Geist Mono, Manrope (SIL Open Font License 1.1) e TeX Gyre Heros (GUST Font License),
+il gemello libero di Helvetica. Testi delle licenze in `licenze/`.
+
 ## Prove
 - `node prove/prove.js` prova il "cuore" (fila dei comandi, contatori, spegnimenti automatici).
 - `prove/monta-prova.py` e `prove/monta-prova-usb.py` montano la pagina con un alimentatore finto (e un chip CH340 finto) da aprire in Chrome headless.

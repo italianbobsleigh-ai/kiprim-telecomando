@@ -1,7 +1,10 @@
 /* Copia della pagina per usarla senza internet.
    Prima prova la rete (così prendi sempre la versione nuova); se la rete non c'è, usa la copia. */
-const CASSETTO = 'kiprim-v13';
-const FILE = ['./', 'index.html', 'manifest.webmanifest', 'icona-192.png', 'icona-512.png'];
+const CASSETTO = 'kiprim-v14';
+const FILE = ['./', 'index.html', 'manifest.webmanifest', 'icona-192.png', 'icona-512.png',
+  'font/IBMPlexSans-400.woff2', 'font/IBMPlexMono-500.woff2', 'font/IBMPlexMono-600.woff2',
+  'font/Geist-400_700.woff2', 'font/GeistMono-500_600.woff2', 'font/Manrope-400_800.woff2',
+  'font/TeXGyreHeros-regular.woff2', 'font/TeXGyreHeros-bold.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CASSETTO).then(c => c.addAll(FILE)).then(() => self.skipWaiting()));
