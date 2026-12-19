@@ -25,11 +25,26 @@ L'accensione dell'uscita chiede sempre conferma; SPEGNI ha la precedenza su tutt
 - Celle **guaste**: segnate nella scheda, l'app non accende su di loro né sul pacco che le contiene.
 - Aspetto scelto nelle **Opzioni** («Tutto nero» di partenza). Spunta per lasciar spegnere lo schermo durante la carica (parte spenta).
 
+## Versione 15: scarica con l'EBC-A20
+- Nuova scheda **«Scarica (EBC)»** per il carico elettronico **ZKETECH EBC-A20**, collegato col suo cavo (chip CH340 dentro il cavo)
+  allo stesso tablet del Kiprim, anche insieme tramite un hub USB-C. Sul tablet usa WebUSB, sul computer la porta seriale.
+- Scarica a corrente costante con stacco in volt e tempo massimo; ricette pronte (cella 18650, Vesco 4S, Milwaukee M18).
+  Avvio solo con conferma, **FERMA** ha la precedenza e viene controllato, allarme se l'EBC smette di mandare misure o si stacca il cavo.
+  Lo stacco lo fa l'EBC da solo: anche se il tablet si spegne, si ferma alla tensione impostata.
+- Controlli prima di avviare: niente tensione (pinze staccate o invertite), già sotto lo stacco, oltre 85 W,
+  stacco sotto 2,5 V per cella al litio (rifiutato) o sotto 3,0 V per cella (avviso).
+- **Blocco reciproco**: Kiprim acceso ed EBC in scarica insieme solo su due batterie diverse, scelte tutte e due, e mai sullo stesso pacco
+  (attraverso il tablet i due apparecchi possono avere il meno in comune).
+- A fine scarica i mAh e i Wh tolti finiscono nel **registro** della batteria (voce «Scarica (EBC-A20)», con curva) e nel foglio Google.
+- Collegamento EBC: 9600 baud, 8 bit, parità dispari, 1 stop (se non risponde prova anche la parità pari).
+
 ## Caratteri
 In `font/`: IBM Plex Sans e Mono, Geist e Geist Mono, Manrope (SIL Open Font License 1.1) e TeX Gyre Heros (GUST Font License),
 il gemello libero di Helvetica. Testi delle licenze in `licenze/`.
 
 ## Prove
+- `node prove/prove-ebc.js` prova il linguaggio dell'EBC con gli esempi del documento di Kazhuu.
+- `prove/monta-prova-ebc.py` monta la pagina con un finto Kiprim e un finto EBC-A20 sullo stesso finto USB; si esegue con `node prove/esegui-prova.js`.
 - `node prove/prove.js` prova il "cuore" (fila dei comandi, contatori, spegnimenti automatici).
 - `prove/monta-prova.py` e `prove/monta-prova-usb.py` montano la pagina con un alimentatore finto (e un chip CH340 finto) da aprire in Chrome headless.
 - `prove/monta-prova-registro.py` monta la prova del registro (Claude e Google finti); si esegue con `node prove/esegui-prova.js`.
@@ -41,3 +56,7 @@ I valori di preparazione del chip CH340 (velocità e formato) vengono dal driver
 Il testo della licenza Apache-2.0 di esp-web-tools è in `licenze/esp-web-tools-APACHE-2.0.txt`.
 La parte presa da lì è la funzione `ch34xDivisore` e la sequenza di preparazione del chip dentro `TrasportoWebUSB`
 in `index.html`, riscritte e adattate (nomi in italiano, nessun uso di stream).
+
+Il linguaggio dell'EBC-A20 (messaggi, numeri in base 240, comandi) viene dalla documentazione di
+[Kazhuu/ebc-battery-tester](https://github.com/Kazhuu/ebc-battery-tester) (licenza MIT, `FRAMES.md`); qui è riscritto da capo.
+Che la somma di controllo sopra 0xEF va tenuta sui 4 bit bassi viene da [ardiehl/EBC-controller](https://github.com/ardiehl/EBC-controller).

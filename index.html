@@ -323,13 +323,14 @@
   <div class="logo"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M36 4 L14 36 h14 l-5 24 L50 26 H35 z" fill="currentColor"/></svg></div>
   <div>
     <h1>Telecomando Kiprim DC310S</h1>
-    <div class="sub">Versione 14</div>
+    <div class="sub">Versione 15</div>
   </div>
   <span id="state" class="badge b-off">non collegato</span>
 </header>
 
 <nav class="seg viste" id="viste">
   <button data-v="tele" class="sel">Telecomando</button>
+  <button data-v="ebc">Scarica (EBC)</button>
   <button data-v="reg">Registro batterie</button>
   <button data-v="imp">Opzioni</button>
 </nav>
@@ -553,6 +554,81 @@
 </div>
 </div>
 </div><!-- fine vistaTele -->
+
+<!-- ================= SCARICA CON L'EBC-A20 ================= -->
+<div id="vistaEbc" hidden>
+<div class="colonne">
+<div class="colonna">
+
+<section class="card">
+  <div class="row">
+    <button id="ebcConn" class="big">Collega EBC-A20</button>
+    <button id="ebcDisc" class="ghost" disabled>Scollega</button>
+  </div>
+  <div id="ebcIdent" class="note" style="margin-top:10px">Collega l'EBC col suo cavo (quello col chip dentro) e accendilo col suo alimentatore da 19-20 V.</div>
+  <div class="hint">Se al tablet sono attaccati sia il Kiprim sia l'EBC, nella finestra di scelta compaiono due «USB Serial» uguali:
+    se scegli quello sbagliato l'app se ne accorge e te lo dice.</div>
+</section>
+
+<section class="card">
+  <div class="misureTesta">
+    <h2 style="margin:0">Misure EBC</h2>
+    <span id="ebcStato" class="badge b-off">non collegato</span>
+  </div>
+  <div class="meas">
+    <div><div class="v" id="ebcV">--.--</div><div class="l">volt</div></div>
+    <div><div class="v" id="ebcA">-.---</div><div class="l">ampere</div></div>
+    <div><div class="v" id="ebcW">--.-</div><div class="l">watt</div></div>
+  </div>
+  <div class="cnt" style="margin-top:12px">
+    <div><div class="v" id="ebcMah">0</div><div class="l">mAh tolti</div></div>
+    <div><div class="v" id="ebcWh">0.00</div><div class="l">Wh tolti</div></div>
+    <div><div class="v" id="ebcTempo">00:00:00</div><div class="l">tempo</div></div>
+  </div>
+  <canvas id="ebcCurva" style="width:100%;height:170px;margin-top:12px"></canvas>
+  <div class="hint">Linea dei volt e linea degli ampere della scarica in corso (o dell'ultima).</div>
+</section>
+
+</div>
+<div class="colonna">
+
+<section class="card">
+  <h2>Scarica a corrente costante</h2>
+  <label for="ebcCella">Cosa c'è attaccato alle pinze dell'EBC</label>
+  <select id="ebcCella" class="largo"></select>
+  <div id="ebcCellaNota" class="hint"></div>
+  <div class="row" style="margin-top:10px">
+    <div class="half"><label for="ebcSetA">Corrente (A)</label><input id="ebcSetA" type="number" min="0.01" max="20" step="0.01" value="1.00"></div>
+    <div class="half"><label for="ebcSetV">Stacco a (V)</label><input id="ebcSetV" type="number" min="0.1" max="30" step="0.01" value="3.00"></div>
+  </div>
+  <div class="row">
+    <div class="half"><label for="ebcSetMin">Tempo massimo (minuti, 0 = nessuno)</label><input id="ebcSetMin" type="number" min="0" max="999" step="1" value="0"></div>
+  </div>
+  <div class="row" id="ebcRicette" style="margin-top:6px">
+    <button class="ghost" data-a="1.00" data-v="3.00">Cella 18650 · 1 A · 3,00 V</button>
+    <button class="ghost" data-a="1.00" data-v="12.00">Vesco 4S · 1 A · 12,0 V</button>
+    <button class="ghost" data-a="2.00" data-v="15.00">Milwaukee M18 · 2 A · 15,0 V</button>
+  </div>
+  <div class="row" style="margin-top:14px">
+    <button id="ebcFerma" class="spegni" disabled>FERMA</button>
+    <button id="ebcAvvia" class="accendi" disabled>Avvia scarica…</button>
+  </div>
+  <div id="ebcConf" class="conf" hidden>
+    <div id="ebcConfTesto"></div>
+    <div class="row">
+      <button id="ebcSi">Conferma: avvia la scarica</button>
+      <button id="ebcNo" class="ghost">Annulla</button>
+    </div>
+  </div>
+  <div id="ebcEsito" class="esito" hidden></div>
+  <div class="hint">FERMA manda solo l'arresto e poi controlla. Lo stacco in volt lo controlla l'EBC da solo:
+    anche se il tablet si spegne o il cavo si stacca, l'EBC si ferma comunque alla tensione impostata.
+    Prima di avviare misura col multimetro la tensione sulle pinze: deve essere uguale a quella che legge l'EBC.</div>
+</section>
+
+</div>
+</div>
+</div><!-- fine vistaEbc -->
 
 <!-- ================= REGISTRO BATTERIE ================= -->
 <div id="vistaReg" hidden>
@@ -1031,12 +1107,16 @@ const MAX_CAMP = 40000;    // misure tenute in memoria; oltre, ne tengo una ogni
 
 /* ---------- TRASPORTO vero: la porta seriale del browser ---------- */
 
+// opz: {baud, parita} — il Kiprim vuole 115200 senza parità (di partenza), l'EBC-A20 9600 con parità dispari.
 class TrasportoWebSerial {
-  constructor() { this.onDati = () => {}; this.onChiuso = () => {}; this.aperto = false; }
+  constructor(opz) {
+    this.onDati = () => {}; this.onChiuso = () => {}; this.aperto = false;
+    this.baud = (opz && opz.baud) || 115200; this.parita = (opz && opz.parita) || 'none';
+  }
 
   async apri() {
-    this.porta = await navigator.serial.requestPort();
-    await this.porta.open({baudRate: 115200, dataBits: 8, stopBits: 1, parity: 'none'});
+    this.porta = this.giaScelto || await navigator.serial.requestPort();
+    await this.porta.open({baudRate: this.baud, dataBits: 8, stopBits: 1, parity: this.parita});
     this.scrittore = this.porta.writable.getWriter();
     this.aperto = true;
     this._suStacco = e => { if (e.target === this.porta || e.port === this.porta) this._perso('cavo staccato'); };
@@ -1117,8 +1197,16 @@ function ch34xDivisore(baud) {
   return ((0x100 - div) << 8) | (fact << 2) | ps;
 }
 
+// Registro 0x2518 del CH340 (formato): 0xC0 = ricezione e trasmissione attive, 0x03 = 8 bit,
+// 0x08 = parità attiva, 0x10 = parità pari (senza 0x10 è dispari). Come nel driver ch341 di Linux.
+const ch34xFormato = parita => 0xc3 | (parita === 'none' ? 0 : 0x08) | (parita === 'even' ? 0x10 : 0);
+
 class TrasportoWebUSB {
-  constructor() { this.onDati = () => {}; this.onChiuso = () => {}; this.aperto = false; }
+  constructor(opz) {
+    this.onDati = () => {}; this.onChiuso = () => {}; this.aperto = false;
+    this.baud = (opz && opz.baud) || 115200; this.parita = (opz && opz.parita) || 'none';
+    this.giaScelto = (opz && opz.dispositivo) || null;   // un chip già permesso: niente finestra di scelta
+  }
 
   async _ctrlOut(request, value, index) {
     const r = await this.dev.controlTransferOut({requestType: 'vendor', recipient: 'device', request, value, index});
@@ -1126,7 +1214,8 @@ class TrasportoWebUSB {
   }
 
   async apri() {
-    this.dev = await navigator.usb.requestDevice({filters: CH34X_FILTRI});
+    this.dev = this.giaScelto || await navigator.usb.requestDevice({filters: CH34X_FILTRI});
+    if (this.dev.opened) throw new Error('questo cavo USB è già in uso (è l\'altro apparecchio?)');
     await this.dev.open();
     try {
       if (this.dev.configuration === null) await this.dev.selectConfiguration(1);
@@ -1141,8 +1230,8 @@ class TrasportoWebUSB {
       const ver = await this.dev.controlTransferIn({requestType: 'vendor', recipient: 'device', request: 0x5f, value: 0, index: 0}, 2);
       if (ver.status !== 'ok') throw new Error('il chip USB non risponde');
       await this._ctrlOut(0xa1, 0, 0);                                     // inizializza
-      await this._ctrlOut(0x9a, 0x1312, ch34xDivisore(115200) | 0x80);     // velocità 115200
-      await this._ctrlOut(0x9a, 0x2518, 0xc3);                             // 8 bit, niente parità, 1 stop, RX e TX attivi
+      await this._ctrlOut(0x9a, 0x1312, ch34xDivisore(this.baud) | 0x80);  // velocità (Kiprim 115200)
+      await this._ctrlOut(0x9a, 0x2518, ch34xFormato(this.parita));        // 8 bit, parità, 1 stop, RX e TX attivi
       await this._ctrlOut(0xa4, 0xffff, 0);                                // DTR e RTS a riposo (non servono al Kiprim)
     } catch (e) {
       try { await this.dev.close(); } catch (e2) {}
@@ -1858,6 +1947,10 @@ async function chiediAccendi() {
   let t = 'Accendo l\'uscita a ' + app.vSet.toFixed(2) + ' V con limite ' + app.aSet.toFixed(3) + ' A.';
   if (app.sporchi) t += ' ATTENZIONE: i campi qui sotto sono diversi e non sono stati applicati.';
   if (!L.armato) t += ' ATTENZIONE: nessuno spegnimento automatico è attivo. L\'uscita resterà accesa finché non premi SPEGNI.';
+  if (typeof bloccoBanco === 'function') {                   // l'EBC sta scaricando la stessa batteria?
+    const b = bloccoBanco('kiprim');
+    if (b) { esito(b + ' Non accendo.', 'er'); return; }
+  }
   if (typeof controlloRegistro === 'function') {           // la cella scelta nel registro può vietare o avvisare
     const c = controlloRegistro(app.vSet, app.aSet);
     if (c.vieta) { esito(c.vieta + ' Non accendo.', 'er'); return; }
@@ -1873,6 +1966,7 @@ async function confermaAccendi() {
   clearTimeout(timerConferma);
   $('confAccendi').hidden = true;
   $('protMsg').hidden = true;
+  if (typeof bloccoBanco === 'function' && bloccoBanco('kiprim')) { esito(bloccoBanco('kiprim') + ' Non accendo.', 'er'); return; }
   const r = await app.dev.accendi();
   if (r.ok) { vistaUscita(true, 'dal telecomando, a ' + app.vSet.toFixed(2) + ' V · ' + app.aSet.toFixed(3) + ' A'); esito('Uscita accesa, controllato sull\'apparecchio.', 'ok'); }
   else esito('Accensione non riuscita: ' + r.perche, 'er');
@@ -2301,10 +2395,11 @@ function ultimaCarica(c) { return eventiDi(c).find(e => e.tipo === 'carica') || 
 /* ---------- le tre viste ---------- */
 
 function mostraVista(v) {
-  $('vistaTele').hidden = v !== 'tele'; $('vistaReg').hidden = v !== 'reg'; $('vistaImp').hidden = v !== 'imp';
+  $('vistaTele').hidden = v !== 'tele'; $('vistaReg').hidden = v !== 'reg'; $('vistaImp').hidden = v !== 'imp'; $('vistaEbc').hidden = v !== 'ebc';
   document.querySelectorAll('#viste button').forEach(b => b.classList.toggle('sel', b.dataset.v === v));
   if (v === 'reg') { disegnaElenco(); disegnaScheda(); }
   if (v === 'tele') disegnaGrafico();
+  if (v === 'ebc' && typeof disegnaEbc === 'function') disegnaEbc();
 }
 document.querySelectorAll('#viste button').forEach(b => { b.onclick = () => mostraVista(b.dataset.v); });
 
@@ -2323,6 +2418,7 @@ function riempiCellaSel() {
   });
   sel.value = reg.batterie.has(prima) ? prima : '';
   notaCella();
+  if (typeof riempiEbcCella === 'function') riempiEbcCella();     // la stessa lista serve alla pagina dell'EBC
 }
 function collegata() { return reg.batterie.get($('cellaSel').value) || null; }
 
@@ -2717,7 +2813,7 @@ function disegnaCurva(cv, curva) {
 
 function disegnaEvento(e) {
   const box = el('div', 'ev' + (e.tipo === 'referto' || e.tipo === 'domanda' ? ' claude' : ''));
-  const nomi = {carica: 'Carica', misura: 'Misura col multimetro', nota: 'Nota', foto: 'Foto', referto: 'Referto di Claude', domanda: 'Domanda a Claude'};
+  const nomi = {carica: 'Carica', scarica: 'Scarica (EBC-A20)', misura: 'Misura col multimetro', nota: 'Nota', foto: 'Foto', referto: 'Referto di Claude', domanda: 'Domanda a Claude'};
   const testa = el('div', 'testa');
   testa.append(el('span', 'tipo', e.tipo === 'carica' && e.parziale ? 'Carica (traccia: non ne ho visto la fine)' : nomi[e.tipo] || e.tipo), el('span', '', dataOra(e.t)));
   box.appendChild(testa);
@@ -2728,6 +2824,15 @@ function disegnaEvento(e) {
     if (e.fineA) s.push('fine sotto ' + e.fineA.toFixed(2) + ' A');
     if (e.motivo) s.push('spenta: ' + e.motivo);
     if (e.bucoS > 5) s.push(e.bucoS + ' s non misurati');
+    if (s.length) box.appendChild(el('div', 'hint', s.join(' · ')));
+    const cv = el('canvas'); box.appendChild(cv);
+    requestAnimationFrame(() => disegnaCurva(cv, e.curva));
+  } else if (e.tipo === 'scarica') {
+    if (e.parziale) testa.firstChild.textContent = 'Scarica (traccia: non ne ho visto la fine)';
+    box.appendChild(el('div', 'num', testoScarica(e)));
+    let s = [];
+    if (e.aSet != null && e.vStacco != null) s.push('impostati ' + e.aSet.toFixed(2) + ' A · stacco ' + e.vStacco.toFixed(2) + ' V' + (e.minuti ? ' · max ' + e.minuti + ' min' : ''));
+    if (e.motivo) s.push('fine: ' + e.motivo);
     if (s.length) box.appendChild(el('div', 'hint', s.join(' · ')));
     const cv = el('canvas'); box.appendChild(cv);
     requestAnimationFrame(() => disegnaCurva(cv, e.curva));
@@ -2985,6 +3090,8 @@ function contestoBatteria(codice) {
     const x = {quando: new Date(e.t).toISOString().slice(0, 16), tipo: e.tipo};
     if (e.tipo === 'carica') Object.assign(x, {volt_inizio: e.vInizio, volt_fine: e.vFine, mAh: e.mah, Wh: e.wh, minuti: Math.round(e.durataMs / 60000),
       minuti_corrente_costante: Math.round(e.ccMs / 60000), minuti_tensione_costante: Math.round(e.cvMs / 60000), volt_impostati: e.vSet, ampere_impostati: e.aSet, fine_sotto_ampere: e.fineA, spenta_da: e.motivo});
+    else if (e.tipo === 'scarica') Object.assign(x, {prova_di_capacita_con_carico_elettronico: true, volt_inizio: e.vInizio, volt_fine: e.vFine, mAh_tolti: e.mah, Wh_tolti: e.wh,
+      minuti: Math.round(e.durataMs / 60000), ampere_impostati: e.aSet, volt_di_stacco: e.vStacco, fine: e.motivo, non_vista_la_fine: e.parziale || undefined});
     else if (e.tipo === 'misura') Object.assign(x, {volt: e.volt, momento: e.quando, nota: e.testo || undefined});
     else if (e.tipo === 'foto') Object.assign(x, {didascalia: e.testo || undefined, letto_nella_foto: e.letto || undefined});
     else if (e.tipo === 'domanda') Object.assign(x, {domanda: e.domanda, risposta: (e.testo || '').slice(0, 400)});
@@ -3170,9 +3277,9 @@ $('cProva').onclick = async () => {
 
 function rigaFoglio(e) {
   const min = ms => ms == null ? '' : +(ms / 60000).toFixed(1);
-  return {id: e.id, quando: new Date(e.t).toLocaleString('sv-SE').slice(0, 16), codice: e.codice, tipo: e.tipo === 'carica' && e.parziale ? 'carica (traccia)' : e.tipo,
-    volt_inizio: e.vInizio ?? '', volt_fine: e.vFine ?? '', mAh: e.mah ?? '', Wh: e.wh ?? '', durata_min: e.tipo === 'carica' ? min(e.durataMs) : '',
-    cc_min: e.tipo === 'carica' ? min(e.ccMs) : '', cv_min: e.tipo === 'carica' ? min(e.cvMs) : '', V_impostati: e.vSet ?? '', A_impostati: e.aSet ?? '', fine_sotto_A: e.fineA ?? '',
+  return {id: e.id, quando: new Date(e.t).toLocaleString('sv-SE').slice(0, 16), codice: e.codice, tipo: e.parziale ? e.tipo + ' (traccia)' : e.tipo,
+    volt_inizio: e.vInizio ?? '', volt_fine: e.vFine ?? '', mAh: e.mah ?? '', Wh: e.wh ?? '', durata_min: e.tipo === 'carica' || e.tipo === 'scarica' ? min(e.durataMs) : '',
+    cc_min: e.tipo === 'carica' ? min(e.ccMs) : '', cv_min: e.tipo === 'carica' ? min(e.cvMs) : '', V_impostati: e.vSet ?? e.vStacco ?? '', A_impostati: e.aSet ?? '', fine_sotto_A: e.fineA ?? '',
     spenta_da: e.motivo || '', volt_misurati: e.tipo === 'misura' ? e.volt : '', momento: e.quando || '',
     testo: e.tipo === 'domanda' ? 'D: ' + (e.domanda || '') + ' R: ' + (e.testo || '') : (e.testo || e.letto || '')};
 }
@@ -3246,6 +3353,510 @@ caricaRegistro().then(async () => {
   riempiCellaSel(); statoClaude(); statoGoogle();
   try { await passaggio14(); await cercaCarichePerse(); } catch (e) { evento('registro: ' + (e && e.message || e), 'er'); }
 });
+
+/* =====================================================================
+   SCARICA CON L'EBC-A20 (ZKETECH) — carico elettronico per le prove di capacità.
+   Il "linguaggio" dell'EBC viene dal progetto libero github.com/Kazhuu/ebc-battery-tester
+   (FRAMES.md, licenza MIT): seriale 9600 baud, 8 bit, parità DISPARI, 1 stop, dentro un chip
+   CH340 che sta nel cavo. Messaggi a byte: FA · dati · somma (XOR dei dati) · F8.
+   Il tablet manda 10 byte, l'EBC risponde da solo circa 10 volte al secondo con 19 byte.
+   Regole come per il Kiprim: avvio solo con conferma, FERMA ha la precedenza,
+   allarme se le misure si fermano, e il Kiprim non carica mentre l'EBC scarica la stessa batteria.
+   ===================================================================== */
+
+/* ---------------- il linguaggio (funzioni pure, provate anche in Node) ---------------- */
+
+const EBC = {
+  // I numeri viaggiano in "base 240": due byte, alto = n / 240, basso = n % 240.
+  // Così nessun byte vale mai FA o F8, che segnano inizio e fine.
+  cod240(n) {
+    n = Math.round(n);
+    if (!(n >= 0 && n < 240 * 240)) throw new RangeError('numero fuori scala per l\'EBC: ' + n);
+    return [Math.floor(n / 240), n % 240];
+  },
+  dec240: (h, l) => h * 240 + l,
+  // Somma di controllo: XOR di tutti i dati. Se viene F0 o più (potrebbe sembrare FA o F8) l'EBC
+  // la rifiuta: il programma originale tiene solo i 4 bit bassi (osservato da github.com/ardiehl/EBC-controller).
+  somma(dati) { const x = dati.reduce((p, q) => p ^ q, 0); return x >= 0xf0 ? x & 0x0f : x; },
+
+  // Un comando: byte del comando + tre numeri (già nelle unità che vuole l'EBC).
+  comando(cmd, a = 0, b = 0, c = 0) {
+    const dati = [cmd, ...EBC.cod240(a), ...EBC.cod240(b), ...EBC.cod240(c)];
+    return Uint8Array.from([0xfa, ...dati, EBC.somma(dati), 0xf8]);
+  },
+  collega: () => EBC.comando(0x05),            // sullo schermo dell'EBC compare -PC-
+  scollega: () => EBC.comando(0x06),
+  ferma: () => EBC.comando(0x02),
+  // corrente in A (l'EBC la vuole in centesimi di ampere), stacco in V (centesimi di volt), minuti (0 = nessun limite)
+  scaricaCC: (a, vStacco, minuti) => EBC.comando(0x01, Math.round(a * 100), Math.round(vStacco * 100), minuti || 0),
+  minuto: n => EBC.comando(0x0a, n),            // il programma originale lo manda ogni minuto durante la scarica
+
+  MODELLI: {0x05: 'EBC-A05', 0x06: 'EBC-A10H', 0x09: 'EBC-A20'},
+
+  // Legge i 16 byte di dati di un messaggio dell'EBC.
+  leggi(p) {
+    const n = i => EBC.dec240(p[i], p[i + 1]);
+    const r = {cmd: p[0], a: n(1) * 10 / 1000, v: n(3) / 1000, mah: n(5), modello: EBC.MODELLI[p[15]] || ('sconosciuto 0x' + p[15].toString(16)), codice: p[15]};
+    const tab = {0x00: ['CC', 'fermo'], 0x0a: ['CC', 'attivo'], 0x14: ['CC', 'finito'],
+                 0x01: ['CP', 'fermo'], 0x0b: ['CP', 'attivo'], 0x15: ['CP', 'finito'],
+                 0x02: ['CV', 'fermo'], 0x0c: ['CV', 'attivo'], 0x16: ['CV', 'finito'],
+                 0x64: ['CC', 'fermo'], 0x65: ['CP', 'fermo'], 0x66: ['CV', 'fermo'],
+                 0x6e: ['CC', 'attivo'], 0x6f: ['CP', 'attivo'], 0x70: ['CV', 'attivo']};
+    const t = tab[p[0]];
+    if (!t) return null;
+    [r.modo, r.stato] = t;
+    if (p[0] >= 0x64) {                                    // messaggio "chi sono" dei primi 15 secondi
+      r.firmware = true;
+      const f = n(9); r.versione = Math.floor(f / 100) + '.' + Math.floor(f % 100 / 10) + '.' + f % 10;
+    } else if (r.modo === 'CC') { r.aSet = n(9) * 10 / 1000; r.vStacco = n(11) / 1000; r.minuti = n(13); }
+    else if (r.modo === 'CP') { r.wSet = n(9); r.vStacco = n(11) / 1000; r.minuti = n(13); }
+    else { r.aSet = n(9) * 10 / 1000; r.vSet = n(11) / 1000; r.aFine = n(13) / 1000; }
+    return r;
+  }
+};
+
+// Raccoglie i byte che arrivano a pezzi e tira fuori i messaggi interi da 19 byte.
+class LettoreEbc {
+  constructor() { this.buf = []; this.scarti = 0; this.sommeSbagliate = 0; }
+  aggiungi(bytes) {
+    for (const b of bytes) this.buf.push(b);
+    const out = [];
+    while (true) {
+      const i = this.buf.indexOf(0xfa);
+      if (i < 0) { this.scarti += this.buf.length; this.buf = []; break; }
+      if (i > 0) { this.scarti += i; this.buf.splice(0, i); }
+      if (this.buf.length < 19) break;
+      if (this.buf[18] !== 0xf8) { this.scarti++; this.buf.shift(); continue; }   // non era un inizio vero
+      const m = this.buf.splice(0, 19), dati = m.slice(1, 17);
+      const r = EBC.leggi(dati);
+      if (!r) { this.scarti += 19; continue; }
+      // L'EBC a volte sbaglia la somma (difetto noto del suo firmware): il messaggio lo tengo, ma lo conto.
+      r.sommaOk = EBC.somma(dati) === m[17];
+      if (!r.sommaOk) this.sommeSbagliate++;
+      out.push(r);
+    }
+    return out;
+  }
+}
+
+if (typeof module !== 'undefined') module.exports = {EBC, LettoreEbc};
+
+/* ---------------- da qui in giù: la pagina (solo nel browser) ---------------- */
+
+const EBC_W_MAX = 85;          // potenza massima dell'EBC-A20
+const EBC_MUTO_MS = 4000;      // oltre questo senza messaggi: allarme
+const UNA_SCARICA_MS = 30000;  // sotto i 30 secondi non la salvo nel registro
+
+const ebc = {
+  tr: null, lettore: null, aperto: false, parita: 'odd',
+  ultimo: null, tUltimo: 0, modello: '', versione: '',
+  sess: null,                  // la scarica in corso o l'ultima: {tInizio, campioni, wh, aSet, vStacco, minuti, codice, minutiMandati, fonte}
+  fermaChiesto: 0,             // quando ho premuto FERMA
+  timerConf: null, guardia: null
+};
+
+function ebcEsito(txt, cls) { const e = $('ebcEsito'); e.textContent = txt; e.className = 'esito ' + (cls || ''); e.hidden = !txt; }
+function ebcBadge(txt, cls) { const e = $('ebcStato'); e.textContent = txt; e.className = 'badge ' + cls; }
+const ebcAttivo = () => !!(ebc.aperto && ebc.ultimo && ebc.ultimo.stato === 'attivo');
+
+/* ---------- quale batteria è attaccata alle pinze dell'EBC ---------- */
+
+function riempiEbcCella() {
+  const sel = $('ebcCella'), prima = sel.value || carica('kiprim3.ebcCella', '');
+  sel.innerHTML = '';
+  sel.appendChild(new Option('niente da registrare', ''));
+  const pacchi = [...reg.batterie.values()].filter(b => b.tipo === 'pacco' || b.tipo === 'sfusa').sort((a, b) => a.codice.localeCompare(b.codice));
+  pacchi.forEach(p => {
+    const g = document.createElement('optgroup'); g.label = p.codice + ' · ' + [p.marca, p.modello].filter(Boolean).join(' ');
+    figli(p.codice).forEach(c => g.appendChild(new Option(c.codice + ' (cella ' + c.pos + ' dal meno)' + (guasta(c) ? ' · GUASTA' : ''), c.codice)));
+    g.appendChild(new Option(p.codice + (p.tipo === 'pacco' ? ' (batteria intera)' : '') + (guasta(p) ? ' · GUASTA' : ''), p.codice));
+    sel.appendChild(g);
+  });
+  sel.value = reg.batterie.has(prima) ? prima : '';
+  notaEbcCella();
+}
+const ebcBatteria = () => reg.batterie.get($('ebcCella').value) || null;
+const celleDi = b => b ? Math.max(1, Number(b.celleSerie) || (b.tipo === 'pacco' ? 0 : 1)) : 0;
+
+function notaEbcCella() {
+  const b = ebcBatteria();
+  if (!b) { $('ebcCellaNota').textContent = 'Scegli la cella o la batteria: a fine scarica l\'app salva da sola i mAh nel registro.'; return; }
+  let t = [b.marca, b.modello, b.cella, b.capMah ? b.capMah + ' mAh' : ''].filter(Boolean).join(' · ');
+  if (guasta(b)) t += '. Segnata GUASTA: scaricarla non serve.';
+  if (b.chimica === 'li-ion') t += '. Litio, ' + celleDi(b) + (celleDi(b) === 1 ? ' cella' : ' celle in serie') + ': stacco consigliato ' + (3.0 * celleDi(b)).toFixed(2) + ' V, mai sotto ' + (2.5 * celleDi(b)).toFixed(2) + ' V.';
+  $('ebcCellaNota').textContent = t;
+}
+
+// Scegliendo una batteria propongo stacco (3,0 V per cella) e un tempo massimo di riserva.
+function proponiDaBatteria() {
+  const b = ebcBatteria();
+  if (!b || b.chimica !== 'li-ion') return;
+  $('ebcSetV').value = (3.0 * celleDi(b)).toFixed(2);
+  propostaTempo();
+}
+function propostaTempo() {
+  const b = ebcBatteria(), a = parseFloat($('ebcSetA').value);
+  if (b && b.capMah > 0 && a > 0) $('ebcSetMin').value = Math.min(999, Math.ceil(b.capMah / (a * 1000) * 60 * 1.3));
+}
+
+/* ---------- Kiprim ed EBC sulla stessa batteria: blocco reciproco ----------
+   Il Kiprim che carica e l'EBC che scarica la stessa batteria si combattono. In più, attraverso
+   il tablet, i due apparecchi possono avere il meno in comune (da misurare): su due celle
+   dello stesso pacco questo può fare un corto. Quindi: insieme solo su due batterie diverse
+   e scelte tutte e due nel registro. */
+// rigido = true prima di avviare (se non so com'è l'altro, lo considero acceso); false durante, solo se è sicuro.
+function bloccoBanco(chi, rigido = true) {
+  const kAcceso = app.aperto && (rigido ? app.uscitaVista !== false : app.uscitaVista === true);
+  const eAttivo = (ebc.aperto && (ebcAttivo() || (rigido && !ebc.ultimo))) || app.allarmi.has('ebcPerso');
+  if (chi === 'kiprim' ? !eAttivo : !kAcceso) return '';
+  const kc = $('cellaSel').value, ec = $('ebcCella').value;
+  const altro = chi === 'kiprim' ? 'l\'EBC sta scaricando' : 'l\'uscita del Kiprim è accesa' + (app.uscitaVista === null ? ' (o non riesco a saperlo)' : '');
+  if (!kc || !ec) return 'Attenzione: ' + altro + '. Insieme si possono usare solo su due batterie diverse, scelte tutte e due (Telecomando e Scarica). Prima ' + (chi === 'kiprim' ? 'ferma l\'EBC' : 'spegni il Kiprim') + ' oppure scegli le batterie.';
+  if (codicePacco(kc) === codicePacco(ec)) return 'Attenzione: ' + altro + ' sullo stesso pacco ' + codicePacco(kc) + '. Kiprim ed EBC insieme sullo stesso pacco non si usano: possono avere il meno in comune e fare corto. Prima ' + (chi === 'kiprim' ? 'ferma l\'EBC.' : 'spegni il Kiprim.');
+  return '';
+}
+
+/* ---------- collegare ---------- */
+
+// Apre il trasporto e aspetta un messaggio vero dell'EBC. Ritorna true se l'EBC c'è.
+function apriEProva(tr, ms) {
+  return new Promise(async (fatto, errore) => {
+    const lettore = new LettoreEbc();
+    let finito = false;
+    const fine = ok => { if (!finito) { finito = true; clearTimeout(t); fatto(ok); } };
+    tr.onDati = b => { if (lettore.aggiungi(b).some(r => r.sommaOk && EBC.MODELLI[r.codice])) fine(true); };
+    tr.onChiuso = () => fine(false);
+    const t = setTimeout(() => fine(false), ms);
+    try { await tr.apri(); } catch (e) { clearTimeout(t); finito = true; errore(e); }
+  });
+}
+
+function nuovoTrasportoEbc(parita, dispositivo, porta) {
+  if (window.__trasportoEbcDiProva) return window.__trasportoEbcDiProva({baud: 9600, parita, dispositivo});   // solo per le prove
+  const opz = {baud: 9600, parita, dispositivo};
+  if (viaScelta() === 'usb') return new TrasportoWebUSB(opz);
+  const t = new TrasportoWebSerial(opz); if (porta) t.giaScelto = porta; return t;
+}
+
+async function collegaEbc() {
+  if (ebc.aperto) return;
+  $('ebcConn').disabled = true; ebcEsito('', '');
+  ebcBadge('collego…', 'b-idle');
+  let tr = null, ok = false;
+  try {
+    // 1) sul tablet: provo prima i cavi USB già permessi e liberi (quello del Kiprim è già aperto e lo salto)
+    if (!window.__trasportoEbcDiProva && viaScelta() === 'usb' && navigator.usb.getDevices) {
+      const noti = (await navigator.usb.getDevices()).filter(d => !d.opened && CH34X_FILTRI.some(f => f.vendorId === d.vendorId && f.productId === d.productId));
+      for (const d of noti) {
+        for (const par of ['odd', 'even']) {
+          const t = nuovoTrasportoEbc(par, d);
+          try { if (await apriEProva(t, 2500)) { tr = t; ebc.parita = par; break; } } catch (e) {}
+          await t.chiudi();
+        }
+        if (tr) break;
+      }
+    }
+    // 2) altrimenti la finestra di scelta del browser
+    if (!tr) {
+      const t = nuovoTrasportoEbc('odd');
+      if (await apriEProva(t, 3000)) { tr = t; ebc.parita = 'odd'; }
+      else {
+        const dev = t.dev, porta = t.porta;
+        await t.chiudi();
+        const t2 = nuovoTrasportoEbc('even', dev, porta);          // il documento dice "pari", il codice "dispari": provo tutte e due
+        if (await apriEProva(t2, 3000)) { tr = t2; ebc.parita = 'even'; }
+        else {
+          await t2.chiudi();
+          throw new Error('dal cavo scelto non arrivano messaggi dell\'EBC. È acceso (alimentatore 19-20 V attaccato)? È il cavo dell\'EBC e non quello del Kiprim?');
+        }
+      }
+    }
+    ok = true;
+  } catch (e) {
+    const m = (e && e.message) || String(e);
+    if (/No device selected|NotFoundError|No port selected/i.test(m)) ebcEsito('Nessun cavo scelto.', '');
+    else ebcEsito('EBC non collegato: ' + m, 'er');
+    ebcBadge('non collegato', 'b-off');
+    $('ebcConn').disabled = false;
+    return;
+  }
+  ebc.tr = tr; ebc.lettore = new LettoreEbc(); ebc.aperto = true; ebc.ultimo = null; ebc.tUltimo = Date.now();
+  tr.onDati = b => ebc.lettore.aggiungi(b).forEach(suMessaggio);
+  tr.onChiuso = perche => ebcPerso(perche);
+  try { await tr.scrivi(EBC.collega()); } catch (e) {}
+  evento('EBC: collegato (9600 baud, parità ' + (ebc.parita === 'odd' ? 'dispari' : 'pari') + ')', 'ok');
+  $('ebcDisc').disabled = false;
+  ebcPulsanti();
+}
+
+async function scollegaEbc() {
+  if (!ebc.aperto) return;
+  if (ebcAttivo()) { ebcEsito('La scarica è in corso: prima premi FERMA. (Se scolleghi, l\'EBC continua da solo fino allo stacco.)', 'er'); return; }
+  try { await ebc.tr.scrivi(EBC.scollega()); } catch (e) {}
+  ebc.aperto = false;
+  try { await ebc.tr.chiudi(); } catch (e) {}
+  allarmeGiu('ebcMuto'); allarmeGiu('ebcPerso');
+  ebcBadge('non collegato', 'b-off'); $('ebcIdent').textContent = 'Scollegato.';
+  evento('EBC: scollegato', '');
+  ebcPulsanti();
+}
+
+function ebcPerso(perche) {
+  if (!ebc.aperto) return;
+  ebc.aperto = false;
+  const eraAttivo = ebc.ultimo && ebc.ultimo.stato === 'attivo';
+  evento('EBC: collegamento perso (' + perche + ')', eraAttivo ? 'er' : 'wa');
+  if (eraAttivo) {
+    allarmeSu('ebcPerso', 'EBC scollegato durante la scarica: l\'EBC continua da solo fino allo stacco' + (ebc.sess ? ' a ' + ebc.sess.vStacco.toFixed(2) + ' V' : '') + '. Controllalo sul suo schermo.');
+    chiudiScarica('collegamento perso (' + perche + '): la fine non l\'ho vista', true);
+  }
+  ebcBadge('non collegato', 'b-off');
+  ebcPulsanti();
+}
+
+function ebcPulsanti() {
+  $('ebcConn').disabled = ebc.aperto;
+  $('ebcDisc').disabled = !ebc.aperto;
+  $('ebcFerma').disabled = !ebc.aperto;
+  $('ebcAvvia').disabled = !ebc.aperto || ebcAttivo();
+}
+
+/* ---------- ogni messaggio dell'EBC ---------- */
+
+function suMessaggio(r) {
+  const ora = Date.now(), prima = ebc.ultimo;
+  ebc.ultimo = r; ebc.tUltimo = ora;
+  allarmeGiu('ebcMuto');
+  if (r.firmware && r.versione && r.versione !== ebc.versione) {
+    ebc.versione = r.versione; ebc.modello = r.modello;
+    $('ebcIdent').textContent = r.modello + ' · firmware ' + r.versione;
+  } else if (!ebc.modello) { ebc.modello = r.modello; $('ebcIdent').textContent = r.modello; }
+  if (r.modo !== 'CC' && r.stato === 'attivo' && !(prima && prima.stato === 'attivo'))
+    evento('EBC: è partita una ' + (r.modo === 'CV' ? 'CARICA' : 'scarica a potenza costante') + ' dal frontale. Questa pagina comanda solo la scarica a corrente costante, ma FERMA funziona.', 'wa');
+
+  // una scarica partita (anche dal frontale dell'EBC)
+  if (r.stato === 'attivo' && !(prima && prima.stato === 'attivo') && !(ebc.sess && ebc.sess.aperta)) nuovaScarica(r, 'frontale');
+  if (ebc.sess && ebc.sess.aperta) {
+    const s = ebc.sess, c = s.campioni, z = c[c.length - 1];
+    if (r.stato === 'attivo') {
+      if (s.tWh) s.wh += r.v * r.a * Math.min(ora - s.tWh, 5000) / 3600000;   // Wh = volt × ampere × ore, messaggio per messaggio
+      s.tWh = ora;
+      if (!z || ora - z.t >= 1000) c.push({t: ora, v: r.v, a: r.a, mah: r.mah});
+      else Object.assign(z, {mah: r.mah});
+      s.mah = r.mah;
+    } else {
+      // la scarica è finita: da sola (stacco o tempo) o fermata
+      // a carico tolto la tensione risale sopra lo stacco: il motivo lo capisco dal tempo passato
+      const perTempo = s.minuti > 0 && ora - s.tInizio >= s.minuti * 60000 - 30000;
+      if (r.stato === 'finito') chiudiScarica(perTempo ? 'tempo massimo raggiunto (' + s.minuti + ' min)' : 'stacco raggiunto (' + Number(r.vStacco || s.vStacco || 0).toFixed(2) + ' V)', false);
+      else chiudiScarica(ora - ebc.fermaChiesto < 10000 ? 'fermata col tasto FERMA' : 'fermata dal frontale dell\'EBC', false);
+    }
+  }
+  // conflitto col Kiprim nato dopo l'avvio (per esempio Kiprim acceso dal frontale): fermo l'EBC, che è la cosa sicura
+  if (r.stato === 'attivo' && bloccoBanco('ebc', false)) {
+    if (ora - ebc.fermaChiesto > 3000) {
+      allarmeSu('ebcBanco', 'Kiprim acceso mentre l\'EBC scarica: ho fermato l\'EBC. ' + bloccoBanco('ebc', false));
+      fermaEbc('blocco Kiprim/EBC');
+    }
+  }
+  mostraEbc();
+}
+
+function nuovaScarica(r, fonte) {
+  const b = ebcBatteria();
+  ebc.sess = {aperta: true, tInizio: Date.now(), campioni: [], wh: 0, mah: 0, aSet: r.aSet, vStacco: r.vStacco, minuti: r.minuti || 0,
+              codice: b ? b.codice : '', minutiMandati: 0, fonte, vPrima: ebc.vPrima != null ? ebc.vPrima : null};
+  evento('EBC: scarica partita ' + (fonte === 'frontale' ? 'dal frontale' : 'dal tablet') + ' a ' + (r.aSet != null ? r.aSet.toFixed(2) + ' A' : '?') + ', stacco ' + (r.vStacco != null ? r.vStacco.toFixed(2) + ' V' : '?'), 'ok');
+  if (typeof wakeSu === 'function' && !$('schermoLibero').checked) wakeSu();   // schermo acceso come per la carica
+}
+
+function riassumiScarica(s, motivo, parziale) {
+  const c = s.campioni;
+  if (c.length < 2) return null;
+  const a = c[0], z = c[c.length - 1];
+  const passo = Math.max(1, Math.ceil(c.length / 240)), curva = [];
+  for (let k = 0; k < c.length; k += passo) curva.push([Math.round((c[k].t - a.t) / 1000), +c[k].v.toFixed(3), +c[k].a.toFixed(3)]);
+  curva.push([Math.round((z.t - a.t) / 1000), +z.v.toFixed(3), +z.a.toFixed(3)]);
+  const e = {tipo: 'scarica', t: z.t, tInizio: a.t, durataMs: z.t - a.t, vInizio: +a.v.toFixed(3), vFine: +z.v.toFixed(3),
+    mah: s.mah, wh: +s.wh.toFixed(3), aSet: s.aSet != null ? s.aSet : null, vStacco: s.vStacco != null ? s.vStacco : null, minuti: s.minuti || 0,
+    motivo: String(motivo).slice(0, 200), avvio: s.fonte, curva};
+  if (parziale) e.parziale = true;
+  return e;
+}
+function testoScarica(e) {
+  return 'da ' + e.vInizio.toFixed(2) + ' a ' + e.vFine.toFixed(2) + ' V · ' + e.mah.toFixed(0) + ' mAh · ' + e.wh.toFixed(2) + ' Wh · ' + durataTesto(e.durataMs);
+}
+
+async function chiudiScarica(motivo, parziale) {
+  const s = ebc.sess;
+  if (!s || !s.aperta) return;
+  s.aperta = false;
+  if (typeof wakeGiu === 'function' && app.uscitaVista !== true) wakeGiu();
+  const e = riassumiScarica(s, motivo, parziale);
+  evento('EBC: scarica finita, ' + motivo + (e ? ' · ' + testoScarica(e) : ''), parziale ? 'wa' : 'ok');
+  if (!parziale) { bip(); setTimeout(bip, 400); }
+  ebcEsito('Scarica finita: ' + motivo + (e ? '. ' + testoScarica(e) : '') + '.', parziale ? 'er' : 'ok');
+  allarmeGiu('ebcBanco');
+  if (!e || e.durataMs < UNA_SCARICA_MS) return;
+  if (!s.codice) { evento('EBC: nessuna batteria scelta, scarica non salvata nel registro', 'wa'); return; }
+  e.codice = s.codice; e.id = nuovoId();
+  await salvaEvento(e);
+  evento('EBC: scarica salvata nel registro: ' + s.codice + ', ' + e.mah + ' mAh', 'ok');
+  if (typeof mandaGoogle === 'function') mandaGoogle([e]);
+  if (!$('vistaReg').hidden) { disegnaElenco(); disegnaScheda(); }
+}
+
+/* ---------- avviare e fermare ---------- */
+
+function chiediScarica() {
+  ebcEsito('', '');
+  const no = t => { ebcEsito(t + ' Non avvio.', 'er'); };
+  if (!ebc.aperto) return no('L\'EBC non è collegato.');
+  const r = ebc.ultimo;
+  if (!r || Date.now() - ebc.tUltimo > 3000) return no('Non ricevo misure fresche dall\'EBC.');
+  if (r.stato === 'attivo') return no('L\'EBC sta già lavorando.');
+  const a = parseFloat(String($('ebcSetA').value).replace(',', '.'));
+  const vs = parseFloat(String($('ebcSetV').value).replace(',', '.'));
+  const min = parseInt($('ebcSetMin').value || '0', 10);
+  if (!(a >= 0.01 && a <= 20)) return no('La corrente deve stare tra 0,01 e 20 A.');
+  if (!(vs >= 0.1 && vs <= 30)) return no('Lo stacco deve stare tra 0,1 e 30 V.');
+  if (!(min >= 0 && min <= 999)) return no('Il tempo massimo deve stare tra 0 e 999 minuti.');
+  if (r.v < 0.5) return no('L\'EBC non vede tensione (' + r.v.toFixed(2) + ' V): pinze staccate o INVERTITE. Controlla col multimetro.');
+  if (r.v <= vs) return no('La batteria è già a ' + r.v.toFixed(2) + ' V, sotto o uguale allo stacco di ' + vs.toFixed(2) + ' V.');
+  if (r.v > 30) return no('Tensione sopra i 30 V: l\'EBC-A20 non la regge. Stacca subito le pinze.');
+  if (a * r.v > EBC_W_MAX) return no('A ' + r.v.toFixed(2) + ' V con ' + a.toFixed(2) + ' A sono ' + (a * r.v).toFixed(0) + ' W: l\'EBC-A20 ne regge ' + EBC_W_MAX + '. Al massimo ' + (EBC_W_MAX / r.v).toFixed(2) + ' A.');
+  const blocco = bloccoBanco('ebc');
+  if (blocco) return no(blocco);
+  const b = ebcBatteria();
+  let t = 'Scarico a ' + a.toFixed(2) + ' A finché la tensione scende a ' + vs.toFixed(2) + ' V' + (min ? ', al massimo per ' + min + ' minuti' : ', senza tempo massimo') + '. Adesso la batteria è a ' + r.v.toFixed(2) + ' V.';
+  if (b && b.chimica === 'li-ion') {
+    const n = celleDi(b);
+    if (vs < 2.5 * n) return no('Per ' + b.codice + ' (litio, ' + n + (n === 1 ? ' cella' : ' celle') + ') lo stacco non può stare sotto ' + (2.5 * n).toFixed(2) + ' V: si rovina.');
+    if (vs < 3.0 * n) t += ' ATTENZIONE: stacco sotto i 3,0 V per cella (' + (3.0 * n).toFixed(2) + ' V).';
+    if (r.v > 4.25 * n) t += ' ATTENZIONE: ' + r.v.toFixed(2) + ' V è troppo per ' + n + (n === 1 ? ' cella' : ' celle') + ': sicuro che alle pinze ci sia ' + b.codice + '?';
+    if (r.v < 2.5 * n + 0.2) t += ' ATTENZIONE: la batteria è già quasi scarica.';
+  }
+  if (b && guasta(b)) t += ' ' + b.codice + ' è segnata GUASTA.';
+  if (!b) t += ' Nessuna batteria scelta: la scarica non verrà salvata nel registro.';
+  if (a * r.v > 60) t += ' Sopra i 60 W l\'EBC scalda: lascia libere le sue feritoie.';
+  t += ' Prima di confermare: hai misurato col multimetro la tensione sulle pinze?';
+  ebc.proposta = {a, vs, min};
+  $('ebcConfTesto').textContent = t;
+  $('ebcConf').hidden = false;
+  clearTimeout(ebc.timerConf);
+  ebc.timerConf = setTimeout(() => { $('ebcConf').hidden = true; }, 15000);    // la conferma scade
+}
+
+async function confermaScarica() {
+  clearTimeout(ebc.timerConf);
+  $('ebcConf').hidden = true;
+  const p = ebc.proposta; ebc.proposta = null;
+  if (!p || !ebc.aperto) return;
+  const blocco = bloccoBanco('ebc');
+  if (blocco) { ebcEsito(blocco + ' Non avvio.', 'er'); return; }
+  ebc.vPrima = ebc.ultimo ? ebc.ultimo.v : null;
+  try { await ebc.tr.scrivi(EBC.scaricaCC(p.a, p.vs, p.min)); }
+  catch (e) { ebcEsito('Comando non mandato: ' + (e && e.message || e), 'er'); return; }
+  ebcEsito('Avvio…', '');
+  // l'EBC non risponde "ok": controllo che il suo stato diventi "attivo"
+  const t0 = Date.now();
+  while (Date.now() - t0 < 3000 && !ebcAttivo()) await pausa(100);
+  if (!ebcAttivo()) { ebcEsito('Ho mandato l\'avvio ma l\'EBC non risulta partito. Guarda il suo schermo.', 'er'); return; }
+  if (ebc.sess && ebc.sess.aperta) { ebc.sess.fonte = 'tablet'; ebc.sess.aSet = p.a; ebc.sess.vStacco = p.vs; ebc.sess.minuti = p.min; }
+  ebcEsito('Scarica partita, controllato sull\'EBC.', 'ok');
+  ebcPulsanti();
+}
+
+// FERMA manda solo l'arresto, poi controlla. Se non si ferma, lo riprova e poi suona.
+async function fermaEbc(fonte) {
+  $('ebcConf').hidden = true; clearTimeout(ebc.timerConf); ebc.proposta = null;
+  if (!ebc.aperto) return;
+  ebc.fermaChiesto = Date.now();
+  for (let prova = 0; prova < 2; prova++) {
+    try { await ebc.tr.scrivi(EBC.ferma()); } catch (e) {}
+    const t0 = Date.now();
+    while (Date.now() - t0 < 1500 && ebcAttivo()) await pausa(100);
+    if (!ebcAttivo()) {
+      allarmeGiu('ebcFerma');
+      if (fonte === 'tasto') ebcEsito('EBC fermo, controllato.', 'ok');
+      ebcPulsanti();
+      return true;
+    }
+  }
+  allarmeSu('ebcFerma', 'Ho mandato FERMA ma l\'EBC risulta ancora in scarica. Fermalo dal suo tasto o stacca una pinza.');
+  return false;
+}
+
+/* ---------- la guardia: ogni secondo ---------- */
+
+function guardiaEbc() {
+  if (!ebc.aperto) return;
+  const ora = Date.now();
+  if (ora - ebc.tUltimo > EBC_MUTO_MS) {
+    allarmeSu('ebcMuto', 'L\'EBC non manda più misure da ' + Math.round((ora - ebc.tUltimo) / 1000) + ' s.' + (ebc.sess && ebc.sess.aperta ? ' La scarica continua da sola fino allo stacco.' : ''));
+    ebcBadge('muto', 'b-bad');
+  }
+  // il segnale del minuto, come fa il programma originale
+  const s = ebc.sess;
+  if (s && s.aperta && ebcAttivo()) {
+    const m = Math.floor((ora - s.tInizio) / 60000);
+    if (m > s.minutiMandati) { s.minutiMandati = m; ebc.tr.scrivi(EBC.minuto(m)).catch(() => {}); }
+  }
+  if (!$('vistaEbc').hidden) disegnaEbc();
+}
+
+/* ---------- lo schermo ---------- */
+
+function mostraEbc() {
+  const r = ebc.ultimo;
+  if (!r) return;
+  $('ebcV').textContent = r.v.toFixed(3);
+  $('ebcA').textContent = r.a.toFixed(3);
+  $('ebcW').textContent = (r.v * r.a).toFixed(1);
+  const s = ebc.sess;
+  $('ebcMah').textContent = s ? String(s.mah) : String(r.mah);
+  $('ebcWh').textContent = s ? s.wh.toFixed(2) : '0.00';
+  const z = s && s.campioni.length ? s.campioni[s.campioni.length - 1].t : 0;
+  $('ebcTempo').textContent = s ? hhmmss((s.aperta ? Date.now() : z) - s.tInizio) : '00:00:00';
+  const nomi = {CC: 'scarica', CP: 'scarica a potenza', CV: 'CARICA'};
+  if (r.stato === 'attivo') ebcBadge(nomi[r.modo] + ' in corso', r.modo === 'CV' ? 'b-bad' : 'b-on');
+  else if (r.stato === 'finito') ebcBadge(nomi[r.modo] + ' finita', 'b-idle');
+  else ebcBadge('fermo', 'b-idle');
+  ebcPulsanti();
+}
+
+function disegnaEbc() {
+  mostraEbc();
+  const s = ebc.sess, cv = $('ebcCurva');
+  if (!s || s.campioni.length < 2) { const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); return; }
+  const c = s.campioni, a = c[0], passo = Math.max(1, Math.ceil(c.length / 400)), curva = [];
+  for (let k = 0; k < c.length; k += passo) curva.push([(c[k].t - a.t) / 1000, c[k].v, c[k].a]);
+  const z = c[c.length - 1]; curva.push([(z.t - a.t) / 1000, z.v, z.a]);
+  disegnaCurva(cv, curva);
+}
+
+/* ---------- tasti ---------- */
+
+$('ebcConn').onclick = collegaEbc;
+$('ebcDisc').onclick = scollegaEbc;
+$('ebcAvvia').onclick = chiediScarica;
+$('ebcSi').onclick = confermaScarica;
+$('ebcNo').onclick = () => { clearTimeout(ebc.timerConf); $('ebcConf').hidden = true; ebc.proposta = null; };
+$('ebcFerma').onclick = () => fermaEbc('tasto');
+$('ebcCella').addEventListener('change', () => { salva('kiprim3.ebcCella', $('ebcCella').value); notaEbcCella(); proponiDaBatteria(); });
+$('ebcSetA').addEventListener('change', propostaTempo);
+document.querySelectorAll('#ebcRicette button').forEach(b => {
+  b.onclick = () => { $('ebcSetA').value = b.dataset.a; $('ebcSetV').value = b.dataset.v; propostaTempo(); ebcEsito('', ''); };
+});
+['ebcSetA', 'ebcSetV', 'ebcSetMin'].forEach(id => {
+  const v = carica('kiprim3.' + id, null); if (v !== null) $(id).value = v;
+  $(id).addEventListener('change', () => salva('kiprim3.' + id, $(id).value));
+});
+ebc.guardia = setInterval(guardiaEbc, 1000);
+if (!haSeriale && !haUSB && !window.__trasportoEbcDiProva) $('ebcConn').disabled = true;
+if (reg.pronto) riempiEbcCella();
+
+window.__ebc = ebc;            // per le prove
 
 </script>
 </body>
