@@ -379,7 +379,7 @@
   <div class="logo"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M36 4 L14 36 h14 l-5 24 L50 26 H35 z" fill="currentColor"/></svg></div>
   <div>
     <h1>Telecomando Kiprim ed EBC</h1>
-    <div class="sub">Versione 16</div>
+    <div class="sub">Versione 16.1</div>
   </div>
   <div class="stati">
     <span id="stateE" class="badge b-idle" data-no="1" hidden>EBC: non collegato</span>
@@ -3057,7 +3057,7 @@ function daSana(b, vPrima, vStacco, a, ohm) {
 
 /* Che cella è, guardando la forma della curva. Per ogni tipo cerco con quale capacità la sua curva passa più vicino a quella vera, dopo aver
    tolto i volt che si perdono subito (gli ohm) e un altro po', uguale dappertutto, che si perde nei primi dieci minuti. Tengo i tipi che ci
-   passano entro 12 millesimi di volt per cella: ognuno dice quanta parte della sua capacità è uscita. null = quel tipo non le somiglia. */
+   passano entro 12 millesimi di volt per cella: ognuno dice quanta parte della sua capacità è uscita, e con che errore. null = quel tipo non le somiglia. */
 const FORME = new WeakMap();                                      // una curva salvata non cambia più: il conto lo faccio una volta sola (due, se la voce passa su una batteria con altre celle)
 function parteDallaForma(e, n) {
   const gia = FORME.get(e);
@@ -3077,7 +3077,7 @@ function parteDallaForma(e, n) {
     return qui;
   };
   const trovati = punti.length >= 20 ? RIPOSO_RESTA.map(cerca) : RIPOSO_RESTA.map(() => ({errore: 1}));
-  const limite = Math.min(0.012, Math.max(0.008, 2 * Math.min(...trovati.map(x => x.errore)))), simili = trovati.map(x => x.errore <= limite ? x.parte : null);
+  const limite = Math.min(0.012, Math.max(0.008, 2 * Math.min(...trovati.map(x => x.errore)))), simili = trovati.map(x => x.errore <= limite ? x : null);
   FORME.set(e, {n, simili});
   return simili;
 }
@@ -3131,7 +3131,9 @@ function pagella(codice) {
     if (p.frena >= 2 && voto === 'buona') { voto = 'capire'; p.perche = 'ohm'; }
   } else if (sana) {
     const f = parteDallaForma(e, serieDi(b));
-    const simili = sana.tipi.filter((_, k) => f[k] && e.mah / f[k] <= 1.15 * b.capMah);       // una batteria non tiene molto più della sua etichetta: un tipo che lo direbbe non è il suo
+    // Una batteria non tiene molto più della sua etichetta: un tipo che lo direbbe non è il suo, a meno che la curva gli passi proprio addosso (8 millesimi).
+    // La prima scarica vera era così: un pacco Milwaukee, forma giusta e più mAh di quel tipo. Senza l'eccezione, più mAh davano un giudizio peggiore.
+    const simili = sana.tipi.filter((_, k) => f[k] && (e.mah / f[k].parte <= 1.15 * b.capMah || f[k].errore <= 0.008));
     p.sana = sana;
     // Buona: ne dà quanti una sana, e quanti una sana del tipo a cui somiglia. Le soglie le ho scelte su 36 celle finte, nuove e invecchiate.
     voto = e.mah < 0.8 * sana.da ? 'consumata' : e.mah >= 0.9 * sana.a || e.mah >= sana.da && simili.length && e.mah >= 0.86 * Math.max(...simili) ? 'buona' : 'capire';
@@ -5637,6 +5639,7 @@ let pagellaVista = '';
 function pagellaEbc() {
   const codice = ebc.sospesa || ebc.sess && ebc.sess.aperta ? '' : $('ebcCella').value, b = reg.batterie.get(codice), ferma = bloccoGuasta(b);
   // Arrivata allo stacco (o non so dove si è fermata) è scarica: il litio e il piombo, lasciati così, si rovinano. Una guasta invece non si ricarica.
+  // Le cariche fatte col suo caricatore l'app non le vede: per questo «se non l'hai già fatto».
   const e = b && eventiDi(codice).find(e => e.tipo === 'scarica' || e.tipo === 'carica'), mai = {'li-ion': 'al litio', LiFePO4: 'al litio', piombo: 'al piombo'}[chimicaDi(b)];
   const vuota = !!e && !!mai && !ferma && e.tipo === 'scarica' && Date.now() - e.t < 86400000 && (e.parziale || !(e.vFine > 1.03 * e.vStacco));
   const chiave = b ? JSON.stringify([b, ferma, vuota, reg.eventi.filter(e => e.tipo === 'scarica' || e.codice === codice).map(e => [e.id, e.codice, e.gradi])]) : '';
@@ -5644,7 +5647,7 @@ function pagellaEbc() {
   pagellaVista = chiave;
   const r = b ? riquadroPagella(codice, disegnaEbc) : null;
   $('ebcPagella').hidden = !r;
-  if (r && vuota) r.querySelector('.misureTesta').after(el('div', 'alert', 'Adesso ricarica ' + codice + ': una batteria ' + mai + ' non va lasciata scarica.'));
+  if (r && vuota) r.querySelector('.misureTesta').after(el('div', 'alert', 'Adesso ricarica ' + codice + ', se non l\'hai già fatto: una batteria ' + mai + ' non va lasciata scarica.'));
   $('ebcPagella').replaceChildren(...(r ? [r] : []));
 }
 

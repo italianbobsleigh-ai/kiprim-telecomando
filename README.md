@@ -26,6 +26,15 @@ I limiti legati alla batteria (tipo, celle, capacità) li controlla l'app, quind
 - Celle **guaste**: segnate nella scheda, l'app non accende su di loro né sul pacco che le contiene.
 - Aspetto scelto nelle **Opzioni** («Tutto nero» di partenza). Spunta per lasciar spegnere lo schermo durante la carica (parte spenta).
 
+## Versione 16.1: il giudizio alla prima prova, corretto sulla prima scarica vera
+La prima scarica completa fatta col vero EBC-A20 è di un pacco Milwaukee da 5000 mAh: 3407 mAh da 20,51 a 17,00 V con 2 A. La 16 scriveva «Da capire», la 16.1 «Sembra buona».
+- **Cosa non andava.** Dalla forma della curva l'app capisce a quali tipi di cella somiglia, e scarta un tipo se direbbe che la batteria tiene più del 15% sopra l'etichetta. Così, a parità di curva, chi dava più mAh poteva avere un giudizio peggiore.
+  Adesso un tipo resta se la curva gli passa entro 8 millesimi di volt per cella: con quella vera la distanza è di 4-6 millesimi.
+- **Cosa non cambia.** Confrontati uno per uno, i giudizi delle prove simulate cambiano solo per qualche batteria nuova, che adesso è riconosciuta: una su 768 prove, 12 su 8064 con letture e celle più sbagliate. Nessuna batteria invecchiata cambia giudizio.
+- **La curva vera è una delle prove** (`prove/curva-vera-mil02.json`, volt riletti da una foto dello schermo). Torna con le misure pubblicate di due celle da utensile, la Samsung
+  [25R](https://iopscience.iop.org/article/10.1149/1945-7111/ab78fd) e la [30Q](https://www.e3s-conferences.org/articles/e3sconf/pdf/2021/10/e3sconf_icies2020_00097.pdf): nella stessa prova un pacco sano ne darebbe circa 3300-3600. Che celle ci siano dentro il pacco, però, non è verificato.
+- «Adesso ricarica» dice anche «se non l'hai già fatto»: le cariche fatte col caricatore della batteria l'app non le vede.
+
 ## Versione 16: la pagella della batteria
 Dopo una scarica completa l'app scrive quanto vale la batteria: nella sua scheda, nell'elenco e nella scheda «Scarica (EBC)».
 - **Capacità che resta.** Il metro è la batteria stessa: la sua prima scarica completa, partita da piena, con gli stessi ampere e lo stesso stacco. Dal 90% in su «Buona», dall'80% «Un po' stanca», sotto «Consumata».
