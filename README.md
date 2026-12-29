@@ -10,6 +10,7 @@ Si apre da `index.html`. Serve un indirizzo `https` (per esempio GitHub Pages) o
 ## Sicurezza
 L'app è una comodità, non un dispositivo di sicurezza: le protezioni vere sono OVP/OCP e CC/CV dentro l'alimentatore.
 L'accensione dell'uscita chiede sempre conferma; SPEGNI ha la precedenza su tutto; se le misure si fermano scatta un allarme.
+I limiti legati alla batteria (tipo, celle, capacità) li controlla l'app, quindi valgono solo finché la pagina è aperta e collegata.
 
 ## Registro batterie, Claude e foglio Google (dalla versione 12)
 - **Registro batterie**: una scheda per ogni batteria e cella (codici `SISTEMA-PACCO-CELLA`, per esempio `VES-01-C2`), con cariche, misure, note e foto.
@@ -24,6 +25,19 @@ L'accensione dell'uscita chiede sempre conferma; SPEGNI ha la precedenza su tutt
   Mentre carica, la carica in corso viene messa da parte ogni 5 secondi: se l'app si chiude resta una «traccia».
 - Celle **guaste**: segnate nella scheda, l'app non accende su di loro né sul pacco che le contiene.
 - Aspetto scelto nelle **Opzioni** («Tutto nero» di partenza). Spunta per lasciar spegnere lo schermo durante la carica (parte spenta).
+
+## Versione 15.3: nove casi pericolosi chiusi
+Un'analisi della 15.2 con apparecchi finti ha trovato nove modi in cui l'app poteva lasciar rovinare una batteria. Adesso:
+1. **I limiti valgono anche a uscita accesa.** La stessa regola di «Accendi…» vale per «Applica» e a ogni misura: se con la manopola, dal frontale
+   o scegliendo dopo la batteria i volt o gli ampere passano il limite, l'app spegne, suona e lo lascia scritto finché non tocchi «Ho visto».
+2. **La domanda di conferma si chiude da sola** se cambia qualcosa (valori, batteria, spegnimenti automatici, manopola) o dopo 15 secondi, e alla conferma l'app rilegge l'apparecchio.
+3. **L'EBC non parte se i volt alle pinze non tornano** con la batteria scelta, e si ferma se lo diventano durante la scarica o se la scarica parte dal frontale con uno stacco pericoloso.
+4. **Una batteria nuova chiede tipo e volt**: da lì l'app conta le celle e sa i limiti di litio, litio ferro fosfato e piombo. Alle schede vecchie senza tipo non accende finché non lo scrivi.
+5. **Pacchi: stacco proposto più alto** (3,4 V per cella: 13,6 V per una Vesco) e niente scarica se le celle misurate differiscono di più di 0,10 V. L'EBC vede solo il totale: la cella più debole andrebbe sotto il minimo.
+6. **«Non lo so» vale «acceso»**: se un cavo cade o la pagina si chiude durante il lavoro, resta scritto (riquadro giallo) e l'altro apparecchio non parte sulla stessa batteria finché non lo rivede spento o non lo dici tu.
+7. **GUASTA vince sempre**, anche se il registro viene cancellato o si importa una copia vecchia. L'app chiede al tablet di non cancellare il registro e, se riparte vuoto, lo dice.
+8. **SPEGNI e FERMA fissi in basso**, sempre nello stesso angolo, in ogni scheda, con lo stato dei due apparecchi in mezzo.
+9. **SPEGNI svuota la coda**: un valore o un'accensione rimasti in attesa non arrivano più dopo lo spegnimento.
 
 ## Versione 15.2: piccole correzioni dopo la prima scarica vera
 - Provata col vero EBC-A20 (firmware 3.0.8): scarica 1 A per 5 minuti su un pacco Vesco, 83 mAh, salvata nel registro.
@@ -49,6 +63,10 @@ In `font/`: IBM Plex Sans e Mono, Geist e Geist Mono, Manrope (SIL Open Font Lic
 il gemello libero di Helvetica. Testi delle licenze in `licenze/`.
 
 ## Prove
+- `node prove/prove-sicurezza.js` rifà i nove casi della 15.3 sulla pagina vera, con un finto Kiprim e un finto EBC (`node prove/prove-sicurezza.js 3` ne fa uno solo). Serve Playwright con Chromium.
+- `node prove/prove-regole.js` controlla undici regole che le altre prove non toccano (pinze, limiti, ordine dei comandi, blocco fra i due apparecchi).
+- `node prove/prove-a-caso.js` fa otto giri di gesti a caso (cariche, scariche, manopole, batterie cambiate, SPEGNI nei momenti peggiori) e segna ogni regola di sicurezza che si rompe.
+- `prove/banco.js` è il banco comune: apre la pagina con gli apparecchi finti attaccati.
 - `node prove/prove-ebc.js` prova il linguaggio dell'EBC con gli esempi del documento di Kazhuu.
 - `prove/monta-prova-ebc.py` monta la pagina con un finto Kiprim e un finto EBC-A20 sullo stesso finto USB; si esegue con `node prove/esegui-prova.js`.
 - `node prove/prove.js` prova il "cuore" (fila dei comandi, contatori, spegnimenti automatici).

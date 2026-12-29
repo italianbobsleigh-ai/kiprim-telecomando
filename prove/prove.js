@@ -172,6 +172,27 @@ const LIM = {minuti: 0, mah: 0, aMax: 0, aMin: 0, sottoMs: 20000, graziaMs: 6000
     vero(az.length === 0 && Number.isNaN(lim.minuti), 'il cuore non scatta: è la pagina che deve rifiutare di accendere (vedi prova della pagina)');
   }
 
+  console.log('17. SPEGNI annulla i valori ancora in fila');
+  { const {finto, dev} = banco({acceso: true, v: 5, i: 0.5, ohm: 20});
+    finto.guasto.ritardaProssima = 80;                 // una lettura lenta: intanto si forma la fila
+    const lettura = dev.tensioneMisurata(), v = dev.impostaTensione(12), a = dev.impostaCorrente(3), on = dev.accendi();
+    await pausa(20); const off = dev.spegni();
+    const [rv, ra, ron, roff] = await Promise.all([v, a, on, off]); await lettura;
+    const dopo = finto.ricevuti.map(x => x.cmd).slice(finto.ricevuti.findIndex(x => x.cmd === 'output 0') + 1);
+    vero(roff.ok && finto.acceso === false && finto.v === 5 && finto.i === 0.5, 'spenta, e nell\'apparecchio restano 5 V e 0.5 A');
+    vero(!dopo.some(c => /^(output 1|voltage \d|current \d)/.test(c)), 'dopo «output 0» non arriva nessun comando che cambia qualcosa (' + dopo.join(', ') + ')');
+    vero(rv.annullato && ra.annullato && ron.annullato, 'e chi li aveva chiesti sa che sono stati annullati');
+    const poi = await dev.impostaTensione(6); vero(poi.ok && finto.v === 6, 'un valore chiesto dopo passa');
+  }
+
+  console.log('18. SPEGNI mentre un comando aspetta che la linea si riallinei');
+  { const {finto, dev} = banco({acceso: true, v: 5, i: 0.5, ohm: 20});
+    finto.guasto.perdiProssima = 1; await dev.tensioneMisurata();      // risposta persa: il prossimo comando prima riallinea
+    finto.guasto.ritardaProssima = 80;
+    const v = dev.impostaTensione(12); await pausa(60); const off = await dev.spegni(), rv = await v;
+    vero(off.ok && finto.acceso === false && finto.v === 5 && !rv.ok, 'il comando già pronto a partire non parte più: spenta, 5 V');
+  }
+
   console.log('\n' + ok + ' passate, ' + ko + ' fallite');
   process.exit(ko ? 1 : 0);
 })();

@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Telecomando Kiprim DC310S</title>
 <meta name="theme-color" content="#000000">
 <script>
@@ -90,7 +90,7 @@
   /* etichette di stato */
   .badge{display:inline-block;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:650}
   .b-on{background:var(--ok-bg);color:var(--ok-fg)}
-  .b-off{background:var(--off-bg);color:var(--off-fg)}
+  .b-off,.b-bad{background:var(--off-bg);color:var(--off-fg)}
   .b-wait{background:var(--warn-bg);color:var(--warn-fg)}
   .b-cv{background:var(--volt-bg);color:var(--volt-fg)}
   .b-cc{background:var(--amp-bg);color:var(--amp-fg)}
@@ -100,14 +100,41 @@
   .statoUscita.su{background:var(--off-bg);color:var(--off-fg);border:1px solid var(--off)}
   .statoUscita.giu{background:var(--panel2);color:var(--dim)}
   .statoUscita.boh{background:var(--warn-bg);color:var(--warn-fg)}
-  .spegni{background:var(--off);color:#fff;font-size:20px;min-height:68px;flex:2;min-width:180px}
-  .accendi{font-size:17px;min-height:68px;flex:1;min-width:130px}
+  .spegni{background:var(--off);color:#fff;font-size:20px;min-height:64px}
+  .accendi{font-size:17px;min-height:60px;flex:1;min-width:130px}
+  /* La barra in basso: FERMA (EBC) nell'angolo sinistro e SPEGNI (Kiprim) nell'angolo destro, in ogni scheda.
+     Il posto non cambia mai, così in un momento di fretta la mano ci va da sola. */
+  .barra{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:center;gap:14px;
+         padding:10px max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+         background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.18)}
+  .barra .spegni{flex:none;width:clamp(132px,20vw,210px);padding:8px 14px;line-height:1.15}
+  .barra .spegni small{display:block;font-size:13px;font-weight:600;opacity:.9}
+  .barra .spegni:disabled{background:var(--panel2);color:var(--dim)}
+  .barra .chi{flex:1 1 0;line-height:1.3;font-size:14px;color:var(--dim)}
+  .barra .chi b{display:block;font-size:16px;font-weight:650;color:var(--txt)}
+  .barra .chi span{font-variant-numeric:tabular-nums}
+  .barra .chi.su b{color:var(--off-fg)} .barra .chi.boh b{color:var(--warn-fg)}
+  #barraK{text-align:right}
+  #btnSpegni{margin-left:auto}
+  body.conBarra .pagina{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+  :root:has(body.conBarra){scroll-padding:72px 0 116px}        /* quello che porto in vista non finisce sotto la barra */
+  @media(max-width:640px){                                     /* schermo stretto: prima le scritte, sotto i due tasti */
+    .barra{flex-wrap:wrap;gap:8px 10px} .barra .chi{flex:1 1 40%} .barra .chi b{font-size:14px} .barra .chi span{font-size:13px}
+    .barra .spegni{order:1;flex:1 1 40%;width:auto;min-height:56px}
+    body.conBarra .pagina{padding-bottom:calc(170px + env(safe-area-inset-bottom))} :root:has(body.conBarra){scroll-padding-bottom:166px}
+  }
+  @media(max-height:480px){                                    /* tastiera aperta: barra più bassa, ma i tasti restano */
+    .barra{padding-top:6px;padding-bottom:6px} .barra .spegni{min-height:48px;font-size:17px} .barra .spegni small{display:inline;margin-left:6px}
+    :root:has(body.conBarra){scroll-padding:8px 0 76px}
+  }
   .conf{border:1px solid var(--warn);background:var(--warn-bg);border-radius:12px;padding:14px;margin-top:12px;line-height:1.5}
   .conf .row{margin-top:10px}
   .conf.fatto{border-color:var(--ok);background:var(--ok-bg)}
+  .conf.avviso{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:0 0 14px;color:var(--txt)}
+  .conf.avviso>div{flex:1 1 300px}
   .conf textarea{margin-top:4px}
   .voce .dx.rotta{color:var(--off-fg);font-weight:700}
-  #cellaNota.guasta{color:var(--off-fg);font-weight:600}
+  #cellaNota.guasta,#ebcCellaNota.guasta{color:var(--off-fg);font-weight:600}
   .temi{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px}
   .temi button{display:grid;gap:6px;justify-items:start;text-align:left;padding:10px;background:var(--panel2);color:var(--txt);border:2px solid var(--line);font-weight:600}
   .temi button.sel{border-color:var(--accent)}
@@ -212,6 +239,7 @@
   }
   :root[data-tema=a] .meas{background:#d5dccb;border:1px solid #a9b39c;border-radius:6px;padding:10px 12px;box-shadow:inset 0 2px 5px rgba(40,55,30,.18)}
   :root[data-tema=a] .meas .v{font-weight:600;letter-spacing:-.02em;font-size:clamp(30px,4.6vw,46px)}
+  @media(min-width:980px){:root[data-tema=a] .meas .v{font-size:clamp(30px,3.4vw,46px)}}      /* in due colonne «16.00» e «1.000» si toccavano */
   :root[data-tema=a] .meas .l{color:#3c4a3a;text-transform:uppercase;font-size:12px;letter-spacing:.08em}
   :root[data-tema=a] h2{text-transform:uppercase;font-size:12.5px;letter-spacing:.09em;color:var(--dim)}
   :root[data-tema=a] button,:root[data-tema=a] input,:root[data-tema=a] select,:root[data-tema=a] .chip,:root[data-tema=a] canvas,:root[data-tema=a] .statoUscita{border-radius:6px}
@@ -308,6 +336,7 @@
   :root[data-tema=c] h2{font-weight:800;font-size:16px}
   :root[data-tema=c] button{border-radius:14px;font-weight:700}
   :root[data-tema=c] .spegni,:root[data-tema=c] .accendi{border-radius:18px}
+  :root[data-tema=c] .barra .spegni{border-radius:16px}
   :root[data-tema=c] canvas{border-color:transparent;background:var(--panel2)} 
 </style>
 </head>
@@ -316,6 +345,7 @@
 
 <div id="allarme" hidden>
   <div id="allarmeTesto" style="flex:1"></div>
+  <button id="btnVisto" hidden>Ho visto</button>
   <button id="btnMuto">Silenzia</button>
 </div>
 
@@ -323,10 +353,15 @@
   <div class="logo"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M36 4 L14 36 h14 l-5 24 L50 26 H35 z" fill="currentColor"/></svg></div>
   <div>
     <h1>Telecomando Kiprim DC310S</h1>
-    <div class="sub">Versione 15.2</div>
+    <div class="sub">Versione 15.3</div>
   </div>
   <span id="state" class="badge b-off">Kiprim: non collegato</span>
 </header>
+
+<!-- quello che non so più per certo, o che è andato perso: resta scritto finché non lo chiudi tu -->
+<div id="forseK" class="conf avviso" hidden><div id="forseKTesto"></div><button id="forseKOk" class="ghost">È spento, ho guardato</button></div>
+<div id="forseE" class="conf avviso" hidden><div id="forseETesto"></div><button id="forseEOk" class="ghost">È fermo, ho guardato</button></div>
+<div id="avvisoReg" class="conf avviso" hidden><div id="avvisoRegTesto"></div><button id="avvisoRegOk" class="ghost">Ho capito</button></div>
 
 <nav class="seg viste" id="viste">
   <button data-v="tele" class="sel">Telecomando</button>
@@ -386,7 +421,6 @@
 <section class="card">
   <div id="statoUscita" class="statoUscita boh">non collegato</div>
   <div class="row">
-    <button id="btnSpegni" class="spegni" disabled>SPEGNI</button>
     <button id="btnAccendi" class="accendi" disabled>Accendi…</button>
   </div>
   <div id="confAccendi" class="conf" hidden>
@@ -410,8 +444,8 @@
     </div>
   </div>
   <div id="fcReferto" class="risposta"></div>
-  <div class="hint">SPEGNI manda solo lo spegnimento e poi controlla. Accendi rilegge i valori veri e te li fa confermare.
-    Guarda sempre cosa c'è attaccato ai morsetti.</div>
+  <div class="hint">SPEGNI è sempre nell'angolo in basso a destra, in ogni scheda: manda solo lo spegnimento e poi controlla.
+    Accendi rilegge i valori veri e te li fa confermare. Guarda sempre cosa c'è attaccato ai morsetti.</div>
 </section>
 
 <!-- impostazioni -->
@@ -439,7 +473,7 @@
   <div id="confApplica" class="conf" hidden>
     <div id="confApplicaTesto"></div>
     <div class="row">
-      <button id="btnAppSi">Sì, alza la tensione</button>
+      <button id="btnAppSi">Sì, applica</button>
       <button id="btnAppNo" class="ghost">Annulla</button>
     </div>
   </div>
@@ -575,7 +609,7 @@
     <h2 style="margin:0">Misure EBC</h2>
     <span id="ebcStato" class="badge b-off">non collegato</span>
   </div>
-  <div class="meas">
+  <div class="meas" id="ebcMeas">
     <div><div class="v" id="ebcV">--.--</div><div class="l">volt</div></div>
     <div><div class="v" id="ebcA">-.---</div><div class="l">ampere</div></div>
     <div><div class="v" id="ebcW">--.-</div><div class="l">watt</div></div>
@@ -599,18 +633,17 @@
   <div id="ebcCellaNota" class="hint"></div>
   <div class="row" style="margin-top:10px">
     <div class="half"><label for="ebcSetA">Corrente (A)</label><input id="ebcSetA" type="number" min="0.01" max="20" step="0.01" value="1.00"></div>
-    <div class="half"><label for="ebcSetV">Stacco a (V)</label><input id="ebcSetV" type="number" min="0.1" max="30" step="0.01" value="3.00"></div>
+    <div class="half"><label for="ebcSetV">Stacco a (V)</label><input id="ebcSetV" type="number" min="0.1" max="30" step="0.01" placeholder="scegli la batteria"></div>
   </div>
   <div class="row">
     <div class="half"><label for="ebcSetMin">Tempo massimo (minuti, 0 = nessuno)</label><input id="ebcSetMin" type="number" min="0" max="999" step="1" value="0"></div>
   </div>
   <div class="row" id="ebcRicette" style="margin-top:6px">
     <button class="ghost" data-a="1.00" data-v="3.00">Cella 18650 · 1 A · 3,00 V</button>
-    <button class="ghost" data-a="1.00" data-v="12.00">Vesco 4S · 1 A · 12,0 V</button>
-    <button class="ghost" data-a="2.00" data-v="15.00">Milwaukee M18 · 2 A · 15,0 V</button>
+    <button class="ghost" data-a="1.00" data-v="13.60">Vesco 4S · 1 A · 13,6 V</button>
+    <button class="ghost" data-a="2.00" data-v="17.00">Milwaukee M18 · 2 A · 17,0 V</button>
   </div>
   <div class="row" style="margin-top:14px">
-    <button id="ebcFerma" class="spegni" disabled>FERMA</button>
     <button id="ebcAvvia" class="accendi" disabled>Avvia scarica…</button>
   </div>
   <div id="ebcConf" class="conf" hidden>
@@ -621,8 +654,9 @@
     </div>
   </div>
   <div id="ebcEsito" class="esito" hidden></div>
-  <div class="hint">FERMA manda solo l'arresto e poi controlla. Lo stacco in volt lo controlla l'EBC da solo:
-    anche se il tablet si spegne o il cavo si stacca, l'EBC si ferma comunque alla tensione impostata.
+  <div class="hint">FERMA è sempre nell'angolo in basso a sinistra, in ogni scheda: manda solo l'arresto e poi controlla.
+    Lo stacco in volt lo controlla l'EBC da solo: anche se il tablet si spegne o il cavo si stacca, l'EBC si ferma comunque alla tensione impostata.
+    Per un pacco lo stacco è più alto che per una cella sola (3,4 V per cella invece di 3,0): l'EBC vede solo il totale, e la cella più debole arriva in fondo prima delle altre.
     Prima di avviare misura col multimetro la tensione sulle pinze: deve essere uguale a quella che legge l'EBC.</div>
 </section>
 
@@ -651,14 +685,23 @@
       <div class="half"><label for="nPos">Posizione dal meno</label><input id="nPos" type="number" min="1" max="99" step="1" placeholder="1"></div>
     </div>
     <div class="row">
+      <div class="half"><label for="nChim">Tipo di batteria</label>
+        <select id="nChim" class="largo"><option value="">scegli…</option><option value="li-ion">litio (18650, Vesco, M18, DeWalt)</option><option value="LiFePO4">litio ferro fosfato (LiFePO4)</option><option value="piombo">piombo (auto, trattore)</option><option value="NiMH">NiMH</option><option value="altro">altro, o non lo so</option></select></div>
+      <div class="half"><label for="nCap">Capacità (mAh)</label><input id="nCap" type="number" min="0" step="1" placeholder="2600"></div>
+    </div>
+    <div class="row" id="nSerieBox">
+      <div class="half"><label for="nVolt">Volt scritti sulla batteria</label><input id="nVolt" type="number" min="0" max="100" step="0.1" placeholder="14.4"></div>
+      <div class="half"><label for="nSerie">Celle in serie</label><input id="nSerie" type="number" min="1" max="30" step="1" placeholder="le conto io"></div>
+    </div>
+    <div id="nLimiti" class="hint" style="margin-top:0"></div>
+    <div class="row">
       <div class="half"><label for="nMarca">Marca</label><input id="nMarca" type="text" maxlength="40"></div>
       <div class="half"><label for="nModello">Nome batteria</label><input id="nModello" type="text" maxlength="40"></div>
     </div>
     <div class="row">
       <div class="half"><label for="nCella">Nome della pila</label><input id="nCella" type="text" maxlength="40"></div>
-      <div class="half"><label for="nCap">Capacità (mAh)</label><input id="nCap" type="number" min="0" step="1"></div>
+      <div class="half"><label for="nDati">Altri dati</label><input id="nDati" type="text" maxlength="80"></div>
     </div>
-    <div><label for="nDati">Dati (tensione, celle…)</label><input id="nDati" type="text" maxlength="80"></div>
     <div id="nCodice" class="hint"></div>
     <div class="row"><button id="nSalva">Crea</button><button id="nAnnulla" class="ghost">Annulla</button></div>
   </div>
@@ -669,6 +712,7 @@
   </div>
   <input type="file" id="regFile" accept=".json,application/json" hidden>
   <div id="regMsg" class="hint"></div>
+  <div id="regMemoria" class="hint"></div>
 </section>
 </div>
 <div class="colonna">
@@ -737,6 +781,16 @@
 </div>
 </div>
 
+</div><!-- fine pagina -->
+
+<!-- La barra fissa. Sta fuori dalle schede: c'è sempre quando è collegato qualcosa. -->
+<div id="barra" class="barra" hidden>
+  <button id="ebcFerma" class="spegni" disabled hidden>FERMA<small>EBC</small></button>
+  <div id="barraE" class="chi" hidden><b id="barraE1"></b><span id="barraE2"></span></div>
+  <div id="barraK" class="chi" hidden><b id="barraK1"></b><span id="barraK2"></span></div>
+  <button id="btnSpegni" class="spegni" disabled hidden>SPEGNI<small>Kiprim</small></button>
+</div>
+
 <script>
 /* =====================================================================
    CUORE DEL PROGRAMMA — non tocca la pagina, si può provare da solo.
@@ -773,6 +827,7 @@ class Linea {
     this.errori = 0;
     this.persa = false;
     this.chiusa = false;
+    this.epoca = 0;              // cambia a ogni SPEGNI: le impostazioni chieste prima non partono più
     this.dec = new TextDecoder();
     this.enc = new TextEncoder();
     trasporto.onDati   = bytes  => this._dati(bytes);
@@ -788,8 +843,19 @@ class Linea {
 
   // un'impostazione: l'apparecchio non risponde niente, salvo ERR
   imposta(cmd, opz = {}) {
-    return this._accoda({tipo: 'imposta', cmd, urgente: !!opz.urgente});
+    return this._accoda({tipo: 'imposta', cmd, urgente: !!opz.urgente, epoca: this.epoca});
   }
+
+  // SPEGNI: un «output 1» o una tensione ancora in fila non devono arrivare DOPO lo spegnimento.
+  // Quelli in fila li tolgo subito; quello già uscito dalla fila (aspetta il riallineamento) si accorge
+  // dell'epoca cambiata e non scrive niente. Le domande restano: non cambiano nulla nell'apparecchio.
+  annullaImpostazioni() {
+    this.epoca++;
+    const via = this.fila.filter(j => this._scaduta(j));
+    this.fila = this.fila.filter(j => !this._scaduta(j));
+    via.forEach(j => j.res({ok: false, annullato: true, perche: 'annullato da SPEGNI'}));
+  }
+  _scaduta(job) { return job.tipo === 'imposta' && !job.urgente && job.epoca !== this.epoca; }
 
   // scrive SUBITO, senza aspettare nemmeno il comando in corso.
   // Serve solo per "output 0": non ha risposta, quindi non può sfasare niente.
@@ -843,18 +909,20 @@ class Linea {
       if (!await this._riallinea()) return {ok: false, perche: 'linea non allineata'};
     }
 
+    if (this._scaduta(job)) return {ok: false, annullato: true, perche: 'annullato da SPEGNI'};
+
     if (job.tipo === 'imposta') {
       let arrivata = null;
       this.attesa = riga => { if (arrivata === null) arrivata = riga; };
       try { await this._scrivi(job.cmd); }
-      catch (e) { this.attesa = null; return this._fallito('scrittura non riuscita: ' + (e && e.message || e)); }
+      catch (e) { this.attesa = null; return Object.assign(this._fallito('scrittura non riuscita: ' + (e && e.message || e)), {forse: true}); }
       await pausa(this.assestamento);
       this.attesa = null;
       if (arrivata === null) return {ok: true};
       if (/^ERR/i.test(arrivata)) return {ok: false, perche: 'l\'apparecchio ha rifiutato il comando (ERR)', err: true};
       this.daRiallineare = true;
       if (spegnimentoUrgente) return {ok: true};
-      return {ok: false, perche: 'risposta inattesa a ' + job.cmd + ': ' + arrivata};
+      return {ok: false, forse: true, perche: 'risposta inattesa a ' + job.cmd + ': ' + arrivata};
     }
 
     // domanda
@@ -1000,8 +1068,10 @@ class Apparecchio {
   }
 
   // Spegne SEMPRE con output 0 (mai "inverti"), salta la fila, e controlla.
+  // Prima di tutto annulla le impostazioni in attesa: se no un «output 1» rimasto in fila riaccenderebbe dopo.
   async spegni() {
     let ultimo = '';
+    this.l.annullaImpostazioni();
     try { await this.l.subito('output 0'); } catch (e) { ultimo = 'scrittura non riuscita'; }   // prima di tutto
     for (let giro = 0; giro < 3; giro++) {
       const r = await this.l.imposta('output 0', {urgente: true});
@@ -1012,12 +1082,14 @@ class Apparecchio {
     return {ok: false, perche: ultimo};
   }
 
+  // Se non riesce dice anche cosa so: spenta = l'apparecchio dice OFF; forse = comando partito, può essere accesa.
   async accendi() {
     const r = await this.l.imposta('output 1');
     if (!r.ok) return r;
     const s = await this.uscita();
     if (s.ok && s.valore === true) return {ok: true};
-    return {ok: false, perche: s.ok ? 'l\'apparecchio dice ancora OFF' : s.perche};
+    if (s.ok) return {ok: false, spenta: true, perche: 'l\'apparecchio dice ancora OFF'};
+    return {ok: false, forse: true, perche: s.perche};       // comando partito, risposta persa: può essere accesa
   }
 }
 
@@ -1326,8 +1398,17 @@ const app = {
   tCollegato: 0,
   vSet: NaN, aSet: NaN,    // quello che c'è DAVVERO nell'apparecchio
   sporchi: false,          // campi scritti ma non applicati
-  applicoIo: false,
+  applicoIo: false,        // sto mandando dei valori
+  turno: Promise.resolve(),   // gli «Applica» vanno in fila: finisce quando è finito l'ultimo
   uscitaVista: null,       // true / false / null = non lo so
+  forseAccesa: false,      // ho mandato «output 1» e non ho ancora visto la risposta: può essere accesa
+  accendendo: false,       // «output 1» in viaggio
+  nAcc: 0,                 // cambia a ogni SPEGNI: un'accensione o un «Applica» in corso si fermano
+  cambi: 0,                // cambia quando accendo o spengo: una lettura dell'uscita chiesta prima non vale più
+  firma: '',               // com'era il banco quando è comparsa la domanda «Accendo?»
+  chiesti: '',             // i valori mostrati nella domanda di «Applica»
+  pinzeDa: 0,              // da quando i volt sono troppo bassi con la corrente che passa
+  ultima: null,            // l'ultima misura buona, per la barra in basso
   protInCorso: false,
   allarmi: new Map(), muto: false, ultimoBip: 0,
   ultimoSalvataggio: 0,
@@ -1336,6 +1417,8 @@ const app = {
   girando: null,           // il giro di lettura in corso
   ultimaStoria: 0
 };
+// «Non lo so» vale «accesa»: solo una lettura che dice spenta mi fa stare tranquillo.
+const accesaOForse = () => app.aperto && (app.uscitaVista !== false || app.forseAccesa);
 let sess = nuovaSessione();
 let campioni = [];         // tutte le misure della sessione: grafico e CSV
 let passoCamp = 1, contaCamp = 0;   // quando sono troppe ne tengo una ogni passoCamp
@@ -1394,8 +1477,12 @@ function bip() {
   } catch (e) {}
 }
 
+// Due tipi di allarme. Una CONDIZIONE (numeri vecchi, cavo staccato) va via da sola quando passa.
+// Un FATTO (l'app ha spento per sicurezza) resta scritto finché la persona non tocca «Ho visto»: se era in un'altra stanza lo trova.
+const FATTI = ['fermata', 'ebcBanco', 'ebcLimite'];
+
 function allarmeSu(chiave, testo) {
-  const nuovo = !app.allarmi.has(chiave);
+  const nuovo = !app.allarmi.has(chiave) || (FATTI.includes(chiave) && app.allarmi.get(chiave) !== testo);   // un fatto diverso suona di nuovo
   app.allarmi.set(chiave, testo);
   if (nuovo) { app.muto = false; evento('ALLARME: ' + testo, 'er'); }
   disegnaAllarmi();
@@ -1408,6 +1495,75 @@ function disegnaAllarmi() {
   box.hidden = app.allarmi.size === 0;
   $('allarmeTesto').textContent = Array.from(app.allarmi.values()).join('  •  ');
   $('btnMuto').textContent = app.muto ? 'suono spento' : 'Silenzia';
+  $('btnVisto').hidden = !FATTI.some(k => app.allarmi.has(k));
+}
+
+/* ---------- chi era acceso quando ho smesso di vederlo ----------
+   Se il cavo si stacca, se la pagina si ricarica o se si scollega lasciando accesa l'uscita, l'apparecchio continua da solo.
+   Qui resta scritto (anche a pagina chiusa) quale apparecchio PUÒ essere ancora acceso e su quale batteria: finché è «forse»,
+   l'altro apparecchio non parte sulla stessa batteria. Lo tolgono solo una lettura vera (mi ricollego e lo vedo fermo)
+   oppure la persona, che va a guardare e tocca il tasto. */
+const lavoro = Object.assign({kiprim: null, ebc: null}, carica('kiprim3.lavoro', null));    // {stato: 'acceso' | 'spento' | 'forse', codice, t}
+for (const chi of ['kiprim', 'ebc']) if (lavoro[chi] && lavoro[chi].stato === 'acceso') lavoro[chi].stato = 'forse';   // la pagina si era chiusa mentre lavorava
+const forseAcceso = chi => !!lavoro[chi] && lavoro[chi].stato === 'forse';
+
+function ricordaLavoro(chi, stato, codice) {
+  const c = lavoro[chi];
+  if (codice === undefined) codice = c ? c.codice : '';
+  if (c && c.stato === stato && c.codice === codice) return;
+  lavoro[chi] = {stato, codice, t: stato === 'forse' && c && c.stato === 'acceso' ? c.t : Date.now()};   // di un «forse» tengo l'ora in cui era partito
+  salva('kiprim3.lavoro', lavoro);
+  disegnaForse();
+}
+function disegnaForse() {
+  for (const [chi, id, nome, tasto] of [['kiprim', 'forseK', 'il Kiprim era ACCESO', 'È spento, ho guardato'], ['ebc', 'forseE', 'l\'EBC stava SCARICANDO', 'È fermo, ho guardato']]) {
+    const c = lavoro[chi];
+    $(id).hidden = !forseAcceso(chi);
+    if (!$(id).hidden) $(id + 'Testo').textContent = 'L\'ultima volta che l\'ho visto, ' + nome + (c.codice ? ' su ' + c.codice : '') + ' (partito il ' + new Date(c.t).toLocaleString('it-IT', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) +
+      '). Può esserlo ancora. Vai a guardarlo: se ' + (chi === 'kiprim' ? 'l\'uscita è spenta' : 'è fermo') + ' tocca «' + tasto + '». Se lo ricolleghi, controllo io.';
+  }
+}
+$('forseKOk').onclick = () => { ricordaLavoro('kiprim', 'spento'); allarmeGiu('cavo'); evento('Kiprim: la persona ha guardato, è spento', 'ok'); };
+$('forseEOk').onclick = () => { ricordaLavoro('ebc', 'spento'); allarmeGiu('ebcPerso'); evento('EBC: la persona ha guardato, è fermo', 'ok'); };
+
+/* ---------- le domande «Accendo?» e «Cambio i valori?» ----------
+   Una domanda vale solo per quello che c'era quando è comparsa. Se cambia qualcosa (valori, batteria, spegnimenti automatici,
+   manopola, SPEGNI) si chiude da sola; se nessuno risponde, scade dopo 15 secondi. */
+let timerDomanda = null;
+function mostraDomanda(id, testo) {
+  $(id + 'Testo').textContent = testo;
+  $(id).hidden = false;
+  $(id).scrollIntoView({block: 'nearest'});
+  clearTimeout(timerDomanda);
+  timerDomanda = setTimeout(() => chiudiDomande('sono passati 15 secondi'), 15000);
+}
+function chiudiDomande(perche) {
+  clearTimeout(timerDomanda);
+  const aperta = !$('confAccendi').hidden || !$('confApplica').hidden;
+  $('confAccendi').hidden = true; $('confApplica').hidden = true;
+  app.firma = ''; app.chiesti = '';
+  if (aperta && perche) esito('Ho chiuso la domanda: ' + perche + '. Se va ancora bene, premi di nuovo il tasto.', '');
+}
+
+/* ---------- la barra in basso: FERMA (EBC) a sinistra e SPEGNI (Kiprim) a destra, sempre lì, in ogni scheda ---------- */
+function disegnaBarra() {
+  const e = window.__ebc && window.__ebc.aperto ? window.__ebc : null, k = app.aperto;
+  $('barra').hidden = !k && !e;
+  document.body.classList.toggle('conBarra', k || !!e);
+  $('btnSpegni').hidden = $('barraK').hidden = !k;
+  $('ebcFerma').hidden = $('barraE').hidden = !e;
+  const metti = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
+  const scrivi = (id, stato, cls, numeri) => { $(id).className = 'chi ' + cls; metti(id + '1', stato); metti(id + '2', numeri); };
+  if (k) {
+    const u = app.ultima, acceso = app.uscitaVista === true, forse = !acceso && accesaOForse(), vecchi = !u || Date.now() - u.t > VECCHI_MS, chi = $('cellaSel').value;
+    scrivi('barraK', acceso ? 'Kiprim ACCESO' : forse ? 'Kiprim: non so se è acceso' : 'Kiprim spento', acceso ? 'su' : forse ? 'boh' : '',
+      [chi, vecchi ? 'non arrivano misure' : acceso ? u.v.toFixed(2) + ' V · ' + u.a.toFixed(3) + ' A' : ''].filter(Boolean).join(' · '));
+  }
+  if (e) {
+    const r = e.ultimo, attivo = !!r && r.stato === 'attivo', muto = !r || Date.now() - e.tUltimo > VECCHI_MS, chi = attivo && e.sess ? e.sess.codice : $('ebcCella').value;
+    scrivi('barraE', attivo ? (r.modo === 'CV' ? 'EBC: CARICA in corso' : 'EBC: scarica in corso') : muto ? 'EBC: non risponde' : 'EBC fermo', attivo ? 'su' : muto ? 'boh' : '',
+      [chi, muto ? 'non arrivano misure' : attivo ? r.v.toFixed(2) + ' V · ' + r.a.toFixed(2) + ' A · ' + r.mah + ' mAh' : ''].filter(Boolean).join(' · '));
+  }
 }
 
 /* ---------- piccole funzioni ---------- */
@@ -1426,6 +1582,7 @@ function abilita() {
   ['setV', 'setA', 'btnApply', 'btnRead', 'btnAccendi', 'btnSpegni'].forEach(id => { $(id).disabled = !a; });
   $('btnConn').disabled = a;
   $('btnDisc').disabled = !a;
+  disegnaBarra();
 }
 
 function segnaSporchi(si) {
@@ -1455,39 +1612,42 @@ function limiti() {
 
 /* ---------- veglia in secondo piano ---------- */
 // Chrome su Android ferma le pagine in secondo piano dopo un minuto, tranne quelle che riproducono audio.
-// Mentre il Kiprim è collegato tengo acceso un suono che non si sente (25 Hz, bassissimo): così il giro
-// delle letture continua anche se si passa a un'altra app. A Kiprim scollegato lo spengo.
+// Mentre il Kiprim o l'EBC è collegato tengo acceso un suono che non si sente (25 Hz, bassissimo): così il giro
+// delle letture continua anche se si passa a un'altra app. Quando non è collegato più nessuno lo spengo.
+// Dura 10 secondi e ricomincia: i suoni sotto i 5 secondi Chrome non li conta come musica.
 // NON è una protezione: se Android ferma lo stesso la pagina, gli spegnimenti automatici si fermano con lei.
 let vegliaAudio = null;
 function suonoMuto() {
-  const hz = 8000, sec = 4, n = hz * sec, buf = new ArrayBuffer(44 + n * 2), d = new DataView(buf);
+  const hz = 8000, sec = 10, n = hz * sec, buf = new ArrayBuffer(44 + n * 2), d = new DataView(buf);
   const scrivi = (o, t) => { for (let i = 0; i < t.length; i++) d.setUint8(o + i, t.charCodeAt(i)); };
   scrivi(0, 'RIFF'); d.setUint32(4, 36 + n * 2, true); scrivi(8, 'WAVEfmt '); d.setUint32(16, 16, true);
   d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, hz, true); d.setUint32(28, hz * 2, true);
   d.setUint16(32, 2, true); d.setUint16(34, 16, true); scrivi(36, 'data'); d.setUint32(40, n * 2, true);
-  for (let i = 0; i < n; i++) d.setInt16(44 + i * 2, Math.round(70 * Math.sin(2 * Math.PI * 25 * i / hz)), true);   // 4 s = 100 onde intere: il giro non fa "clic"
+  for (let i = 0; i < n; i++) d.setInt16(44 + i * 2, Math.round(70 * Math.sin(2 * Math.PI * 25 * i / hz)), true);   // 10 s = 250 onde intere: il giro non fa "clic"
   return URL.createObjectURL(new Blob([buf], {type: 'audio/wav'}));
 }
 function mostraVeglia() {
   const el = $('vegliaStato'); if (!el) return;
-  el.textContent = app.veglia === 'accesa' ? 'Registro anche in secondo piano: finché il Kiprim è collegato puoi passare a un\'altra app (vedi la notifica audio del tablet).'
+  el.textContent = app.veglia === 'accesa' ? 'Registro anche in secondo piano: finché un apparecchio è collegato puoi passare a un\'altra app (vedi la notifica audio del tablet).'
     : app.veglia === 'rifiutata' ? 'Il tablet non mi lascia restare attiva in secondo piano: tieni la pagina davanti, oppure usa la finestra divisa.'
     : 'Quando il Kiprim è collegato registro anche in secondo piano.';
 }
+const qualcunoCollegato = () => app.aperto || !!(window.__ebc && window.__ebc.aperto);
 async function vegliaSu() {
   try {
     if (!vegliaAudio) { vegliaAudio = new Audio(suonoMuto()); vegliaAudio.loop = true; vegliaAudio.volume = 1; }
     await vegliaAudio.play();
     app.veglia = 'accesa';
     if ('mediaSession' in navigator) {
-      try { navigator.mediaSession.metadata = new MediaMetadata({title: 'Kiprim collegato', artist: 'Il telecomando registra anche in secondo piano'}); } catch (e) {}
-      const resta = () => { if (app.aperto && vegliaAudio) vegliaAudio.play().catch(() => {}); };
+      try { navigator.mediaSession.metadata = new MediaMetadata({title: app.aperto ? 'Kiprim collegato' : 'EBC collegato', artist: 'Il telecomando registra anche in secondo piano'}); } catch (e) {}
+      const resta = () => { if (qualcunoCollegato() && vegliaAudio) vegliaAudio.play().catch(() => {}); };
       ['play', 'pause', 'stop'].forEach(a => { try { navigator.mediaSession.setActionHandler(a, resta); } catch (e) {} });
     }
   } catch (e) { app.veglia = 'rifiutata'; }
   mostraVeglia();
 }
 function vegliaGiu() {
+  if (qualcunoCollegato()) return;                              // l'altro apparecchio è ancora collegato
   try { if (vegliaAudio) vegliaAudio.pause(); } catch (e) {}
   app.veglia = 'spenta';
   mostraVeglia();
@@ -1526,22 +1686,34 @@ document.addEventListener('visibilitychange', () => {
 });
 
 window.addEventListener('beforeunload', e => {
-  if (app.aperto && app.uscitaVista !== false) { e.preventDefault(); e.returnValue = ''; }
+  if (accesaOForse()) { e.preventDefault(); e.returnValue = ''; }
 });
 
 /* ---------- uscita: quello che si vede ---------- */
 
 function vistaUscita(acceso, fonte) {
+  if (acceso === null && (app.uscitaVista === true || app.forseAccesa)) ricordaLavoro('kiprim', 'forse', $('cellaSel').value);   // smetto di vederlo mentre era acceso
+  if (acceso !== null) app.forseAccesa = false;                  // l'ho letto: non è più un forse
   if (app.uscitaVista === acceso) return;
   const prima = app.uscitaVista;
   app.uscitaVista = acceso;
+  if (acceso === true) {
+    // mi ricollego e lo trovo ancora acceso: la batteria è quella di prima, anche se intanto nel menu ne è stata guardata un'altra
+    const c = lavoro.kiprim;
+    if (prima === undefined && c && c.stato !== 'spento' && c.codice && c.codice !== $('cellaSel').value && reg.batterie.has(c.codice)) {
+      $('cellaSel').value = c.codice; salva('kiprim3.cella', c.codice); notaCella();
+      evento('uscita ancora accesa: nel menu rimetto ' + c.codice + ', la batteria con cui era partita', 'wa');
+    }
+    ricordaLavoro('kiprim', 'acceso', $('cellaSel').value);
+  } else if (acceso === false) ricordaLavoro('kiprim', 'spento');
   if (typeof suCambioUscita === 'function') { try { suCambioUscita(acceso, prima, fonte); } catch (e) { evento('registro: ' + (e && e.message || e), 'er'); } }
   const el = $('statoUscita');
   if (acceso === true)       { el.textContent = 'USCITA ACCESA'; el.className = 'statoUscita su'; wakeSu(); }
   else if (acceso === false) { el.textContent = 'uscita spenta'; el.className = 'statoUscita giu'; wakeGiu(); }
   else                       { el.textContent = 'stato dell\'uscita sconosciuto'; el.className = 'statoUscita boh'; wakeGiu(); }
   if (acceso !== null) evento('uscita ' + (acceso ? 'ACCESA' : 'spenta') + ' (' + fonte + ')', acceso ? 'ok' : '');
-  $('confAccendi').hidden = true;
+  chiudiDomande();
+  disegnaBarra();
 }
 
 /* CV o CC: l'apparecchio non lo dice, lo ricavo dal confronto fra la
@@ -1772,35 +1944,53 @@ async function ciclo() {
 async function giro(n) {
   const dev = app.dev, mio = app.gen;
   const rv = await dev.tensioneMisurata();
-  let ra = {ok: false}, ro = {ok: false};
-  if (rv.ok || rv.err) { ra = await dev.correnteMisurata(); ro = await dev.uscita(); }
+  let ra = {ok: false}, ro = {ok: false}, cambi = 0;
+  if (rv.ok || rv.err) { ra = await dev.correnteMisurata(); cambi = app.cambi; ro = await dev.uscita(); }
   if (n % 3 === 0 && rv.ok) await rileggi(false);             // la manopola del frontale resta attiva: ricontrollo i valori
   if (app.gen !== mio) return;
 
-  const m = {v: rv.ok ? rv.valore : NaN, a: ra.ok ? ra.valore : NaN, acceso: ro.ok ? ro.valore : null};
+  // se dopo la domanda ho acceso o spento, la risposta è di prima: non la uso (la prossima arriva fra un secondo)
+  const m = {v: rv.ok ? rv.valore : NaN, a: ra.ok ? ra.valore : NaN, acceso: ro.ok && cambi === app.cambi ? ro.valore : null};
   const ora = Date.now();
   const azioni = passo(sess, m, ora, limiti());
-  if (ro.ok) vistaUscita(ro.valore, 'letto dall\'apparecchio');
+  if (m.acceso !== null) vistaUscita(m.acceso, 'letto dall\'apparecchio');
   mostra(m, ora);
   for (const az of azioni) {
     if (az.tipo === 'evento') evento(az.testo, 'wa');
     if (az.tipo === 'spegni') await spegniAutomatico(az.motivo);
   }
-  const guasto = controlloPinze(m, ora);
-  if (guasto) await spegniAutomatico(guasto);
+  const guasto = controlloPinze(m, ora), troppo = guasto ? '' : sentinella(m);
+  if (guasto) allarmeSu('fermata', 'STACCA SUBITO una pinza. Spegnimento di sicurezza: ' + guasto + '.');     // a pinze invertite la batteria si scarica anche a uscita spenta
+  if (troppo) allarmeSu('fermata', 'Spegnimento di sicurezza: ' + troppo + ' Se ai morsetti c\'è altro, cambia la scelta in «Collegato ai morsetti».');
+  if (guasto || troppo) await spegniAutomatico((guasto || troppo).replace(/\.$/, ''));
+}
+
+/* La sentinella: a ogni misura, con l'uscita accesa, la stessa regola di «Accendi…». Così i limiti della batteria valgono anche
+   quando i valori li cambia la manopola, quando si accende dal frontale o quando la batteria si sceglie dopo.
+   Restituisce il motivo per spegnere, oppure ''. */
+function sentinella(m) {
+  const b = m.acceso === true ? collegata() : null;
+  if (!b) return '';
+  const c = controlloRegistro(app.vSet, app.aSet);
+  if (c.vieta && c.cosa !== 'dati') return c.vieta;             // se nella scheda mancano i dati non so giudicare: lo dice la nota sotto il menu
+  // anche i volt misurati: 50 mV per cella oltre il massimo sono più dell'errore dello strumento (±20 mV)
+  const K = tipoDi(b), n = K ? serieDi(b) : 0;
+  if (n && m.v > (K.max + 0.05) * n) return 'misuro ' + m.v.toFixed(2) + ' V, troppi per ' + nomeBatteria(b) + ': al massimo ' + (K.max * n).toFixed(2) + ' V.';
+  return '';
 }
 
 /* Pinze invertite, sul punto sbagliato o in corto: la corrente passa ma i volt restano bassi.
-   Su una cella litio la soglia è 2,5 V (sotto non si carica); senza cella scelta è 0,5 V (un corto).
-   Tensione negativa = pinze invertite: si spegne subito. Altrimenti dopo 2,5 s di fila. */
+   Su una cella al litio la soglia è 2,5 V (sotto non si carica); senza batteria scelta è 0,5 V (un corto).
+   Tensione negativa = pinze invertite: si spegne subito. Altrimenti dopo 2,5 s; una lettura mancata non fa ripartire il conto. */
 const PINZE_MS = 2500;
 function sogliaPinze() {
-  const b = typeof collegata === 'function' ? collegata() : null;
-  if (b && b.chimica === 'li-ion') return 2.5 * (b.tipo === 'pacco' ? Math.max(1, b.celleSerie || 1) : 1);
-  return 0.5;
+  const b = collegata(), K = b ? tipoDi(b) : null;
+  return K && K.pinze && serieDi(b) ? K.pinze * serieDi(b) : 0.5;
 }
 function controlloPinze(m, ora) {
-  if (m.acceso !== true || !Number.isFinite(m.v) || !Number.isFinite(m.a) || m.a < 0.05) { app.pinzeDa = 0; return null; }
+  if (m.acceso === false) { app.pinzeDa = 0; return null; }
+  if (m.acceso !== true || !Number.isFinite(m.v) || !Number.isFinite(m.a)) return null;
+  if (m.a < 0.05) { app.pinzeDa = 0; return null; }
   const soglia = sogliaPinze();
   const testo = 'passano ' + m.a.toFixed(2) + ' A ma i volt sono ' + m.v.toFixed(2) + ' V: pinze invertite, sul punto sbagliato o in corto';
   if (m.v < -0.05) return 'tensione NEGATIVA, ' + testo;
@@ -1814,6 +2004,7 @@ function controlloPinze(m, ora) {
 function mostra(m, ora) {
   const buona = Number.isFinite(m.v) && Number.isFinite(m.a);
   if (buona) {
+    app.ultima = {v: m.v, a: m.a, t: ora};
     $('mV').textContent = m.v.toFixed(2);
     $('mA').textContent = m.a.toFixed(3);
     $('mW').textContent = (m.v * m.a).toFixed(1);
@@ -1856,7 +2047,7 @@ function guardia() {
   else badge('collegato', 'b-on');
 
   if (vecchi) allarmeSu('vecchi', 'Non ricevo misure: i numeri a schermo sono vecchi.' +
-    (app.uscitaVista === true ? ' L\'ultima volta l\'uscita era ACCESA.' : ''));
+    (app.uscitaVista === true ? ' L\'ultima volta l\'uscita era ACCESA.' : app.forseAccesa ? ' Ho mandato l\'accensione senza avere risposta: l\'uscita può essere ACCESA.' : ''));
   else allarmeGiu('vecchi');
 
   if (ora - app.ultimoSalvataggio > 5000) {
@@ -1868,7 +2059,7 @@ function guardia() {
 }
 
 setInterval(() => {
-  guardia();
+  guardia(); disegnaBarra();
   if (app.allarmi.size && !app.muto && Date.now() - app.ultimoBip > 2500) { app.ultimoBip = Date.now(); bip(); }
 }, 500);
 
@@ -1876,13 +2067,15 @@ function statoLinea(st, perche) {
   if (st === 'perso') allarmeSu('perso', 'L\'apparecchio non risponde più. Se l\'uscita era accesa, lo è ancora: SPEGNI da qui prova lo stesso, altrimenti usa il tasto On/Off sul frontale (e se non risponde nemmeno lui, l\'interruttore sul retro).');
   if (st === 'ok') { allarmeGiu('perso'); evento('l\'apparecchio risponde di nuovo', 'ok'); }
   if (st === 'chiuso') {
+    const forse = app.uscitaVista !== false || app.forseAccesa;
     app.aperto = false; app.gen++;
+    chiudiDomande();
     vegliaGiu();
     abilita();
     badge('cavo staccato', 'b-off');
     allarmeGiu('perso'); allarmeGiu('vecchi');
     allarmeSu('cavo', 'Collegamento caduto (' + (perche || 'porta chiusa') + '). Il telecomando non comanda più niente: ' +
-      (app.uscitaVista === false ? 'l\'uscita era spenta.' : 'l\'uscita può essere ANCORA ACCESA, e gli spegnimenti automatici non funzionano. Guarda l\'apparecchio e spegni dal tasto On/Off del frontale.'));
+      (!forse ? 'l\'uscita era spenta.' : 'l\'uscita può essere ANCORA ACCESA, e gli spegnimenti automatici non funzionano. Guarda l\'apparecchio e spegni dal tasto On/Off del frontale.'));
     $('meas').classList.add('vecchi');
     vistaUscita(null, 'collegamento perso' + (perche ? ' (' + perche + ')' : ''));
   }
@@ -1897,8 +2090,10 @@ async function rileggi(forzaCampi) {
   if (!v.ok || !a.ok) return false;
   const cambiato = Number.isFinite(app.vSet) &&
     (Math.abs(v.valore - app.vSet) > 0.005 || Math.abs(a.valore - app.aSet) > 0.0005);
-  if (cambiato && !app.applicoIo)
+  if (cambiato && !app.applicoIo) {
     evento('valori cambiati dalle manopole: ora ' + v.valore.toFixed(2) + ' V · ' + a.valore.toFixed(3) + ' A', 'wa');
+    chiudiDomande('i valori sono cambiati dalle manopole');
+  }
   app.vSet = v.valore; app.aSet = a.valore;
   $('veri').textContent = 'Nell\'apparecchio adesso: ' + v.valore.toFixed(2) + ' V · limite ' + a.valore.toFixed(3) + ' A';
   if (forzaCampi || !app.sporchi) {
@@ -1909,35 +2104,57 @@ async function rileggi(forzaCampi) {
   return true;
 }
 
+const voltAmpere = (v, a) => v.toFixed(2) + ' V · ' + a.toFixed(3) + ' A';
+
 async function applica(confermato) {
-  $('confApplica').hidden = true;
-  const v = parseFloat($('setV').value), a = parseFloat($('setA').value);
-  if (!(v >= 0 && v <= LIM_V) || !(a >= 0 && a <= LIM_A)) {
+  const chiesti = app.chiesti, mio = app.nAcc;
+  chiudiDomande();
+  const vScritti = parseFloat($('setV').value), aScritti = parseFloat($('setA').value);
+  if (!(vScritti >= 0 && vScritti <= LIM_V) || !(aScritti >= 0 && aScritti <= LIM_A)) {
     esito('Valori non validi: la tensione va da 0 a ' + LIM_V + ' V, la corrente da 0 a ' + LIM_A + ' A. Non ho mandato niente.', 'er');
     return;
   }
-  const letto = await app.dev.tensioneImpostata();
-  if (!letto.ok) { esito('Non riesco a leggere la tensione attuale: non applico. (' + letto.perche + ')', 'er'); return; }
-  const sale = v > letto.valore + 0.005;
-  if (app.uscitaVista !== false && sale && !confermato) {      // uscita accesa (o ignota) e tensione che sale
-    $('confApplicaTesto').textContent = 'L\'uscita è ACCESA. Alzo la tensione da ' + letto.valore.toFixed(2) + ' V a ' + v.toFixed(2) + ' V sul carico collegato?';
-    $('confApplica').hidden = false;
-    return;
+  const v = Math.round(vScritti * 100) / 100, a = Math.round(aScritti * 1000) / 1000;      // gli stessi passi dell'apparecchio: chiedo conferma di quello che arriva davvero
+  const prima = app.turno;                                     // un «Applica» alla volta, nell'ordine in cui sono stati chiesti
+  let fatto; app.turno = new Promise(r => { fatto = r; });
+  await prima;
+  try {
+    if (!app.aperto || mio !== app.nAcc) return;
+    app.applicoIo = true;                                      // finché è vero «Accendi…» aspetta: i valori stanno cambiando
+    await mandaValori(v, a, confermato ? chiesti : '', mio);
+  } finally { app.applicoIo = false; fatto(); }
+}
+
+async function mandaValori(v, a, chiesti, mio) {
+  const vOra = await app.dev.tensioneImpostata(), aOra = await app.dev.correnteImpostata();
+  if (!vOra.ok || !aOra.ok) { esito('Non riesco a leggere i valori attuali: non applico. (' + (vOra.ok ? aOra : vOra).perche + ')', 'er'); return; }
+  if (mio !== app.nAcc) return;                                // intanto è stato premuto SPEGNI
+  const sale = v > vOra.valore + 0.005, saleA = a > aOra.valore + 0.0005, c = controlloRegistro(v, a);
+  if (accesaOForse() && (sale || saleA)) {                     // uscita accesa (o ignota) e valori che salgono: prima i limiti della batteria, poi la domanda
+    if (c.vieta) { esito(c.vieta + ' Non applico.', 'er'); return; }
+    const proposta = [vOra.valore, aOra.valore, v, a, $('cellaSel').value].join('|');
+    if (chiesti !== proposta) {                                // si conferma quello che si è letto, non altro
+      const b = collegata();
+      mostraDomanda('confApplica', (app.uscitaVista === true ? 'L\'uscita è ACCESA' : 'L\'uscita può essere accesa') + (b ? ' su ' + b.codice : '') + '. Passo da ' + voltAmpere(vOra.valore, aOra.valore) + ' a ' + voltAmpere(v, a) + ' sul carico collegato?' + (c.avviso ? ' ' + c.avviso : ''));
+      app.chiesti = proposta;
+      return;
+    }
   }
-  app.applicoIo = true;
+  const nonMandata = {ok: false, perche: 'non mandata'};
   let rV, rA;
   if (sale) {            // se la tensione sale, prima metto il limite di corrente
     rA = await app.dev.impostaCorrente(a);
-    rV = rA.ok ? await app.dev.impostaTensione(v) : {ok: false, perche: 'non mandata'};
+    rV = rA.ok && mio === app.nAcc ? await app.dev.impostaTensione(v) : nonMandata;
   } else {               // se scende, prima abbasso la tensione
     rV = await app.dev.impostaTensione(v);
-    rA = rV.ok ? await app.dev.impostaCorrente(a) : {ok: false, perche: 'non mandata'};
+    rA = rV.ok && mio === app.nAcc ? await app.dev.impostaCorrente(a) : nonMandata;
   }
   const riletti = await rileggi(true);
-  app.applicoIo = false;
+  if (mio !== app.nAcc) return;                                // SPEGNI premuto a metà: ha già scritto lui com'è andata
   if (rV.ok && rA.ok && riletti) {
-    esito('Applicato e riletto: ' + app.vSet.toFixed(2) + ' V · limite ' + app.aSet.toFixed(3) + ' A.', 'ok');
-    evento('impostati ' + app.vSet.toFixed(2) + ' V · ' + app.aSet.toFixed(3) + ' A', 'ok');
+    const troppo = c.vieta && !accesaOForse();                 // a uscita spenta si può scrivere tutto, ma dico subito che così non accendo
+    esito('Applicato e riletto: ' + app.vSet.toFixed(2) + ' V · limite ' + app.aSet.toFixed(3) + ' A.' + (troppo ? ' Attenzione: ' + c.vieta + ' Così non accendo.' : ''), troppo ? 'er' : 'ok');
+    evento('impostati ' + voltAmpere(app.vSet, app.aSet), 'ok');
   } else {
     esito('Non applicato del tutto. Tensione: ' + (rV.ok ? 'ok' : rV.perche) + '. Corrente: ' + (rA.ok ? 'ok' : rA.perche) + '. Guarda la riga "Nell\'apparecchio adesso".', 'er');
     evento('impostazione non riuscita', 'er');
@@ -1946,46 +2163,65 @@ async function applica(confermato) {
 
 /* ---------- accendere e spegnere ---------- */
 
-let timerConferma = null;
+// Com'è il banco adesso: volt e ampere dell'apparecchio, batteria scelta, spegnimenti automatici.
+function firmaBanco() { const L = limiti(); return [app.vSet, app.aSet, $('cellaSel').value, L.minuti, L.mah, L.aMax, L.aMin].join('|'); }
 
 async function chiediAccendi() {
-  esito('', '');
+  esito('', ''); chiudiDomande();
+  const no = t => esito(t + ' Non accendo.', 'er'), mio = app.nAcc;
+  if (app.uscitaVista === true) { esito('L\'uscita è già accesa.', ''); return; }
   const L = limiti();
   if (L.nonValidi) { esito('Uno spegnimento automatico ha la spunta ma il valore è vuoto o non valido. Correggilo o togli la spunta: così non accendo.', 'er'); return; }
   if (!await rileggi(false)) { esito('Non riesco a leggere tensione e limite impostati nell\'apparecchio: non accendo.', 'er'); return; }
-  let t = 'Accendo l\'uscita a ' + app.vSet.toFixed(2) + ' V con limite ' + app.aSet.toFixed(3) + ' A.';
+  if (mio !== app.nAcc) return;
+  if (app.applicoIo) return no('Sto ancora mandando i valori all\'apparecchio: riprova fra un secondo.');
+  const b = collegata();
+  let t = 'Accendo l\'uscita a ' + app.vSet.toFixed(2) + ' V con limite ' + app.aSet.toFixed(3) + ' A' + (b ? ' su ' + nomeBatteria(b) : '') + '.';
+  if (!b) t += ' In «Collegato ai morsetti» non hai scelto niente: se è una batteria sceglila, così controllo i suoi limiti.';
   if (app.sporchi) t += ' ATTENZIONE: i campi qui sotto sono diversi e non sono stati applicati.';
   if (!L.armato) t += ' ATTENZIONE: nessuno spegnimento automatico è attivo. L\'uscita resterà accesa finché non premi SPEGNI.';
-  if (typeof bloccoBanco === 'function') {                   // l'EBC sta scaricando la stessa batteria?
-    const b = bloccoBanco('kiprim');
-    if (b) { esito(b + ' Non accendo.', 'er'); return; }
-  }
-  if (typeof controlloRegistro === 'function') {           // la cella scelta nel registro può vietare o avvisare
-    const c = controlloRegistro(app.vSet, app.aSet);
-    if (c.vieta) { esito(c.vieta + ' Non accendo.', 'er'); return; }
-    if (c.avviso) t += ' ' + c.avviso;
-  }
-  $('confAccendiTesto').textContent = t;
-  $('confAccendi').hidden = false;
-  clearTimeout(timerConferma);
-  timerConferma = setTimeout(() => { $('confAccendi').hidden = true; }, 15000);    // la conferma scade
+  const blocco = bloccoBanco('kiprim');                        // l'EBC sta scaricando la stessa batteria?
+  if (blocco) return no(blocco);
+  const c = controlloRegistro(app.vSet, app.aSet);             // la batteria scelta può vietare o avvisare
+  if (c.vieta) return no(c.vieta);
+  if (c.avviso) t += ' ' + c.avviso;
+  allarmeGiu('fermata');
+  mostraDomanda('confAccendi', t);
+  app.firma = firmaBanco();
 }
 
+// Fra la domanda e il tocco può cambiare tutto: rileggo l'apparecchio e rifaccio gli stessi controlli, poi accendo.
 async function confermaAccendi() {
-  clearTimeout(timerConferma);
-  $('confAccendi').hidden = true;
+  const firma = app.firma, mio = app.nAcc;
+  if (!firma) return;                                          // domanda già chiusa (o doppio tocco)
+  chiudiDomande();
   $('protMsg').hidden = true;
-  if (typeof bloccoBanco === 'function' && bloccoBanco('kiprim')) { esito(bloccoBanco('kiprim') + ' Non accendo.', 'er'); return; }
+  const no = t => esito(t + ' Non accendo.', 'er');
+  const riletto = await rileggi(false);
+  if (mio !== app.nAcc) return;                                // intanto è stato premuto SPEGNI: non accendo più
+  if (!riletto) return no('Non riesco a rileggere i valori dell\'apparecchio.');
+  if (firmaBanco() !== firma || app.applicoIo) return no('Dopo la domanda è cambiato qualcosa (volt, ampere, batteria o spegnimenti automatici). Premi di nuovo «Accendi…».');
+  const vieta = bloccoBanco('kiprim') || controlloRegistro(app.vSet, app.aSet).vieta;
+  if (vieta) return no(vieta);
+  // Da qui l'uscita PUÒ essere accesa, anche se la risposta si perde: i contatori e la protezione «non misuro più» partono subito.
+  app.forseAccesa = true; app.accendendo = true; app.cambi++;
+  sess.acceso = true; sess.tAccensione = Date.now(); sess.tSotto = 0;
   const r = await app.dev.accendi();
-  if (r.ok) { vistaUscita(true, 'dal telecomando, a ' + app.vSet.toFixed(2) + ' V · ' + app.aSet.toFixed(3) + ' A'); esito('Uscita accesa, controllato sull\'apparecchio.', 'ok'); }
-  else esito('Accensione non riuscita: ' + r.perche, 'er');
+  app.accendendo = false; app.cambi++;
+  if (mio !== app.nAcc) return;                                // SPEGNI durante l'accensione: decide lui
+  if (r.ok) { vistaUscita(true, 'dal telecomando, a ' + voltAmpere(app.vSet, app.aSet)); esito('Uscita accesa, controllato sull\'apparecchio.', 'ok'); return; }
+  if (r.forse) { esito('Ho mandato l\'accensione ma non ho avuto risposta (' + r.perche + '): l\'uscita può essere ACCESA. Sto ricontrollando; nel dubbio premi SPEGNI.', 'er'); return; }
+  app.forseAccesa = false; sess.acceso = false;                // rifiutata, o mai partita: è spenta
+  esito('Accensione non riuscita: ' + r.perche, 'er');
 }
 
-// SPEGNI manda sempre e solo "output 0", salta la fila e controlla
+// SPEGNI manda sempre e solo "output 0", salta la fila, annulla quello che c'era in attesa e controlla
 async function spegni(fonte) {
-  $('confAccendi').hidden = true; $('confApplica').hidden = true;
+  app.nAcc++; app.cambi++;
+  chiudiDomande();
   esito('Spengo…', '');
   const r = await app.dev.spegni();
+  app.cambi++;
   if (r.ok) {
     vistaUscita(false, fonte);
     allarmeGiu('spegni');
@@ -2036,12 +2272,13 @@ function disegnaMemorie() {
     b.append(nome, val);
     b.onclick = () => {
       if (app.modoMemorie) { apriModulo(i); return; }
+      chiudiDomande('hai toccato una memoria');
       $('setV').value = m.v.toFixed(2);
       $('setA').value = m.a.toFixed(3);
       segnaSporchi(true);
       $('memHint').textContent = (m.nome ? m.nome + ': ' : '') + valoriMemoria(m) + '.';
-      if (app.uscitaVista !== true) mettiFine(m.fine);                  // a uscita accesa non tocco gli spegnimenti
-      if (app.aperto && app.uscitaVista === false) applica(false);      // a uscita spenta applico subito
+      if (!accesaOForse()) mettiFine(m.fine);                           // a uscita accesa non tocco gli spegnimenti
+      if (app.aperto && !accesaOForse()) applica(false);                // a uscita spenta applico subito
       else if (app.aperto) $('memHint').textContent = 'Uscita accesa: ho solo riempito i campi. Se vuoi davvero questi valori, premi Applica.';
     };
     box.appendChild(b);
@@ -2115,6 +2352,7 @@ async function collega() {
     app.aperto = true; app.gen++; app.tCollegato = Date.now(); app.ultimaStoria = Date.now();
     vegliaSu();                                // da adesso la pagina resta attiva anche in secondo piano
     app.vSet = NaN; app.aSet = NaN; app.uscitaVista = undefined;
+    app.forseAccesa = false; app.accendendo = false; app.applicoIo = false; app.pinzeDa = 0; app.ultima = null; app.nAcc++;
     sess = riprendiSessione();
     $('meas').classList.remove('vecchi');
     abilita();
@@ -2151,9 +2389,10 @@ function riprendiSessione() {
 
 async function scollega(spegniPrima) {
   $('chiediScollega').hidden = true;
-  let spenta = app.uscitaVista === false;
+  let spenta = !accesaOForse();
   if (spegniPrima) { const r = await spegni('prima di scollegare'); spenta = r.ok; }
-  app.gen++; app.aperto = false;
+  app.gen++; app.aperto = false; app.nAcc++;
+  chiudiDomande();
   vegliaGiu();
   try { await app.girando; } catch (e) {}                 // aspetto che il giro in corso finisca: dopo non parte più niente
   salvaStoria();
@@ -2167,7 +2406,8 @@ async function scollega(spegniPrima) {
   $('mV').textContent = '--.--'; $('mA').textContent = '-.---'; $('mW').textContent = '--.-';
   $('mode').hidden = true; $('eta').textContent = '';
   const el = $('statoUscita');
-  app.uscitaVista = spenta ? false : null;
+  ricordaLavoro('kiprim', spenta ? 'spento' : 'forse');      // lasciata accesa: resta scritto, e l'EBC non parte sulla stessa batteria
+  app.uscitaVista = spenta ? false : null; app.forseAccesa = false;
   if (spenta) { el.textContent = 'scollegato — l\'uscita era spenta'; el.className = 'statoUscita giu'; }
   else { el.textContent = 'scollegato — l\'uscita può essere ANCORA ACCESA'; el.className = 'statoUscita boh'; }
   wakeGiu();
@@ -2197,7 +2437,7 @@ function scaricaCsv() {
 
 $('btnConn').onclick = collega;
 $('btnDisc').onclick = () => {
-  if (app.uscitaVista === false) scollega(false);
+  if (!accesaOForse()) scollega(false);
   else $('chiediScollega').hidden = false;             // accesa o ignota: chiedo
 };
 $('btnDiscSpegni').onclick = () => scollega(true);
@@ -2207,14 +2447,13 @@ $('btnDiscAnnulla').onclick = () => { $('chiediScollega').hidden = true; };
 $('btnSpegni').onclick = () => spegni('tasto SPEGNI');
 $('btnAccendi').onclick = chiediAccendi;
 $('btnAccSi').onclick = confermaAccendi;
-$('btnAccNo').onclick = () => { clearTimeout(timerConferma); $('confAccendi').hidden = true; };
+$('btnAccNo').onclick = () => chiudiDomande();
 
 $('btnApply').onclick = () => applica(false);
 $('btnAppSi').onclick = () => applica(true);
-$('btnAppNo').onclick = () => { $('confApplica').hidden = true; };
+$('btnAppNo').onclick = () => chiudiDomande();
 $('btnRead').onclick = async () => { if (await rileggi(true)) esito('Riletto dall\'apparecchio.', 'ok'); else esito('Rilettura non riuscita.', 'er'); };
-$('setV').addEventListener('input', () => segnaSporchi(true));
-$('setA').addEventListener('input', () => segnaSporchi(true));
+['setV', 'setA'].forEach(id => $(id).addEventListener('input', () => { segnaSporchi(true); chiudiDomande('hai scritto altri valori'); }));
 
 $('btnEditMem').onclick = () => {
   if (app.modoMemorie) { chiudiModulo(); return; }
@@ -2237,6 +2476,7 @@ $('btnCsv').onclick = scaricaCsv;
 
 
 $('btnMuto').onclick = () => { app.muto = true; disegnaAllarmi(); };
+$('btnVisto').onclick = () => { FATTI.forEach(k => app.allarmi.delete(k)); disegnaAllarmi(); };
 
 ['pTimeOn', 'pMahOn', 'pAmpOn', 'pMinOn', 'pTime', 'pMah', 'pAmp', 'pMin'].forEach(id => {
   const el = $(id), k = 'kiprim3.' + id;
@@ -2244,6 +2484,7 @@ $('btnMuto').onclick = () => { app.muto = true; disegnaAllarmi(); };
   if (v !== null) { if (el.type === 'checkbox') el.checked = v; else el.value = v; }
   el.addEventListener('change', () => salva(k, el.type === 'checkbox' ? el.checked : el.value));
   el.addEventListener('change', disegnaGrafico);           // la linea di fine carica segue la casella
+  el.addEventListener('change', () => chiudiDomande('hai cambiato uno spegnimento automatico'));
 });
 
 /* ---------- avvio ---------- */
@@ -2272,6 +2513,7 @@ $('schermoLibero').addEventListener('change', () => {
 });
 mettiTema(carica('kiprim3.tema', 'n'), false);
 abilita();
+disegnaForse();                                              // la pagina si era chiusa con qualcosa di acceso? lo dico subito
 
 function mostraVia() {
   $('via').value = via;
@@ -2314,6 +2556,21 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.__
    ===================================================================== */
 
 const LITIO_MAX_V = 4.20;          // per cella: sopra si rovina. Limite fisso, non lo decide nessuno a parole.
+
+/* Cosa sopporta UNA cella, per tipo di batteria. Per un pacco si moltiplica per le celle in serie.
+     max      volt massimi in carica
+     min      sotto questi volt una scarica la rovina: lo stacco non può stare più in basso
+     bene     stacco consigliato quando si scarica una cella da sola
+     pacco    stacco consigliato (per cella) quando si scarica il pacco intero: più alto, perché la cella più debole
+              arriva in fondo prima delle altre e l'EBC vede solo il totale
+     pinze    se passa corrente e i volt restano sotto, le pinze sono sbagliate (o la cella non va caricata)
+     nominale volt scritti sull'etichetta per ogni cella: serve a contare le celle */
+const CHIMICHE = {
+  'li-ion':  {nome: 'litio', max: LITIO_MAX_V, min: 2.5, bene: 3.0, pacco: 3.4, pinze: 2.5, nominale: 3.65, male: 'si rovina e può prendere fuoco'},
+  'LiFePO4': {nome: 'litio ferro-fosfato', max: 3.65, min: 2.5, bene: 2.8, pacco: 3.0, pinze: 2.0, nominale: 3.2, male: 'si rovina'},
+  'piombo':  {nome: 'piombo', max: 2.5, min: 1.75, bene: 2.0, pacco: 2.0, pinze: 0, nominale: 2.0, male: 'bolle e fa un gas che può esplodere'}
+};
+const TIPI_BATTERIA = ['li-ion', 'LiFePO4', 'piombo', 'NiMH', 'altro'];      // degli ultimi due non conosco i limiti: avviso e basta
 const el = (tag, cls, testo) => { const e = document.createElement(tag); if (cls) e.className = cls; if (testo != null) e.textContent = testo; return e; };
 const dataOra = t => new Date(t).toLocaleString('it-IT', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'});
 const nuovoId = () => 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -2360,17 +2617,41 @@ async function caricaRegistro() {
     reg.memoriaVera = false;
     evento('registro: questo browser non dà la memoria grande. Il registro funziona ma si perde chiudendo la pagina: usa «Esporta».', 'wa');
   }
-  if (!reg.batterie.size) semina();
+  // Se il registro era pieno e adesso è vuoto, la memoria è stata cancellata (può farlo Android a tablet pieno): lo dico.
+  const prima = carica('kiprim3.regConto', null);
+  if (reg.memoriaVera && !reg.eventi.length && prima && prima.voci > 0) salva('kiprim3.regPerso', {voci: prima.voci, quando: prima.quando});
+  if (!reg.batterie.size) { semina(); salva('kiprim3.migr14', false); }     // schede nate adesso: rifaccio anche il passaggio alla 14 (cella guasta)
+  rimettiGuaste();
   reg.pronto = true;
+  segnaConto();
+}
+function segnaConto() { if (reg.pronto && reg.memoriaVera) salva('kiprim3.regConto', {voci: reg.eventi.length, schede: reg.batterie.size, quando: Date.now()}); }
+function avvisoRegistro() {
+  const p = carica('kiprim3.regPerso', null);
+  $('avvisoReg').hidden = !p;
+  if (p) $('avvisoRegTesto').textContent = 'Il registro batterie è ripartito vuoto. Il ' + dataOra(p.quando) + ' aveva ' + p.voci + ' voci: la memoria dell\'app è stata cancellata (può farlo Android a tablet pieno, o chi svuota i dati di Chrome). ' +
+    'Per riaverle: «Registro batterie», «Importa», e scegli l\'ultima copia esportata. Le righe mandate al foglio Google sono ancora là.';
+}
+$('avvisoRegOk').onclick = () => { try { localStorage.removeItem('kiprim3.regPerso'); } catch (e) {} avvisoRegistro(); };
+
+// Chiede al browser di non cancellare da solo il registro quando il tablet è pieno. Chrome decide senza fare domande:
+// di solito dice di sì se la pagina è installata come app.
+async function proteggiMemoria() {
+  let si = false;
+  try { if (navigator.storage && navigator.storage.persist) si = await navigator.storage.persisted() || await navigator.storage.persist(); } catch (e) {}
+  reg.protetta = si;
+  $('regMemoria').textContent = si ? 'Memoria protetta: Android non cancella il registro da solo. Una copia con «Esporta» ogni tanto serve lo stesso.'
+    : 'Android può cancellare il registro se il tablet è pieno: fai «Esporta» ogni tanto e tieni la copia fuori dal tablet.';
 }
 
-function salvaBatteria(b) { reg.batterie.set(b.codice, b); return dbFai('batterie', 'readwrite', s => s.put(b)); }
+function salvaBatteria(b) { reg.batterie.set(b.codice, b); segnaConto(); return dbFai('batterie', 'readwrite', s => s.put(b)); }
 function salvaEvento(e) {
   const i = reg.eventi.findIndex(x => x.id === e.id);
   if (i >= 0) reg.eventi[i] = e; else reg.eventi.push(e);
+  segnaConto();
   return dbFai('eventi', 'readwrite', s => s.put(e));
 }
-function togliEvento(id) { reg.eventi = reg.eventi.filter(x => x.id !== id); return dbFai('eventi', 'readwrite', s => s.delete(id)); }
+function togliEvento(id) { reg.eventi = reg.eventi.filter(x => x.id !== id); segnaConto(); return dbFai('eventi', 'readwrite', s => s.delete(id)); }
 
 /* ---------- i codici: SISTEMA-PACCO-CELLA ---------- */
 
@@ -2396,6 +2677,45 @@ function semina() {
       marca: 'Vesco', modello: 'X30-B1', dati: '', cella: 'ICR18650 26E', capMah: 2600, chimica: 'li-ion', celleSerie: 1, note: '', creato: Date.now()});
   }
 }
+
+/* ---------- cosa so di una batteria: tipo, celle in serie, limiti ---------- */
+
+const padreDi = b => b.tipo === 'cella' || b.tipo === 'gruppo' ? reg.batterie.get(codicePacco(b.codice)) || null : null;
+const chimicaDi = b => b ? b.chimica || (padreDi(b) || {}).chimica || '' : '';                 // una cella senza tipo prende quello del suo pacco
+const limitiPer = chimica => Object.hasOwn(CHIMICHE, chimica) ? CHIMICHE[chimica] : null;       // null = non conosco i limiti
+const tipoDi = b => limitiPer(chimicaDi(b));
+const serieDi = b => !b ? 0 : b.tipo === 'pacco' ? Math.max(0, Math.round(Number(b.celleSerie)) || 0) : 1;   // 0 = non lo so
+const quanteCelle = n => n + (n === 1 ? ' cella' : ' celle in serie');
+// La capacità va scritta in mAh. Scritta in Ah (2,6 al posto di 2600, 60 al posto di 60000) farebbe scattare tutti i limiti: me ne accorgo.
+const capSbagliata = (cap, chimica) => cap > 0 && cap < (chimica === 'piombo' ? 500 : 50) ? 'La capacità va scritta in mAh: ' + String(cap).replace('.', ',') + ' Ah sono ' + Math.round(cap * 1000) + ' mAh.' : '';
+const ampereMax = b => b && b.capMah > 0 && !capSbagliata(b.capMah, chimicaDi(b)) ? b.capMah / 1000 : null;     // una volta la capacità (1C); null = capacità non scritta
+const maiuscola = t => t.charAt(0).toUpperCase() + t.slice(1);
+const nomeBatteria = b => b.codice + ' (' + (tipoDi(b) ? tipoDi(b).nome + ', ' + quanteCelle(serieDi(b)) : chimicaDi(b) || 'tipo non scritto') + ')';
+
+// Quello che manca nella scheda per sapere quali volt sono giusti. '' = c'è tutto.
+function mancaDato(b) {
+  const dove = ' Scrivilo in «Registro batterie», «Modifica dati».';
+  if (!chimicaDi(b)) return 'Nella scheda di ' + b.codice + ' manca il tipo di batteria (litio, piombo…): senza, non so quali volt sono giusti.' + dove;
+  if (tipoDi(b) && !serieDi(b)) return 'Nella scheda di ' + b.codice + ' manca il numero di celle in serie: senza, non so quali volt sono giusti.' + dove;
+  return '';
+}
+/* Dai volt scritti sulla batteria alle celle in serie. Sbagliare per eccesso è pericoloso (alza il limite di carica), quindi
+   guardo prima se il numero torna con i volt nominali di una cella, poi se sono i volt di batteria piena (16,8 = 4 celle da 4,2).
+   Restituisce {n, per}: per = i volt per cella con cui torna, oppure null se il conto è a occhio. */
+function celleDaiVolt(chimica, volt) {
+  const K = limitiPer(chimica);
+  if (!K || !(volt > 0)) return null;
+  if (chimica === 'piombo') {                                    // esistono solo da 2, 4, 6, 8, 12 e 24 V
+    const v = [2, 4, 6, 8, 12, 24].reduce((m, x) => Math.abs(x - volt) < Math.abs(m - volt) ? x : m);
+    return {n: v / 2, per: v === volt ? 2 : null};
+  }
+  for (const per of chimica === 'li-ion' ? [3.6, 3.7, K.max] : [3.2, 3.3, K.max]) {
+    const n = Math.round(volt / per);
+    if (n >= 1 && Math.abs(n * per - volt) <= 0.1) return {n, per};
+  }
+  return {n: Math.max(1, Math.round(volt / K.nominale)), per: null};
+}
+
 
 const eventiDi = c => reg.eventi.filter(e => e.codice === c).sort((a, b) => b.t - a.t);
 function ultimaTensione(c) { return eventiDi(c).find(e => e.tipo === 'misura' && Number.isFinite(e.volt)) || null; }
@@ -2427,9 +2747,25 @@ function riempiCellaSel() {
   });
   sel.value = reg.batterie.has(prima) ? prima : '';
   notaCella();
+  chiudiDomande('è cambiata una scheda del registro');            // i limiti vengono dalle schede: una domanda di prima non vale più
   if (typeof riempiEbcCella === 'function') riempiEbcCella();     // la stessa lista serve alla pagina dell'EBC
 }
 function collegata() { return reg.batterie.get($('cellaSel').value) || null; }
+
+/* Le celle di un pacco sono in pari? Confronto solo misure a riposo fatte entro un giorno l'una dall'altra:
+   una di oggi e una di un mese fa non dicono niente. stato: 'pari', 'fuori' (oltre 0,10 V), 'nonSo' (mancano misure),
+   'senzaCelle' (il pacco non ha le schede delle celle, per esempio una M18 chiusa). */
+const FUORI_PARI_V = 0.10;
+function celleInPari(codPacco) {
+  const celle = figli(codPacco).filter(c => !guasta(c));
+  if (celle.length < 2) return {stato: 'senzaCelle'};
+  const buone = celle.map(c => eventiDi(c.codice).find(e => e.tipo === 'misura' && Number.isFinite(e.volt) && !/^(subito dopo|durante) la carica$/.test(e.quando || ''))).filter(Boolean);
+  const t = Math.max(...buone.map(e => e.t)), insieme = buone.filter(e => t - e.t <= 86400000).sort((a, b) => a.volt - b.volt);
+  if (insieme.length < 2) return {stato: 'nonSo', quante: insieme.length, tutte: celle.length};
+  const bassa = insieme[0], alta = insieme[insieme.length - 1], delta = +(alta.volt - bassa.volt).toFixed(3);
+  // bastano due celle lontane fra loro per dire «fuori»; per dire «pari» le devo avere tutte
+  return {stato: delta > FUORI_PARI_V + 0.0005 ? 'fuori' : insieme.length < celle.length ? 'nonSo' : 'pari', delta, bassa, alta, t, quante: insieme.length, tutte: celle.length};
+}
 
 /* ---------- una cella guasta non si ricarica: l'app lo ricorda e non accende ---------- */
 
@@ -2444,8 +2780,21 @@ function bloccoGuasta(b) {
   }
   return '';
 }
+/* GUASTA vince sempre: il segno sta anche in un posto a parte, fuori dal registro. Così resta anche se il registro
+   viene cancellato e rinasce, o se si importa una copia di quando la cella era ancora buona. Lo toglie solo «Non è più guasta». */
+const guasteNote = () => { const x = carica('kiprim3.guaste', null); return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; };
+const metteGuasta = (b, n) => Object.assign(b, {stato: 'guasta', guastaPerche: String(n.perche || '').slice(0, 300), guastaDa: Number.isFinite(n.da) ? n.da : Date.now()});
+function annotaGuasta(b) { const g = guasteNote(); if (guasta(b)) g[b.codice] = {perche: b.guastaPerche || '', da: b.guastaDa || b.creato || Date.now()}; else delete g[b.codice]; salva('kiprim3.guaste', g); }
+function rimettiGuaste() {                                  // a ogni avvio: unisco i due elenchi
+  const g = guasteNote();
+  for (const b of reg.batterie.values()) {
+    if (guasta(b)) { if (!Object.hasOwn(g, b.codice)) annotaGuasta(b); }
+    else if (Object.hasOwn(g, b.codice)) { salvaBatteria(metteGuasta(b, g[b.codice])); evento('registro: ' + b.codice + ' era segnata GUASTA e il segno era sparito: rimesso', 'wa'); }
+  }
+}
 async function segnaGuasta(b, perche, quando) {
   b.stato = 'guasta'; b.guastaPerche = String(perche || '').replace(/\s+/g, ' ').trim().slice(0, 300); b.guastaDa = quando || Date.now();
+  annotaGuasta(b);
   await salvaBatteria(b);
   const g = new Date(b.guastaDa);
   const e = {id: 'guasta-' + b.codice + '-' + g.getFullYear() + String(g.getMonth() + 1).padStart(2, '0') + String(g.getDate()).padStart(2, '0'), codice: b.codice, t: b.guastaDa, tipo: 'nota',
@@ -2455,41 +2804,68 @@ async function segnaGuasta(b, perche, quando) {
 }
 async function togliGuasta(b) {
   delete b.stato; delete b.guastaPerche; delete b.guastaDa;
+  annotaGuasta(b);
   await salvaBatteria(b);
   const e = {id: nuovoId(), codice: b.codice, t: Date.now(), tipo: 'nota', testo: 'Tolto il segno di GUASTA.'};
   await salvaEvento(e); mandaGoogle([e]);
   riempiCellaSel();
 }
 function notaCella() {
-  const b = collegata();
-  $('cellaNota').classList.toggle('guasta', !!b && !!bloccoGuasta(b));
+  const b = collegata(), manca = b ? mancaDato(b) : '';
+  $('cellaNota').classList.toggle('guasta', !!b && (!!bloccoGuasta(b) || !!manca));
   if (!b) { $('cellaNota').textContent = 'Scegli la cella o la batteria che stai caricando: a fine carica l\'app la salva da sola nel registro.'; return; }
   if (bloccoGuasta(b)) { $('cellaNota').textContent = bloccoGuasta(b) + ' L\'app non accende.'; return; }
-  const u = ultimaTensione(b.codice);
+  if (manca) { $('cellaNota').textContent = manca + ' Finché manca, l\'app non accende.'; return; }
+  const u = ultimaTensione(b.codice), K = tipoDi(b);
   let t = [b.marca, b.modello, b.cella, b.capMah ? b.capMah + ' mAh' : ''].filter(Boolean).join(' · ');
   if (u) t += ' · ultima misura ' + u.volt.toFixed(3) + ' V (' + dataOra(u.t) + ')';
-  if (b.chimica === 'li-ion' && b.tipo !== 'pacco') t += '. Litio: l\'app non accende sopra ' + LITIO_MAX_V.toFixed(2) + ' V.';
+  t += K ? '. ' + maiuscola(K.nome) + ', ' + quanteCelle(serieDi(b)) + ': mai sopra ' + (K.max * serieDi(b)).toFixed(2) + ' V' + (ampereMax(b) ? ' e ' + ampereMax(b).toFixed(2) + ' A' : '') + ', l\'app spegne.'
+         : '. Per questo tipo (' + chimicaDi(b) + ') non conosco i limiti: volt e ampere li controlli tu.';
   $('cellaNota').textContent = t;
 }
-$('cellaSel').addEventListener('change', () => { salva('kiprim3.cella', $('cellaSel').value); notaCella(); });
+// A uscita accesa la batteria non si cambia: i limiti e il registro seguono quella con cui ho acceso.
+// Se non ne era scelta nessuna si può scegliere: da quel momento valgono i suoi limiti.
+$('cellaSel').addEventListener('change', () => {
+  const prima = carica('kiprim3.cella', ''), nuova = $('cellaSel').value;
+  if (nuova !== prima && reg.batterie.has(prima) && accesaOForse()) {
+    $('cellaSel').value = prima;
+    const no = app.uscitaVista === true ? 'Con l\'uscita accesa la batteria non si cambia: i limiti e il registro seguono ' + prima + ', quella con cui hai acceso. Prima premi SPEGNI.'
+      : 'Non so ancora se l\'uscita è spenta, e finché non lo leggo la batteria non si cambia. Riprova fra un secondo.';
+    esito(no, 'er');
+    $('cellaNota').textContent = no; $('cellaNota').classList.add('guasta'); setTimeout(notaCella, 6000);     // anche qui sotto, dove si sta guardando
+    return;
+  }
+  salva('kiprim3.cella', nuova); notaCella();
+  chiudiDomande('hai cambiato la batteria');
+  if (app.uscitaVista === true) ricordaLavoro('kiprim', 'acceso', nuova);
+});
 
-// Chiamata da «Accendi…»: la batteria scelta può vietare l'accensione o aggiungere un avviso.
+/* I limiti della batteria scelta. La regola è UNA e la usano tutti: «Accendi…», la conferma, «Applica», la ricetta di Claude
+   e la sentinella che guarda a ogni misura con l'uscita accesa.
+   vieta = non si fa, con il perché in «cosa» ('guasta', 'dati', 'volt', 'ampere'); avviso = si fa, ma prima si legge. */
 function controlloRegistro(v, a) {
   const b = collegata();
   if (!b) return {};
-  const out = {};
   const g = bloccoGuasta(b);
-  if (g) { out.vieta = g; return out; }
-  if (b.chimica === 'li-ion') {
-    const n = b.tipo === 'pacco' ? (b.celleSerie || 0) : 1;
-    if (n && v > LITIO_MAX_V * n + 0.005) {
-      out.vieta = b.codice + ' è al litio: sopra ' + (LITIO_MAX_V * n).toFixed(2) + ' V si rovina e può prendere fuoco. Nell\'apparecchio adesso ci sono ' + v.toFixed(2) + ' V.';
-      return out;
-    }
-    if (b.tipo === 'pacco') out.avviso = 'Stai caricando la batteria intera: così le celle non si pareggiano. Per bilanciare si carica una cella alla volta.';
-    else if (b.capMah && a > b.capMah / 1000 + 0.0005) out.avviso = 'ATTENZIONE: ' + a.toFixed(3) + ' A sono più della capacità della cella (' + (b.capMah / 1000).toFixed(1) + ' A): scalda e invecchia in fretta.';
+  if (g) return {vieta: g, cosa: 'guasta'};
+  const manca = mancaDato(b);
+  if (manca) return {vieta: manca, cosa: 'dati'};
+  const K = tipoDi(b), n = serieDi(b), aMax = ampereMax(b), avvisi = [];
+  if (K && v > K.max * n + 0.005)
+    return {vieta: v.toFixed(2) + ' V sono troppi per ' + nomeBatteria(b) + ': al massimo ' + (K.max * n).toFixed(2) + ' V, sopra ' + K.male + '.', cosa: 'volt'};
+  if (K && aMax && a > aMax * 1.02 + 0.0005)                          // il 2% di tolleranza è l'errore dello strumento
+    return {vieta: a.toFixed(3) + ' A sono troppi per ' + nomeBatteria(b) + ': al massimo ' + aMax.toFixed(2) + ' A, quanto la sua capacità. Sopra scalda e si rovina.', cosa: 'ampere'};
+  if (!K) avvisi.push('ATTENZIONE: per ' + nomeBatteria(b) + ' non conosco i limiti. Volt e ampere li devi controllare tu sull\'etichetta.');
+  else if (!aMax) avvisi.push('Nella scheda di ' + b.codice + (b.capMah > 0 ? ' la capacità è sbagliata' : ' manca la capacità') + ': non posso controllare se gli ampere sono troppi.' + (b.capMah > 0 ? ' ' + capSbagliata(b.capMah, chimicaDi(b)) : ''));
+  if (chimicaDi(b) === 'piombo' && aMax && a > aMax / 4 + 0.0005)
+    avvisi.push('ATTENZIONE: ' + a.toFixed(3) + ' A sono tanti per una batteria al piombo da ' + aMax.toFixed(0) + ' Ah: meglio stare sotto ' + (aMax / 4).toFixed(1) + ' A.');
+  if (K && n > 1 && chimicaDi(b) !== 'piombo') {
+    const p = celleInPari(b.codice);
+    avvisi.push(p.stato === 'fuori'
+      ? 'ATTENZIONE: le celle di ' + b.codice + ' non sono in pari (' + p.delta.toFixed(3) + ' V di differenza, misurate il ' + dataOra(p.t).slice(0, 10) + '). Caricando la batteria intera la più alta, ' + p.alta.codice + ', può superare ' + K.max.toFixed(2) + ' V senza che si veda. Prima pareggiale, una cella alla volta.'
+      : 'Stai caricando la batteria intera: così le celle non si pareggiano. Per bilanciare si carica una cella alla volta.');
   }
-  return out;
+  return avvisi.length ? {avviso: avvisi.join(' ')} : {};
 }
 
 /* ---------- catturare una carica: da quando l'uscita si accende a quando si spegne ----------
@@ -2773,15 +3149,38 @@ function sbilancio(codPacco) {
 
 /* ---------- nuova batteria ---------- */
 
+// Senza tipo e numero di celle l'app non sa quali volt sono giusti: per questo li chiede qui, prima di creare la scheda.
 function anteprimaCodice() {
-  const tipo = $('nTipo').value;
-  $('nPos').disabled = tipo === 'pacco' || tipo === 'sfusa';
+  const tipo = $('nTipo').value, intera = tipo === 'pacco';
+  $('nPos').disabled = intera || tipo === 'sfusa';
   const c = faiCodice($('nSist').value, parseInt($('nPacco').value, 10), tipo, parseInt($('nPos').value, 10));
-  $('nCodice').textContent = !c ? 'Scrivi sistema e numero per vedere il codice.' : reg.batterie.has(c) ? 'Il codice ' + c + ' esiste già.' : 'Codice: ' + c;
-  $('nSalva').disabled = !c || reg.batterie.has(c);
-  return c;
+  const padre = c && !intera && tipo !== 'sfusa' ? reg.batterie.get(codicePacco(c)) : null;
+  if (padre && chimicaDi(padre)) $('nChim').value = chimicaDi(padre);         // una cella è dello stesso tipo del suo pacco
+  $('nChim').disabled = !!(padre && chimicaDi(padre));
+  $('nSerieBox').hidden = !intera;
+  const chim = $('nChim').value, K = limitiPer(chim), n = intera ? parseInt($('nSerie').value, 10) || 0 : 1, volt = parseFloat($('nVolt').value);
+  const cap = capSbagliata(parseFloat($('nCap').value), chim), it = x => String(x).replace('.', ',');
+  const c1 = intera ? celleDaiVolt(chim, volt) : null;            // quante celle mi aspetto da quei volt
+  const conto = !c1 ? maiuscola(K ? K.nome : '') + ', ' + quanteCelle(n) + '. '
+    : c1.n !== n ? 'ATTENZIONE: con ' + it(volt) + ' V sulla batteria mi aspetto ' + quanteCelle(c1.n) + ', non ' + n + '. Controlla: se le celle sono meno di quelle scritte, i volt di carica sono troppi. '
+    : c1.per ? it(volt) + ' V diviso ' + it(c1.per) + ' V per cella fa ' + quanteCelle(n) + '. ' : 'Con ' + it(volt) + ' V faccio conto di ' + quanteCelle(n) + '. ';
+  $('nLimiti').classList.toggle('wa', !!c1 && (c1.n !== n || !c1.per));
+  $('nLimiti').textContent = !K ? (chim ? 'Per questo tipo l\'app non conosce i limiti: volt e ampere li dovrai controllare tu ogni volta.' : '')
+    : !(n >= 1) ? 'Scrivi i volt che leggi sulla batteria: da lì l\'app conta le celle in serie.'
+    : conto + 'Limiti: in carica mai sopra ' + (K.max * n).toFixed(2) + ' V, in scarica mai sotto ' + (K.min * n).toFixed(2) + ' V.' +
+      (intera && c1 && c1.n === n ? ' Se sai che le celle sono un altro numero, correggilo.' : '') + (K.max * n > LIM_V ? ' Attenzione: è più dei ' + LIM_V + ' V del Kiprim e dell\'EBC.' : '');
+  const manca = !c ? 'Scrivi sistema e numero per vedere il codice.' : reg.batterie.has(c) ? 'Il codice ' + c + ' esiste già.'
+    : !chim ? 'Codice: ' + c + '. Scegli il tipo di batteria: serve per i limiti dei volt.' : K && !(n >= 1) ? 'Codice: ' + c + '. Mancano i volt della batteria o il numero di celle.' : cap;
+  $('nCodice').textContent = manca || 'Codice: ' + c;
+  $('nSalva').disabled = !!manca;
+  return manca ? '' : c;
 }
-['nSist', 'nPacco', 'nTipo', 'nPos'].forEach(id => $(id).addEventListener('input', anteprimaCodice));
+function contaCelle() {                                          // dai volt scritti sull'etichetta alle celle in serie
+  const c = celleDaiVolt($('nChim').value, parseFloat($('nVolt').value));
+  if (c) $('nSerie').value = c.n;
+}
+['nVolt', 'nChim'].forEach(id => $(id).addEventListener('input', contaCelle));      // prima questi, poi l'anteprima
+['nSist', 'nPacco', 'nTipo', 'nPos', 'nChim', 'nVolt', 'nSerie', 'nCap'].forEach(id => $(id).addEventListener('input', anteprimaCodice));
 $('regNuova').onclick = () => { $('formNuova').hidden = !$('formNuova').hidden; anteprimaCodice(); };
 $('nAnnulla').onclick = () => { $('formNuova').hidden = true; };
 $('nSalva').onclick = async () => {
@@ -2792,10 +3191,12 @@ $('nSalva').onclick = async () => {
   const cap = parseFloat($('nCap').value);
   const b = {codice: c, tipo, sistema: sist, pacco: parseInt($('nPacco').value, 10), pos: tipo === 'pacco' || tipo === 'sfusa' ? 0 : parseInt($('nPos').value, 10),
     marca: testo('nMarca'), modello: testo('nModello'), dati: testo('nDati'), cella: testo('nCella'), capMah: cap > 0 ? cap : null,
-    chimica: '', celleSerie: tipo === 'pacco' ? 0 : 1, note: '', creato: Date.now()};
+    chimica: $('nChim').value, celleSerie: tipo === 'pacco' ? parseInt($('nSerie').value, 10) || 0 : 1, note: '', creato: Date.now()};
   const padre = reg.batterie.get(codicePacco(c));                  // una cella eredita i dati del suo pacco
   if (padre && tipo !== 'pacco') ['marca', 'modello', 'cella', 'capMah', 'chimica'].forEach(k => { if (!b[k]) b[k] = padre[k]; });
+  if (Object.hasOwn(guasteNote(), c)) metteGuasta(b, guasteNote()[c]);      // un codice segnato GUASTA resta GUASTA
   await salvaBatteria(b);
+  ['nChim', 'nVolt', 'nSerie', 'nCap'].forEach(id => { $(id).value = ''; });     // la prossima batteria può essere diversa
   $('formNuova').hidden = true;
   reg.scelta = c; riempiCellaSel(); disegnaElenco(); disegnaScheda();
 };
@@ -2905,9 +3306,11 @@ function disegnaScheda() {
   else if (bloccoGuasta(b)) box.appendChild(el('div', 'alert bad', bloccoGuasta(b) + ' L\'app non accende.'));
   const dl = el('dl', 'dati');
   riga(dl, 'Cosa', nomiTipo[b.tipo]); riga(dl, 'Marca', b.marca); riga(dl, 'Batteria', b.modello); riga(dl, 'Dati', b.dati);
-  riga(dl, 'Pila', b.cella); riga(dl, 'Capacità', b.capMah ? b.capMah + ' mAh' : ''); riga(dl, 'Chimica', b.chimica === 'li-ion' ? 'litio (massimo ' + LITIO_MAX_V.toFixed(2) + ' V per cella)' : b.chimica);
+  riga(dl, 'Pila', b.cella); riga(dl, 'Capacità', b.capMah ? b.capMah + ' mAh' : ''); riga(dl, 'Tipo', tipoDi(b) ? tipoDi(b).nome + ' (massimo ' + tipoDi(b).max.toFixed(2) + ' V per cella)' : chimicaDi(b));
+  if (b.tipo === 'pacco') riga(dl, 'Celle in serie', b.celleSerie || '');
   riga(dl, 'Note', b.note);
   box.appendChild(dl);
+  if (mancaDato(b)) box.appendChild(el('div', 'alert bad', mancaDato(b).replace(' Scrivilo in «Registro batterie», «Modifica dati».', ' Tocca «Modifica dati» qui sotto. Finché manca, l\'app non accende e non scarica.')));
 
   if (b.tipo === 'pacco') {                                        // tabella delle celle e controllo del bilanciamento
     const celle = figli(b.codice);
@@ -2922,6 +3325,7 @@ function disegnaScheda() {
       });
       box.appendChild(t);
       const d = sbilancio(b.codice);
+      if (celleInPari(b.codice).stato === 'nonSo') box.appendChild(el('div', 'hint', 'Per sapere se le celle sono in pari servono le misure di tutte, a riposo e nello stesso giorno.'));
       if (d) box.appendChild(el('div', d.delta > 0.10 ? 'alert bad' : 'alert', 'Differenza fra la più alta e la più bassa' + (celle.some(guasta) ? ' (senza la cella guasta)' : '') + ': ' + d.delta.toFixed(3) + ' V. ' + d.giudizio.charAt(0).toUpperCase() + d.giudizio.slice(1) + '.'));
     }
   }
@@ -2946,11 +3350,14 @@ function disegnaScheda() {
   const fDati = modulo('Dati della scheda', [
       {id: 'marca', nome: 'Marca', tipo: 'riga', valore: b.marca}, {id: 'modello', nome: 'Nome batteria', tipo: 'riga', valore: b.modello},
       {id: 'cella', nome: 'Nome della pila', tipo: 'riga', valore: b.cella}, {id: 'capMah', nome: 'Capacità (mAh)', tipo: 'numero', passo: '1', valore: b.capMah || ''},
-      {id: 'chimica', nome: 'Chimica', tipo: 'scelta', voci: ['', 'li-ion', 'piombo', 'NiMH', 'altro'], valore: b.chimica || ''},
+      {id: 'chimica', nome: 'Tipo di batteria (li-ion è il litio più comune)', tipo: 'scelta', voci: ['', ...TIPI_BATTERIA], valore: chimicaDi(b)},
       {id: 'celleSerie', nome: 'Celle in serie (solo per la batteria intera)', tipo: 'numero', passo: '1', valore: b.celleSerie || ''},
       {id: 'dati', nome: 'Dati', tipo: 'riga', valore: b.dati}, {id: 'note', nome: 'Note', tipo: 'testo', valore: b.note}],
     async f => {
       const cap = parseFloat(f.capMah.value), n = parseInt(f.celleSerie.value, 10);
+      if (!f.chimica.value) return 'Scegli il tipo di batteria: senza, l\'app non sa quali volt sono giusti.';
+      if (b.tipo === 'pacco' && limitiPer(f.chimica.value) && !(n > 0)) return 'Scrivi quante celle ha in serie: una 14,4 V al litio ne ha 4, una 18 V ne ha 5, una batteria da auto ne ha 6.';
+      if (capSbagliata(cap, f.chimica.value)) return capSbagliata(cap, f.chimica.value);
       Object.assign(b, {marca: f.marca.value.trim(), modello: f.modello.value.trim(), cella: f.cella.value.trim(), capMah: cap > 0 ? cap : null,
         chimica: f.chimica.value, celleSerie: n > 0 ? n : (b.tipo === 'pacco' ? 0 : 1), dati: f.dati.value.trim(), note: f.note.value.trim()});
       await salvaBatteria(b); riempiCellaSel(); disegnaElenco(); disegnaScheda();
@@ -3027,14 +3434,49 @@ $('regFile').onchange = async () => {
   catch (e) { $('regMsg').textContent = 'Importazione non riuscita: il file non è una copia del registro.'; }
   $('regFile').value = '';
 };
+// Una scheda importata: codice valido e campi della forma giusta, altrimenti null.
+function schedaSana(x) {
+  if (!x || typeof x !== 'object' || typeof x.codice !== 'string' || !/^[A-Z0-9]{2,3}-\d{2,3}(-[CG]\d{1,2})?$/.test(x.codice)) return null;
+  const [sistema, pacco, cella] = x.codice.split('-');
+  const testo = (v, max) => typeof v === 'string' ? v.slice(0, max) : '', numero = (v, max) => Number.isFinite(v) && v > 0 && v <= max ? v : 0;
+  const b = Object.assign({}, x, {sistema, pacco: parseInt(pacco, 10), pos: cella ? parseInt(cella.slice(1), 10) : 0,
+    tipo: cella ? (cella[0] === 'G' ? 'gruppo' : 'cella') : x.tipo === 'sfusa' ? 'sfusa' : 'pacco',
+    marca: testo(x.marca, 60), modello: testo(x.modello, 60), dati: testo(x.dati, 200), cella: testo(x.cella, 60), note: testo(x.note, 2000),
+    chimica: TIPI_BATTERIA.includes(x.chimica) ? x.chimica : '', capMah: numero(x.capMah, 1e6) || null, celleSerie: numero(x.celleSerie, 100), creato: Number.isFinite(x.creato) ? x.creato : Date.now()});
+  if (x.stato === 'guasta') metteGuasta(b, {perche: testo(x.guastaPerche, 300), da: x.guastaDa}); else { delete b.stato; delete b.guastaPerche; delete b.guastaDa; }
+  return b;
+}
+// Una voce importata: con una data possibile e i numeri che servono a disegnarla. Una voce storta romperebbe la scheda.
+function voceSana(e) {
+  if (!e || typeof e !== 'object' || typeof e.id !== 'string' || typeof e.tipo !== 'string' || !reg.batterie.has(e.codice)) return false;
+  if (!Number.isFinite(e.t) || e.t <= 0 || e.t > Date.now() + 86400000) return false;
+  if (e.tipo === 'misura') return Number.isFinite(e.volt);
+  if (e.tipo === 'carica' || e.tipo === 'scarica') return ['mah', 'wh', 'vInizio', 'vFine', 'durataMs'].every(k => Number.isFinite(e[k])) && Array.isArray(e.curva);
+  if (e.tipo === 'foto') return typeof e.foto === 'string' && e.foto.startsWith('data:image/');
+  return true;
+}
 async function importaRegistro(d) {
   if (!d || !Array.isArray(d.batterie) || !Array.isArray(d.eventi)) throw new Error('formato');
   let nb = 0, ne = 0;
-  for (const b of d.batterie) if (b && typeof b.codice === 'string' && /^[A-Z0-9]{2,3}-\d{2,3}(-[CG]\d{1,2})?$/.test(b.codice)) { await salvaBatteria(b); nb++; }
-  for (const e of d.eventi) if (e && typeof e.id === 'string' && reg.batterie.has(e.codice) && Number.isFinite(e.t)) { await salvaEvento(e); ne++; }
+  const note = guasteNote(), rimaste = [];
+  for (const x of d.batterie) {
+    const b = schedaSana(x);
+    if (!b) continue;
+    const c = reg.batterie.get(b.codice);
+    if (!guasta(b) && (guasta(c) || Object.hasOwn(note, b.codice))) {          // la copia è di quando era ancora buona: resta GUASTA
+      metteGuasta(b, guasta(c) ? {perche: c.guastaPerche, da: c.guastaDa} : note[b.codice]); rimaste.push(b.codice);
+    }
+    if (c) ['chimica', 'celleSerie', 'capMah', 'marca', 'modello', 'cella', 'dati', 'note'].forEach(k => { if (!b[k] && c[k]) b[k] = c[k]; });   // quello che qui so e la copia no
+    await salvaBatteria(b); if (guasta(b)) annotaGuasta(b); nb++;
+  }
+  for (const e of d.eventi) if (voceSana(e)) { await salvaEvento(e); ne++; }
   reg.eventi.sort((x, y) => x.t - y.t);
-  riempiCellaSel(); disegnaElenco(); disegnaScheda();
-  return 'Importate ' + nb + ' schede e ' + ne + ' voci. Quelle con lo stesso codice sono state aggiornate.';
+  try { localStorage.removeItem('kiprim3.regPerso'); } catch (e) {}
+  avvisoRegistro(); riempiCellaSel(); disegnaElenco(); disegnaScheda();
+  const scarti = d.batterie.length - nb + d.eventi.length - ne;
+  return 'Importate ' + nb + ' schede e ' + ne + ' voci. Quelle con lo stesso codice sono state aggiornate.' +
+    (scarti ? ' ' + scarti + ' righe del file non erano valide e le ho saltate.' : '') +
+    (rimaste.length ? ' Nella copia ' + rimaste.join(', ') + (rimaste.length === 1 ? ' non era ancora segnata GUASTA: lo resta.' : ' non erano ancora segnate GUASTE: lo restano.') : '');
 }
 
 /* =====================================================================
@@ -3109,7 +3551,7 @@ function contestoBatteria(codice) {
     else x.testo = (e.testo || '').slice(0, 600);
     return x;
   };
-  const out = {codice: b.codice, cosa: b.tipo, marca: b.marca, batteria: b.modello, dati: b.dati, pila: b.cella, capacita_nominale_mAh: b.capMah, chimica: b.chimica, note: b.note,
+  const out = {codice: b.codice, cosa: b.tipo, marca: b.marca, batteria: b.modello, dati: b.dati, pila: b.cella, capacita_nominale_mAh: b.capMah, chimica: chimicaDi(b), celle_in_serie: serieDi(b) || undefined, note: b.note,
     stato: guasta(b) ? 'GUASTA, non va ricaricata: ' + (b.guastaPerche || '') : undefined,
     storia_dalla_piu_recente: eventiDi(codice).slice(0, 15).map(voce)};
   const pc = codicePacco(codice), sorelle = figli(pc);
@@ -3168,7 +3610,7 @@ const SCHEMA_FOTO = {type: 'object', additionalProperties: false,
     volt: {type: ['number', 'null'], description: 'Solo se è il display di un multimetro in volt: il numero letto. Altrimenti null.'},
     marca: {type: ['string', 'null']}, modello: {type: ['string', 'null']},
     capacita_mAh: {type: ['number', 'null'], description: 'Capacità scritta sull\'etichetta, convertita in mAh.'},
-    chimica: {type: ['string', 'null'], enum: ['li-ion', 'piombo', 'NiMH', 'altro', null]},
+    chimica: {type: ['string', 'null'], enum: [...TIPI_BATTERIA, null]},
     testo_letto: {type: 'string', description: 'In una riga, quello che si legge nella foto.'},
     sicuro: {type: 'boolean', description: 'false se la foto è sfocata, tagliata o i numeri sono dubbi.'}}};
 
@@ -3197,7 +3639,7 @@ async function leggiFoto(e, dove, tasto) {
   if (j.marca) nuovi.marca = String(j.marca).slice(0, 40);
   if (j.modello) nuovi.cella = String(j.modello).slice(0, 40);
   if (j.capacita_mAh > 0 && j.capacita_mAh < 1e6) nuovi.capMah = Math.round(j.capacita_mAh);
-  if (['li-ion', 'piombo', 'NiMH', 'altro'].includes(j.chimica)) nuovi.chimica = j.chimica;
+  if (TIPI_BATTERIA.includes(j.chimica)) nuovi.chimica = j.chimica;
   if (b && j.cosa === 'etichetta' && Object.keys(nuovi).length) {
     const t = el('button', 'ghost', 'Metti nella scheda: ' + Object.entries(nuovi).map(([k, v]) => v).join(' · '));
     t.onclick = async () => { Object.assign(b, nuovi); await salvaBatteria(b); riempiCellaSel(); disegnaElenco(); disegnaScheda(); };
@@ -3227,8 +3669,6 @@ function controllaRicetta(j) {
   if (j.minuti_massimi != null && !(j.minuti_massimi >= 1 && j.minuti_massimi <= 2880)) return 'tempo massimo non sensato';
   const c = controlloRegistro(v, a);
   if (c.vieta) return c.vieta;
-  const b = collegata();
-  if (b && b.chimica === 'li-ion' && b.tipo !== 'pacco' && b.capMah && a > b.capMah / 1000 + 0.0005) return 'corrente più alta della capacità della cella (' + (b.capMah / 1000).toFixed(1) + ' A)';
   return '';
 }
 
@@ -3361,7 +3801,7 @@ async function passaggio14() {
 }
 
 caricaRegistro().then(async () => {
-  riempiCellaSel(); statoClaude(); statoGoogle();
+  riempiCellaSel(); statoClaude(); statoGoogle(); avvisoRegistro(); proteggiMemoria();
   try { await passaggio14(); await cercaCarichePerse(); } catch (e) { evento('registro: ' + (e && e.message || e), 'er'); }
 });
 
@@ -3463,6 +3903,11 @@ const ebc = {
   ultimo: null, tUltimo: 0, modello: '', versione: '',
   sess: null,                  // la scarica in corso o l'ultima: {tInizio, campioni, wh, aSet, vStacco, minuti, codice, minutiMandati, fonte}
   fermaChiesto: 0,             // quando ho premuto FERMA
+  fermaFonte: '',              // chi l'ha chiesto: 'tasto' oppure il motivo dell'app
+  nFerma: 0,                   // cambia a ogni FERMA: un avvio in corso si accorge di essere stato fermato
+  avviato: 0,                  // quando ho mandato l'ultimo avvio: se il cavo cade subito dopo, può essere partito
+  vRiposo: null,               // gli ultimi volt letti a EBC fermo: quelli veri della batteria
+  proposta: null, proposto: false,
   timerConf: null, guardia: null
 };
 
@@ -3485,24 +3930,67 @@ function riempiEbcCella() {
   });
   sel.value = reg.batterie.has(prima) ? prima : '';
   notaEbcCella();
+  chiudiDomandaEbc('è cambiata una scheda del registro');      // i limiti vengono dalle schede
+  if (!ebc.proposto) { ebc.proposto = true; proponiDaBatteria(); }     // all'avvio lo stacco è quello della batteria scelta, non quello rimasto dall'ultima volta
 }
 const ebcBatteria = () => reg.batterie.get($('ebcCella').value) || null;
-const celleDi = b => b ? Math.max(1, Number(b.celleSerie) || (b.tipo === 'pacco' ? 0 : 1)) : 0;
+
+// Lo stacco consigliato, in volt. Per un pacco è più alto: la cella più debole arriva in fondo prima delle altre. null = non lo so.
+function staccoConsigliato(b) {
+  const K = b ? tipoDi(b) : null, n = K ? serieDi(b) : 0;
+  return n ? +((n > 1 ? K.pacco : K.bene) * n).toFixed(2) : null;
+}
+
+/* I limiti della batteria valgono anche in scarica. La regola è UNA: vale quando si parte dal tablet (prima della domanda e
+   di nuovo alla conferma), quando si parte dal frontale dell'EBC e quando la batteria si sceglie a scarica già partita.
+     b = batteria scelta (o null), v = volt alle pinze a riposo (o null), p = {a, vs}
+     vieta = non si parte, con il perché in «cosa» ('guasta', 'dati', 'volt', 'stacco', 'pari'); avvisi = si parte, ma prima si leggono */
+function controlloScarica(b, v, p) {
+  const avvisi = [], no = (cosa, vieta) => ({vieta, cosa, avvisi});
+  if (b && bloccoGuasta(b)) return no('guasta', guasta(b) ? b.codice + ' è segnata come GUASTA: non va né caricata né scaricata.'
+    : 'Nella batteria ' + b.codice + ' c\'è una cella segnata come GUASTA: non va né caricata né scaricata finché non è sostituita.');
+  if (b && mancaDato(b)) return no('dati', mancaDato(b));
+  const K = b ? tipoDi(b) : null, n = K ? serieDi(b) : 0;
+  if (n) {
+    const minimo = K.min * n, consigliato = staccoConsigliato(b), litio = chimicaDi(b) !== 'piombo';
+    if (v != null && v > (K.max + 0.1) * n)
+      return no('volt', 'Alle pinze ci sono ' + v.toFixed(2) + ' V: troppi per ' + nomeBatteria(b) + ', che arriva a ' + (K.max * n).toFixed(2) + ' V. C\'è attaccata un\'altra batteria: scegli quella giusta.');
+    if (p.vs < minimo - 0.005) return no('stacco', 'Per ' + nomeBatteria(b) + ' lo stacco non può stare sotto ' + minimo.toFixed(2) + ' V: si rovina.');
+    if (n > 1 && litio) {
+      const c = celleInPari(b.codice);
+      if (c.stato === 'fuori') return no('pari', 'Le celle di ' + b.codice + ' non sono in pari: ' + c.alta.codice + ' ha ' + c.alta.volt.toFixed(3) + ' V e ' + c.bassa.codice + ' ' + c.bassa.volt.toFixed(3) + ' V (misure del ' + dataOra(c.t).slice(0, 10) +
+        '). Scaricando il pacco intero la più bassa scende sotto il minimo e l\'EBC, che vede solo il totale, non se ne accorge. Prima pareggiale una a una; se l\'hai già fatto, rimisurale a riposo e scrivi i volt nelle loro schede.');
+      if (c.stato === 'nonSo') avvisi.push('Non ho i volt di tutte le celle misurati nello stesso giorno, quindi non so se sono in pari.');
+    }
+    if (p.vs < consigliato - 0.005) avvisi.push('ATTENZIONE: lo stacco consigliato è ' + consigliato.toFixed(2) + ' V.' + (n > 1 && litio ? ' Più in basso una cella debole può rovinarsi senza che si veda.' : ''));
+    if (v != null && v < minimo + 0.2) avvisi.push('ATTENZIONE: la batteria è già quasi scarica.');
+    if (!litio) avvisi.push('Se è una batteria da avviamento (auto, trattore) non scaricarla a fondo: si rovina.');
+  } else {
+    if (v != null && p.vs < 0.55 * v)
+      return no('stacco', 'Lo stacco a ' + p.vs.toFixed(2) + ' V è troppo basso per i ' + v.toFixed(2) + ' V che ci sono alle pinze: rovina qualunque batteria.' + (b ? '' : ' Scegli la batteria e lo propongo io.'));
+    if (b) avvisi.push('Per ' + nomeBatteria(b) + ' non conosco i limiti: lo stacco giusto lo devi controllare tu.');
+  }
+  if (ampereMax(b) && p.a > 2 * ampereMax(b) + 0.005) avvisi.push('ATTENZIONE: ' + p.a.toFixed(2) + ' A sono più del doppio della capacità di ' + b.codice + ' (' + ampereMax(b).toFixed(1) + ' Ah): scalda.');
+  return {vieta: '', cosa: '', avvisi};
+}
 
 function notaEbcCella() {
-  const b = ebcBatteria();
-  if (!b) { $('ebcCellaNota').textContent = 'Scegli la cella o la batteria: a fine scarica l\'app salva da sola i mAh nel registro.'; return; }
+  const b = ebcBatteria(), ferma = b ? bloccoGuasta(b) || mancaDato(b) : '';
+  $('ebcCellaNota').classList.toggle('guasta', !!ferma);
+  if (!b) { $('ebcCellaNota').textContent = 'Scegli la cella o la batteria: l\'app propone lo stacco giusto e a fine scarica salva da sola i mAh nel registro.'; return; }
+  if (ferma) { $('ebcCellaNota').textContent = ferma + ' L\'app non avvia la scarica.'; return; }
   let t = [b.marca, b.modello, b.cella, b.capMah ? b.capMah + ' mAh' : ''].filter(Boolean).join(' · ');
-  if (guasta(b)) t += '. Segnata GUASTA: scaricarla non serve.';
-  if (b.chimica === 'li-ion') t += '. Litio, ' + celleDi(b) + (celleDi(b) === 1 ? ' cella' : ' celle in serie') + ': stacco consigliato ' + (3.0 * celleDi(b)).toFixed(2) + ' V, mai sotto ' + (2.5 * celleDi(b)).toFixed(2) + ' V.';
+  const K = tipoDi(b), n = serieDi(b);
+  t += K ? '. ' + maiuscola(K.nome) + ', ' + quanteCelle(n) + ': stacco consigliato ' + staccoConsigliato(b).toFixed(2) + ' V, mai sotto ' + (K.min * n).toFixed(2) + ' V.'
+         : '. Per questo tipo (' + chimicaDi(b) + ') non conosco i limiti: lo stacco lo scrivi tu.';
   $('ebcCellaNota').textContent = t;
 }
 
-// Scegliendo una batteria propongo stacco (3,0 V per cella) e un tempo massimo di riserva.
+// Scegliendo una batteria propongo lo stacco giusto e un tempo massimo di riserva. Se non so cos'è, il campo resta vuoto: meglio che un numero a caso.
 function proponiDaBatteria() {
-  const b = ebcBatteria();
-  if (!b || b.chimica !== 'li-ion') return;
-  $('ebcSetV').value = (3.0 * celleDi(b)).toFixed(2);
+  const vs = staccoConsigliato(ebcBatteria());
+  $('ebcSetV').value = vs ? vs.toFixed(2) : '';
+  salva('kiprim3.ebcSetV', $('ebcSetV').value);
   propostaTempo();
 }
 function propostaTempo() {
@@ -3517,13 +4005,19 @@ function propostaTempo() {
    e scelte tutte e due nel registro. */
 // rigido = true prima di avviare (se non so com'è l'altro, lo considero acceso); false durante, solo se è sicuro.
 function bloccoBanco(chi, rigido = true) {
-  const kAcceso = app.aperto && (rigido ? app.uscitaVista !== false : app.uscitaVista === true);
-  const eAttivo = (ebc.aperto && (ebcAttivo() || (rigido && !ebc.ultimo))) || app.allarmi.has('ebcPerso');
+  const s = ebc.sess && ebc.sess.aperta ? ebc.sess : null;
+  // se non lo vedo ma l'ultima volta lavorava, può lavorare ancora: vale come acceso (vedi «lavoro» in ui.js)
+  const kAcceso = app.aperto ? (rigido ? accesaOForse() : app.uscitaVista === true) : rigido && forseAcceso('kiprim');
+  const eAttivo = (ebc.aperto && (ebcAttivo() || (rigido && !ebc.ultimo))) || forseAcceso('ebc');
   if (chi === 'kiprim' ? !eAttivo : !kAcceso) return '';
-  const kc = $('cellaSel').value, ec = $('ebcCella').value;
-  const altro = chi === 'kiprim' ? 'l\'EBC sta scaricando' : 'l\'uscita del Kiprim è accesa' + (app.uscitaVista === null ? ' (o non riesco a saperlo)' : '');
-  if (!kc || !ec) return 'Attenzione: ' + altro + '. Insieme si possono usare solo su due batterie diverse, scelte tutte e due (Telecomando e Scarica). Prima ' + (chi === 'kiprim' ? 'ferma l\'EBC' : 'spegni il Kiprim') + ' oppure scegli le batterie.';
-  if (codicePacco(kc) === codicePacco(ec)) return 'Attenzione: ' + altro + ' sullo stesso pacco ' + codicePacco(kc) + '. Kiprim ed EBC insieme sullo stesso pacco non si usano: possono avere il meno in comune e fare corto. Prima ' + (chi === 'kiprim' ? 'ferma l\'EBC.' : 'spegni il Kiprim.');
+  // chi sta per partire: la batteria del suo menu. L'altro: quella con cui sta lavorando, anche se il menu dice altro.
+  const kc = chi === 'ebc' && !app.aperto ? lavoro.kiprim.codice : $('cellaSel').value;
+  const ec = s ? s.codice : chi === 'kiprim' && forseAcceso('ebc') ? lavoro.ebc.codice : $('ebcCella').value;
+  const visto = chi === 'kiprim' ? ebcAttivo() : app.uscitaVista === true;
+  const altro = (chi === 'kiprim' ? (visto ? 'l\'EBC sta scaricando' : 'l\'EBC può essere ancora in scarica') : (visto ? 'l\'uscita del Kiprim è accesa' : 'l\'uscita del Kiprim può essere ancora accesa')) + (visto ? '' : ' (non riesco a saperlo)');
+  const guarda = forseAcceso(chi === 'kiprim' ? 'ebc' : 'kiprim') ? ' Vai a guardarlo: se è fermo, toccalo nel riquadro giallo in alto.' : '';
+  if (!kc || !ec) return 'Attenzione: ' + altro + '. Insieme si possono usare solo su due batterie diverse, scelte tutte e due (Telecomando e Scarica). Prima ' + (chi === 'kiprim' ? 'ferma l\'EBC' : 'spegni il Kiprim') + ' oppure scegli le batterie.' + guarda;
+  if (codicePacco(kc) === codicePacco(ec)) return 'Attenzione: ' + altro + ' sullo stesso pacco ' + codicePacco(kc) + '. Kiprim ed EBC insieme sullo stesso pacco non si usano: possono avere il meno in comune e fare corto. Prima ' + (chi === 'kiprim' ? 'ferma l\'EBC.' : 'spegni il Kiprim.') + guarda;
   return '';
 }
 
@@ -3606,23 +4100,30 @@ async function collegaEbc() {
     $('ebcConn').disabled = false;
     return;
   }
-  ebc.tr = tr; ebc.lettore = new LettoreEbc(); ebc.aperto = true; ebc.ultimo = null; ebc.tUltimo = Date.now();
+  ebc.tr = tr; ebc.lettore = new LettoreEbc(); ebc.aperto = true; ebc.ultimo = null; ebc.tUltimo = Date.now(); ebc.vRiposo = null; ebc.avviato = 0;
   tr.onDati = b => ebc.lettore.aggiungi(b).forEach(suMessaggio);
   tr.onChiuso = perche => ebcPerso(perche);
   try { await tr.scrivi(EBC.collega()); } catch (e) {}
   evento('EBC: collegato (9600 baud, parità ' + (ebc.parita === 'odd' ? 'dispari' : 'pari') + ')', 'ok');
   $('ebcDisc').disabled = false;
+  vegliaSu();                                                  // anche col solo EBC la pagina resta attiva in secondo piano
   ebcPulsanti();
 }
 
 async function scollegaEbc() {
   if (!ebc.aperto) return;
-  if (ebcAttivo()) { ebcEsito('La scarica è in corso: prima premi FERMA. (Se scolleghi, l\'EBC continua da solo fino allo stacco.)', 'er'); return; }
-  try { await ebc.tr.scrivi(EBC.scollega()); } catch (e) {}
+  const muto = Date.now() - ebc.tUltimo > EBC_MUTO_MS;
+  if (ebcAttivo() && !muto) { ebcEsito('La scarica è in corso: prima premi FERMA. (Se scolleghi, l\'EBC continua da solo fino allo stacco.)', 'er'); return; }
+  chiudiDomandaEbc();
+  if (ebcAttivo()) {                                           // non risponde più e l'ultima volta scaricava: lo lascio andare, ma resta scritto
+    ricordaLavoro('ebc', 'forse');
+    chiudiScarica('scollegato mentre l\'EBC non rispondeva: la fine non l\'ho vista', true);
+  } else try { await ebc.tr.scrivi(EBC.scollega()); } catch (e) {}
   ebc.aperto = false;
   try { await ebc.tr.chiudi(); } catch (e) {}
-  allarmeGiu('ebcMuto'); allarmeGiu('ebcPerso');
-  ebcBadge('non collegato', 'b-off'); $('ebcIdent').textContent = 'Scollegato.';
+  allarmeGiu('ebcMuto'); allarmeGiu('ebcFerma');
+  vegliaGiu();
+  ebcBadge('non collegato', 'b-off'); $('ebcIdent').textContent = 'Scollegato.'; $('ebcMeas').classList.add('vecchi');
   evento('EBC: scollegato', '');
   ebcPulsanti();
 }
@@ -3630,13 +4131,19 @@ async function scollegaEbc() {
 function ebcPerso(perche) {
   if (!ebc.aperto) return;
   ebc.aperto = false;
-  const eraAttivo = ebc.ultimo && ebc.ultimo.stato === 'attivo';
+  chiudiDomandaEbc();
+  // attivo all'ultimo messaggio, oppure avvio appena mandato e risposta mai arrivata
+  const eraAttivo = !!ebc.ultimo && ebc.ultimo.stato === 'attivo' || Date.now() - ebc.avviato < 3000;
   evento('EBC: collegamento perso (' + perche + ')', eraAttivo ? 'er' : 'wa');
+  allarmeGiu('ebcMuto'); allarmeGiu('ebcFerma');
+  vegliaGiu();
   if (eraAttivo) {
-    allarmeSu('ebcPerso', 'EBC scollegato durante la scarica: l\'EBC continua da solo fino allo stacco' + (ebc.sess ? ' a ' + ebc.sess.vStacco.toFixed(2) + ' V' : '') + '. Controllalo sul suo schermo.');
+    ricordaLavoro('ebc', 'forse', ebc.sess && ebc.sess.aperta ? ebc.sess.codice : $('ebcCella').value);
+    const vs = ebc.sess && ebc.sess.aperta ? ebc.sess.vStacco : null;
+    allarmeSu('ebcPerso', 'EBC scollegato durante la scarica: l\'EBC continua da solo fino allo stacco' + (vs != null ? ' a ' + vs.toFixed(2) + ' V' : '') + '. Controllalo sul suo schermo.');
     chiudiScarica('collegamento perso (' + perche + '): la fine non l\'ho vista', true);
   }
-  ebcBadge('non collegato', 'b-off');
+  ebcBadge('non collegato', 'b-off'); $('ebcMeas').classList.add('vecchi');
   ebcPulsanti();
 }
 
@@ -3645,6 +4152,7 @@ function ebcPulsanti() {
   $('ebcDisc').disabled = !ebc.aperto;
   $('ebcFerma').disabled = !ebc.aperto;
   $('ebcAvvia').disabled = !ebc.aperto || ebcAttivo();
+  disegnaBarra();
 }
 
 /* ---------- ogni messaggio dell'EBC ---------- */
@@ -3653,6 +4161,8 @@ function suMessaggio(r) {
   const ora = Date.now(), prima = ebc.ultimo;
   ebc.ultimo = r; ebc.tUltimo = ora;
   allarmeGiu('ebcMuto');
+  if (r.stato === 'attivo') ebc.avviato = 0;                   // l'avvio è arrivato: da qui in poi parla lo stato vero
+  else { ebc.vRiposo = r.v; allarmeGiu('ebcFerma'); }
   if (r.firmware && r.versione && r.versione !== ebc.versione) {
     ebc.versione = r.versione; ebc.modello = r.modello;
     $('ebcIdent').textContent = r.modello + ' · firmware ' + r.versione;
@@ -3665,6 +4175,7 @@ function suMessaggio(r) {
   if (ebc.sess && ebc.sess.aperta) {
     const s = ebc.sess, c = s.campioni, z = c[c.length - 1];
     if (r.stato === 'attivo') {
+      if (s.vStacco == null && r.vStacco != null) { s.vStacco = r.vStacco; s.aSet = r.aSet; s.minuti = r.minuti || 0; }   // i messaggi «chi sono» dei primi secondi non li dicono
       if (s.tWh) s.wh += r.v * r.a * Math.min(ora - s.tWh, 5000) / 3600000;   // Wh = volt × ampere × ore, messaggio per messaggio
       s.tWh = ora;
       if (!z || ora - z.t >= 1000) c.push({t: ora, v: r.v, a: r.a, mah: r.mah});
@@ -3675,24 +4186,55 @@ function suMessaggio(r) {
       // a carico tolto la tensione risale sopra lo stacco: il motivo lo capisco dal tempo passato
       const perTempo = s.minuti > 0 && ora - s.tInizio >= s.minuti * 60000 - 30000;
       if (r.stato === 'finito') chiudiScarica(perTempo ? 'tempo massimo raggiunto (' + s.minuti + ' min)' : 'stacco raggiunto (' + Number(r.vStacco || s.vStacco || 0).toFixed(2) + ' V)', false);
-      else chiudiScarica(ora - ebc.fermaChiesto < 10000 ? 'fermata col tasto FERMA' : 'fermata dal frontale dell\'EBC', false);
+      else chiudiScarica(ora - ebc.fermaChiesto > 10000 ? 'fermata dal frontale dell\'EBC' : ebc.fermaFonte === 'tasto' ? 'fermata col tasto FERMA' : 'fermata dall\'app: ' + ebc.fermaFonte, false);
     }
   }
+  // adesso lo vedo davvero: il «può essere ancora in scarica» non serve più. Per crederlo fermo aspetto un messaggio normale,
+  // non quelli «chi sono» dei primi secondi.
+  if (r.stato === 'attivo') { ricordaLavoro('ebc', 'acceso', ebc.sess && ebc.sess.aperta ? ebc.sess.codice : ''); allarmeGiu('ebcPerso'); }
+  else if (!r.firmware) { ricordaLavoro('ebc', 'spento'); allarmeGiu('ebcPerso'); }
   // conflitto col Kiprim nato dopo l'avvio (per esempio Kiprim acceso dal frontale): fermo l'EBC, che è la cosa sicura
   if (r.stato === 'attivo' && bloccoBanco('ebc', false)) {
     if (ora - ebc.fermaChiesto > 3000) {
       allarmeSu('ebcBanco', 'Kiprim acceso mentre l\'EBC scarica: ho fermato l\'EBC. ' + bloccoBanco('ebc', false));
-      fermaEbc('blocco Kiprim/EBC');
+      fermaEbc('Kiprim acceso');
     }
+  }
+  if (r.stato === 'attivo' && ora - ebc.fermaChiesto > 3000) {
+    const no = limiteEbc(r);
+    if (no) { allarmeSu('ebcLimite', 'Ho fermato l\'EBC. ' + no); fermaEbc('limite della batteria'); }
   }
   mostraEbc();
 }
 
+// I limiti della batteria anche per quello che parte dal frontale dell'EBC: il motivo per fermarlo, oppure ''.
+// I volt si guardano a ogni messaggio; il resto una volta sola per ogni combinazione di batteria e valori, non dieci volte al secondo.
+function limiteEbc(r) {
+  const s = ebc.sess && ebc.sess.aperta ? ebc.sess : null;
+  if (!s) return '';
+  const b = reg.batterie.get(s.codice) || null, K = b ? tipoDi(b) : null, n = K ? serieDi(b) : 0;
+  if (n && r.modo !== 'CV' && r.v > (K.max + 0.1) * n)         // scaricando i volt possono solo scendere: se sono troppi non è la batteria scelta
+    return 'Alle pinze ci sono ' + r.v.toFixed(2) + ' V: troppi per ' + nomeBatteria(b) + ', che arriva a ' + (K.max * n).toFixed(2) + ' V. C\'è attaccata un\'altra batteria.';
+  const firma = [s.codice, r.modo, r.vStacco, r.vSet].join('|');
+  if (s.controllata === firma) return '';
+  let c = {};
+  if (r.modo === 'CV') {                                       // una carica: conta il massimo, non lo stacco
+    if (b && bloccoGuasta(b)) c = {vieta: bloccoGuasta(b)};
+    else if (n && r.vSet > K.max * n + 0.02) c = {vieta: 'Stava caricando a ' + r.vSet.toFixed(2) + ' V: troppi per ' + nomeBatteria(b) + ', al massimo ' + (K.max * n).toFixed(2) + ' V.'};
+  } else if (r.vStacco != null) c = controlloScarica(b, s.vPartenza, {a: 0, vs: r.vStacco});
+  if (c.vieta && c.cosa !== 'dati') return c.vieta;            // se nella scheda mancano i dati non so giudicare
+  s.controllata = firma;
+  return '';
+}
+
 function nuovaScarica(r, fonte) {
+  // mi ricollego a una scarica che andava avanti da sola: la batteria è quella di prima, anche se intanto il menu dice altro
+  const prima = forseAcceso('ebc') && reg.batterie.has(lavoro.ebc.codice) ? lavoro.ebc.codice : '';
+  if (prima) { fonte = 'ripresa'; $('ebcCella').value = prima; salva('kiprim3.ebcCella', prima); notaEbcCella(); }
   const b = ebcBatteria();
   ebc.sess = {aperta: true, tInizio: Date.now(), campioni: [], wh: 0, mah: 0, aSet: r.aSet, vStacco: r.vStacco, minuti: r.minuti || 0,
-              codice: b ? b.codice : '', minutiMandati: 0, fonte, vPrima: ebc.vPrima != null ? ebc.vPrima : null};
-  evento('EBC: scarica partita ' + (fonte === 'frontale' ? 'dal frontale' : 'dal tablet') + ' a ' + (r.aSet != null ? r.aSet.toFixed(2) + ' A' : '?') + ', stacco ' + (r.vStacco != null ? r.vStacco.toFixed(2) + ' V' : '?'), 'ok');
+              codice: b ? b.codice : '', minutiMandati: 0, fonte, vPrima: ebc.vRiposo, vPartenza: ebc.vRiposo != null ? ebc.vRiposo : r.v, controllata: ''};
+  evento('EBC: scarica ' + (fonte === 'ripresa' ? 'già in corso, la seguo' : fonte === 'frontale' ? 'partita dal frontale' : 'partita dal tablet') + ' a ' + (r.aSet != null ? r.aSet.toFixed(2) + ' A' : '?') + ', stacco ' + (r.vStacco != null ? r.vStacco.toFixed(2) + ' V' : '?'), 'ok');
   if (typeof wakeSu === 'function' && !$('schermoLibero').checked) wakeSu();   // schermo acceso come per la carica
 }
 
@@ -3722,7 +4264,6 @@ async function chiudiScarica(motivo, parziale) {
   evento('EBC: scarica finita, ' + motivo + (e ? ' · ' + testoScarica(e) : ''), parziale ? 'wa' : 'ok');
   if (!parziale) { bip(); setTimeout(bip, 400); }
   ebcEsito('Scarica finita: ' + motivo + (e ? '. ' + testoScarica(e) : '') + '.', parziale ? 'er' : 'ok');
-  allarmeGiu('ebcBanco');
   if (!e || e.durataMs < UNA_SCARICA_MS) return;
   if (!s.codice) { evento('EBC: nessuna batteria scelta, scarica non salvata nel registro', 'wa'); return; }
   e.codice = s.codice; e.id = nuovoId();
@@ -3734,59 +4275,75 @@ async function chiudiScarica(motivo, parziale) {
 
 /* ---------- avviare e fermare ---------- */
 
-function chiediScarica() {
-  ebcEsito('', '');
-  const no = t => { ebcEsito(t + ' Non avvio.', 'er'); };
+// Tutto quello che deve essere vero per avviare. Si guarda due volte: prima di fare la domanda e quando si tocca «Conferma».
+function puoPartire(p) {
+  const no = t => ({no: t}), r = ebc.ultimo;
   if (!ebc.aperto) return no('L\'EBC non è collegato.');
-  const r = ebc.ultimo;
   if (!r || Date.now() - ebc.tUltimo > 3000) return no('Non ricevo misure fresche dall\'EBC.');
   if (r.stato === 'attivo') return no('L\'EBC sta già lavorando.');
-  const a = parseFloat(String($('ebcSetA').value).replace(',', '.'));
-  const vs = parseFloat(String($('ebcSetV').value).replace(',', '.'));
-  const min = parseInt($('ebcSetMin').value || '0', 10);
-  if (!(a >= 0.01 && a <= 20)) return no('La corrente deve stare tra 0,01 e 20 A.');
-  if (!(vs >= 0.1 && vs <= 30)) return no('Lo stacco deve stare tra 0,1 e 30 V.');
-  if (!(min >= 0 && min <= 999)) return no('Il tempo massimo deve stare tra 0 e 999 minuti.');
+  const b = ebcBatteria(), scheda = b ? controlloScarica(b, null, {a: 0, vs: Infinity}) : {};      // prima la scheda: se è guasta o mancano i dati, i numeri non contano
+  if (scheda.cosa === 'guasta' || scheda.cosa === 'dati') return no(scheda.vieta);
+  if (!(p.a >= 0.01 && p.a <= 20)) return no('La corrente deve stare tra 0,01 e 20 A.');
+  if (!(p.vs >= 0.1 && p.vs <= 30)) return no('Lo stacco deve stare tra 0,1 e 30 V.' + (Number.isFinite(p.vs) ? '' : b ? ' Per ' + nomeBatteria(b) + ' non lo so: scrivilo tu.' : ' Scegli la batteria e lo propongo io.'));
+  if (!(p.min >= 0 && p.min <= 999)) return no('Il tempo massimo deve stare tra 0 e 999 minuti.');
   if (r.v < 0.5) return no('L\'EBC non vede tensione (' + r.v.toFixed(2) + ' V): pinze staccate o INVERTITE. Controlla col multimetro.');
-  if (r.v <= vs) return no('La batteria è già a ' + r.v.toFixed(2) + ' V, sotto o uguale allo stacco di ' + vs.toFixed(2) + ' V.');
   if (r.v > 30) return no('Tensione sopra i 30 V: l\'EBC-A20 non la regge. Stacca subito le pinze.');
-  if (a * r.v > EBC_W_MAX) return no('A ' + r.v.toFixed(2) + ' V con ' + a.toFixed(2) + ' A sono ' + (a * r.v).toFixed(0) + ' W: l\'EBC-A20 ne regge ' + EBC_W_MAX + '. Al massimo ' + (EBC_W_MAX / r.v).toFixed(2) + ' A.');
+  const K = b ? tipoDi(b) : null, n = K ? serieDi(b) : 0;
+  if (r.v <= p.vs) return no('Alle pinze ci sono ' + r.v.toFixed(2) + ' V, sotto o uguale allo stacco di ' + p.vs.toFixed(2) + ' V.' + (n && r.v < 0.8 * K.min * n ? ' Sembra un\'altra batteria, non ' + nomeBatteria(b) + '.' : ' La batteria è già scarica.'));
+  if (p.a * r.v > EBC_W_MAX) return no('A ' + r.v.toFixed(2) + ' V con ' + p.a.toFixed(2) + ' A sono ' + (p.a * r.v).toFixed(0) + ' W: l\'EBC-A20 ne regge ' + EBC_W_MAX + '. Al massimo ' + (EBC_W_MAX / r.v).toFixed(2) + ' A.');
   const blocco = bloccoBanco('ebc');
   if (blocco) return no(blocco);
-  const b = ebcBatteria();
-  let t = 'Scarico a ' + a.toFixed(2) + ' A finché la tensione scende a ' + vs.toFixed(2) + ' V' + (min ? ', al massimo per ' + min + ' minuti' : ', SENZA tempo massimo (si ferma solo allo stacco)') + '. Adesso la batteria è a ' + r.v.toFixed(2) + ' V.';
-  if (b && b.chimica === 'li-ion') {
-    const n = celleDi(b);
-    if (vs < 2.5 * n) return no('Per ' + b.codice + ' (litio, ' + n + (n === 1 ? ' cella' : ' celle') + ') lo stacco non può stare sotto ' + (2.5 * n).toFixed(2) + ' V: si rovina.');
-    if (vs < 3.0 * n) t += ' ATTENZIONE: stacco sotto i 3,0 V per cella (' + (3.0 * n).toFixed(2) + ' V).';
-    if (r.v > 4.25 * n) t += ' ATTENZIONE: ' + r.v.toFixed(2) + ' V è troppo per ' + n + (n === 1 ? ' cella' : ' celle') + ': sicuro che alle pinze ci sia ' + b.codice + '?';
-    if (r.v < 2.5 * n + 0.2) t += ' ATTENZIONE: la batteria è già quasi scarica.';
-  }
-  if (b && guasta(b)) t += ' ' + b.codice + ' è segnata GUASTA.';
-  if (!b) t = 'ATTENZIONE: nessuna batteria scelta in «Cosa c\'è attaccato alle pinze»: la scarica NON verrà salvata nel registro. ' + t;
-  if (a * r.v > 60) t += ' Sopra i 60 W l\'EBC scalda: lascia libere le sue feritoie.';
+  const c = controlloScarica(b, r.v, p);
+  return c.vieta ? no(c.vieta) : {no: '', b, v: r.v, avvisi: c.avvisi};
+}
+
+const firmaEbc = () => ['ebcSetA', 'ebcSetV', 'ebcSetMin', 'ebcCella'].map(id => $(id).value).join('|');
+
+// Come per il Kiprim: la domanda vale solo per quello che c'era quando è comparsa.
+function chiudiDomandaEbc(perche) {
+  clearTimeout(ebc.timerConf);
+  const aperta = !$('ebcConf').hidden;
+  $('ebcConf').hidden = true; ebc.proposta = null;
+  if (aperta && perche) ebcEsito('Ho chiuso la domanda: ' + perche + '. Se va ancora bene, premi di nuovo «Avvia scarica…».', '');
+}
+
+function chiediScarica() {
+  ebcEsito('', ''); chiudiDomandaEbc();
+  const p = {a: parseFloat(String($('ebcSetA').value).replace(',', '.')), vs: parseFloat(String($('ebcSetV').value).replace(',', '.')), min: parseInt($('ebcSetMin').value || '0', 10)};
+  const c = puoPartire(p);
+  if (c.no) { ebcEsito(c.no + ' Non avvio.', 'er'); return; }
+  let t = 'Scarico ' + (c.b ? nomeBatteria(c.b) + ' ' : '') + 'a ' + p.a.toFixed(2) + ' A finché la tensione scende a ' + p.vs.toFixed(2) + ' V' + (p.min ? ', al massimo per ' + p.min + ' minuti' : ', SENZA tempo massimo (si ferma solo allo stacco)') + '. Adesso la batteria è a ' + c.v.toFixed(2) + ' V.';
+  if (!c.b) t = 'ATTENZIONE: nessuna batteria scelta in «Cosa c\'è attaccato alle pinze»: la scarica NON verrà salvata nel registro e non posso controllare lo stacco giusto. ' + t;
+  if (c.avvisi.length) t += ' ' + c.avvisi.join(' ');
+  if (p.a * c.v > 60) t += ' Sopra i 60 W l\'EBC scalda: lascia libere le sue feritoie.';
   t += ' Prima di confermare: hai misurato col multimetro la tensione sulle pinze?';
-  ebc.proposta = {a, vs, min};
+  allarmeGiu('ebcBanco'); allarmeGiu('ebcLimite');
+  ebc.proposta = Object.assign(p, {v: c.v, firma: firmaEbc()});
   $('ebcConfTesto').textContent = t;
   $('ebcConf').hidden = false;
-  clearTimeout(ebc.timerConf);
-  ebc.timerConf = setTimeout(() => { $('ebcConf').hidden = true; }, 15000);    // la conferma scade
+  $('ebcConf').scrollIntoView({block: 'nearest'});
+  ebc.timerConf = setTimeout(() => chiudiDomandaEbc('sono passati 15 secondi'), 15000);
 }
 
 async function confermaScarica() {
-  clearTimeout(ebc.timerConf);
-  $('ebcConf').hidden = true;
-  const p = ebc.proposta; ebc.proposta = null;
-  if (!p || !ebc.aperto) return;
-  const blocco = bloccoBanco('ebc');
-  if (blocco) { ebcEsito(blocco + ' Non avvio.', 'er'); return; }
-  ebc.vPrima = ebc.ultimo ? ebc.ultimo.v : null;
+  const p = ebc.proposta;
+  chiudiDomandaEbc();
+  if (!p) return;                                              // domanda già chiusa (o doppio tocco)
+  const no = t => ebcEsito(t + ' Non avvio.', 'er');
+  if (p.firma !== firmaEbc()) return no('Dopo la domanda hai cambiato i valori o la batteria. Premi di nuovo «Avvia scarica…».');
+  const c = puoPartire(p);                                     // di nuovo tutti i controlli, con i volt di adesso
+  if (c.no) return no(c.no);
+  if (Math.abs(c.v - p.v) > Math.max(0.1, 0.02 * p.v)) return no('Dopo la domanda i volt alle pinze sono passati da ' + p.v.toFixed(2) + ' a ' + c.v.toFixed(2) + ' V: hai staccato o cambiato la batteria? Premi di nuovo «Avvia scarica…».');
+  const mio = ebc.nFerma;
+  ebc.avviato = Date.now();
   try { await ebc.tr.scrivi(EBC.scaricaCC(p.a, p.vs, p.min)); }
   catch (e) { ebcEsito('Comando non mandato: ' + (e && e.message || e), 'er'); return; }
+  if (mio !== ebc.nFerma) return;
   ebcEsito('Avvio…', '');
   // l'EBC non risponde "ok": controllo che il suo stato diventi "attivo"
   const t0 = Date.now();
-  while (Date.now() - t0 < 3000 && !ebcAttivo()) await pausa(100);
+  while (Date.now() - t0 < 3000 && !ebcAttivo() && mio === ebc.nFerma) await pausa(100);
+  if (mio !== ebc.nFerma) return;                              // intanto è stato premuto FERMA: parla lui
   if (!ebcAttivo()) { ebcEsito('Ho mandato l\'avvio ma l\'EBC non risulta partito. Guarda il suo schermo.', 'er'); return; }
   if (ebc.sess && ebc.sess.aperta) { ebc.sess.fonte = 'tablet'; ebc.sess.aSet = p.a; ebc.sess.vStacco = p.vs; ebc.sess.minuti = p.min; }
   ebcEsito('Scarica partita, controllato sull\'EBC.', 'ok');
@@ -3794,22 +4351,28 @@ async function confermaScarica() {
 }
 
 // FERMA manda solo l'arresto, poi controlla. Se non si ferma, lo riprova e poi suona.
+// «Fermo» vuol dire: un messaggio arrivato DOPO il comando dice fermo. Se l'EBC tace non lo so, e lo dico.
 async function fermaEbc(fonte) {
-  $('ebcConf').hidden = true; clearTimeout(ebc.timerConf); ebc.proposta = null;
-  if (!ebc.aperto) return;
-  ebc.fermaChiesto = Date.now();
-  for (let prova = 0; prova < 2; prova++) {
+  ebc.nFerma++;
+  chiudiDomandaEbc();
+  if (!ebc.aperto) return false;
+  ebc.fermaChiesto = Date.now(); ebc.fermaFonte = fonte;
+  if (fonte === 'tasto') ebcEsito('Fermo…', '');
+  for (let prova = 0; prova < 2 && ebc.aperto; prova++) {
     try { await ebc.tr.scrivi(EBC.ferma()); } catch (e) {}
-    const t0 = Date.now();
-    while (Date.now() - t0 < 1500 && ebcAttivo()) await pausa(100);
-    if (!ebcAttivo()) {
+    const t0 = Date.now(), fermo = () => ebc.aperto && ebc.tUltimo > t0 && !ebcAttivo();
+    while (Date.now() - t0 < 1500 && ebc.aperto && !fermo()) await pausa(100);
+    if (fermo()) {
       allarmeGiu('ebcFerma');
       if (fonte === 'tasto') ebcEsito('EBC fermo, controllato.', 'ok');
       ebcPulsanti();
       return true;
     }
   }
-  allarmeSu('ebcFerma', 'Ho mandato FERMA ma l\'EBC risulta ancora in scarica. Fermalo dal suo tasto o stacca una pinza.');
+  if (!ebc.aperto) return false;                               // cavo caduto intanto: l'allarme c'è già
+  const muto = Date.now() - ebc.tUltimo > 1500;
+  if (fonte === 'tasto') ebcEsito('Ho mandato FERMA ma NON riesco a controllare che si sia fermato.', 'er');
+  allarmeSu('ebcFerma', 'Ho mandato FERMA ma ' + (muto ? 'dall\'EBC non arriva niente: non so se si è fermato' : 'l\'EBC risulta ancora in scarica') + '. Fermalo dal suo tasto o stacca una pinza.');
   return false;
 }
 
@@ -3836,8 +4399,9 @@ function guardiaEbc() {
 function mostraEbc() {
   const r = ebc.ultimo;
   if (!r) return;
-  $('ebcV').textContent = r.v.toFixed(3);
-  $('ebcA').textContent = r.a.toFixed(3);
+  $('ebcMeas').classList.toggle('vecchi', !ebc.aperto || Date.now() - ebc.tUltimo > EBC_MUTO_MS);   // numeri vecchi: sbiaditi e barrati, come per il Kiprim
+  $('ebcV').textContent = r.v.toFixed(r.v >= 10 ? 2 : 3);       // da 10 V in su due decimali: con tre i volt finivano sopra gli ampere
+  $('ebcA').textContent = r.a.toFixed(r.a >= 10 ? 2 : 3);
   $('ebcW').textContent = (r.v * r.a).toFixed(1);
   const s = ebc.sess;
   $('ebcMah').textContent = s ? String(s.mah) : String(r.mah);
@@ -3867,16 +4431,33 @@ $('ebcConn').onclick = collegaEbc;
 $('ebcDisc').onclick = scollegaEbc;
 $('ebcAvvia').onclick = chiediScarica;
 $('ebcSi').onclick = confermaScarica;
-$('ebcNo').onclick = () => { clearTimeout(ebc.timerConf); $('ebcConf').hidden = true; ebc.proposta = null; };
+$('ebcNo').onclick = () => chiudiDomandaEbc();
 $('ebcFerma').onclick = () => fermaEbc('tasto');
-$('ebcCella').addEventListener('change', () => { salva('kiprim3.ebcCella', $('ebcCella').value); notaEbcCella(); proponiDaBatteria(); });
+// Durante la scarica la batteria non si cambia. Se non ne era scelta nessuna si può scegliere, ma solo una possibile per i volt che ci sono.
+$('ebcCella').addEventListener('change', () => {
+  const prima = carica('kiprim3.ebcCella', ''), nuova = $('ebcCella').value, s = ebc.sess && ebc.sess.aperta ? ebc.sess : null;
+  if (s && nuova !== s.codice) {
+    const c = s.codice || !nuova ? {} : controlloScarica(reg.batterie.get(nuova), s.vPartenza, {a: 0, vs: s.vStacco});
+    const no = s.codice ? 'Durante la scarica la batteria non si cambia: questa prova è di ' + s.codice + '.' : c.cosa === 'volt' ? c.vieta : '';
+    if (no) {
+      $('ebcCella').value = s.codice || (reg.batterie.has(prima) ? prima : '');
+      ebcEsito(no, 'er'); $('ebcCellaNota').textContent = no; $('ebcCellaNota').classList.add('guasta'); setTimeout(notaEbcCella, 6000);
+      return;
+    }
+    s.codice = nuova;                                          // da adesso valgono i suoi limiti e la prova va nella sua scheda
+  }
+  salva('kiprim3.ebcCella', nuova); notaEbcCella();
+  chiudiDomandaEbc('hai cambiato la batteria');
+  if (!s) proponiDaBatteria();
+});
 $('ebcSetA').addEventListener('change', propostaTempo);
 document.querySelectorAll('#ebcRicette button').forEach(b => {
-  b.onclick = () => { $('ebcSetA').value = b.dataset.a; $('ebcSetV').value = b.dataset.v; propostaTempo(); ebcEsito('', ''); };
+  b.onclick = () => { chiudiDomandaEbc(); $('ebcSetA').value = b.dataset.a; $('ebcSetV').value = b.dataset.v; propostaTempo(); ebcEsito('', ''); };
 });
 ['ebcSetA', 'ebcSetV', 'ebcSetMin'].forEach(id => {
   const v = carica('kiprim3.' + id, null); if (v !== null) $(id).value = v;
   $(id).addEventListener('change', () => salva('kiprim3.' + id, $(id).value));
+  $(id).addEventListener('input', () => chiudiDomandaEbc('hai cambiato i valori'));
 });
 ebc.guardia = setInterval(guardiaEbc, 1000);
 if (!haSeriale && !haUSB && !window.__trasportoEbcDiProva) $('ebcConn').disabled = true;

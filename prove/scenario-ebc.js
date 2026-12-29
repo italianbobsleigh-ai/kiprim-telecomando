@@ -89,6 +89,8 @@
 
     // Kiprim acceso: l'EBC non parte
     document.querySelector('#viste button[data-v=tele]').click();
+    $('setV').value = '4.15'; $('setA').value = '1.000'; $('btnApply').click();      // volt da cella: coi 5 V del finto la sentinella spegnerebbe subito
+    await finchE(() => window.__finto.v === 4.15 && !app.applicoIo, 4000);
     $('btnAccendi').click(); await aspetta(1500); $('btnAccSi').click();
     await finchE(() => app.uscitaVista === true, 4000);
     document.querySelector('#viste button[data-v=ebc]').click();
@@ -99,11 +101,17 @@
     $('ebcAvvia').click();
     vero(!$('ebcConf').hidden, 'Kiprim su VES-02-C1 ed EBC su VES-01-C1: si può, chiede conferma');
     $('ebcNo').click();
-    // stesso pacco: no
+    // a uscita accesa la batteria del Kiprim non si cambia: prima si spegne
     $('cellaSel').value = 'VES-01-C2'; $('cellaSel').dispatchEvent(new Event('change'));
+    vero($('cellaSel').value === 'VES-02-C1' && /non si cambia/.test($('esito').textContent), 'a uscita accesa il menu della batteria torna su quella con cui ho acceso');
+    $('btnSpegni').click(); await finchE(() => app.uscitaVista === false, 4000);
+    $('cellaSel').value = 'VES-01-C2'; $('cellaSel').dispatchEvent(new Event('change'));
+    $('btnAccendi').click(); await finchE(() => !$('confAccendi').hidden, 4000); $('btnAccSi').click();
+    await finchE(() => app.uscitaVista === true, 4000);
+    // stesso pacco: no
     $('ebcAvvia').click();
     vero(/stesso pacco/.test($('ebcEsito').textContent), '(' + $('ebcEsito').textContent + ') Kiprim su VES-01-C2 ed EBC su VES-01-C1: stesso pacco, rifiutato');
-    $('btnSpegni').click(); await finchE(() => !window.__finto.acceso, 3000);
+    $('btnSpegni').click(); await finchE(() => app.uscitaVista === false, 4000);
 
     // l'EBC tace: allarme
     E.muto = true; await aspetta(5500);
