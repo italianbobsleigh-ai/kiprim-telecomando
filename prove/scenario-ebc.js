@@ -25,9 +25,11 @@
     vero(/già in uso/.test($('ebcEsito').textContent), 'scelto il cavo del Kiprim: la pagina lo dice (' + $('ebcEsito').textContent + ')');
     vero($('state').textContent === 'collegato', 'il Kiprim resta collegato');
 
-    // ora il cavo giusto
+    // ora il cavo giusto; la persona ci mette 5 secondi a premere OK sul permesso di Android
+    window.__chipEbc.permesso = 5000;
     window.__scelte.push('ebc'); $('ebcConn').click();
-    await finchE(() => eb.aperto && eb.ultimo, 5000);
+    await finchE(() => eb.aperto && eb.ultimo, 12000);
+    vero(eb.aperto, 'permesso di Android lento (5 s): si collega lo stesso al primo colpo (' + $('ebcEsito').textContent + ')');
     const c = window.__chipEbc;
     vero(eb.aperto && c.reg[0x1312] === 0xb282 && c.reg[0x2518] === 0xcb, 'EBC collegato: chip a 9600 baud, 8 bit, parità dispari');
     vero(E.ricevuti[0] === 'fa 05 00 00 00 00 00 00 05 f8', 'mandato «collega» (sull\'EBC compare -PC-)');
