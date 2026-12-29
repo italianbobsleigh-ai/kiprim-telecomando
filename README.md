@@ -26,6 +26,39 @@ I limiti legati alla batteria (tipo, celle, capacità) li controlla l'app, quind
 - Celle **guaste**: segnate nella scheda, l'app non accende su di loro né sul pacco che le contiene.
 - Aspetto scelto nelle **Opzioni** («Tutto nero» di partenza). Spunta per lasciar spegnere lo schermo durante la carica (parte spenta).
 
+## Versione 16: la pagella della batteria
+Dopo una scarica completa l'app scrive quanto vale la batteria: nella sua scheda, nell'elenco e nella scheda «Scarica (EBC)».
+- **Capacità che resta.** Il metro è la batteria stessa: la sua prima scarica completa, partita da piena, con gli stessi ampere e lo stesso stacco. Dal 90% in su «Buona», dall'80% «Un po' stanca», sotto «Consumata».
+- **Un confronto alla pari.** Se cambiano i contatti o i volt di partenza, i mAh cambiano anche a batteria uguale: allora l'app confronta solo il pezzo di curva che le due prove hanno in comune, e lo scrive.
+  Se cambiano molto i gradi della stanza, o gli ohm raddoppiano, scrive «Da capire» e dice cosa rifare.
+- **Alla prima prova** c'è solo l'etichetta, che conta i mAh da 4,20 a 2,50 V per cella: fermandosi prima ne escono meno anche da una batteria nuova. L'app calcola quanti ne darebbe una sana nella stessa prova, per sette tipi di cella,
+  e guarda dalla forma della curva a quali somiglia. Poi scrive «Sembra buona», «Sembra consumata» o «Da capire»: è una stima, il giudizio vero arriva col confronto.
+- **Quanto frena la corrente**: gli ohm di batteria e contatti insieme. Da soli non dicono niente, conta se salgono da una prova all'altra.
+- **I gradi della stanza** li scrive chi fa la prova, anche dopo. **Le batterie uguali** con la stessa prova compaiono una accanto all'altra.
+- **Una scarica che non vale** (interrotta, corta, partita non piena) non dà giudizi, e l'app scrive perché.
+- Scegliendo una batteria già provata, l'app propone **gli stessi ampere e lo stesso stacco**: senza, le prove non si possono confrontare.
+- Toccando una voce lontana nell'elenco del registro, la sua scheda adesso viene in vista.
+- **Cosa non può sapere**: su un pacco si vede solo la somma delle celle, quindi non dice quale è la più debole. È una stima della capacità, non un controllo di sicurezza.
+
+**Quanto c'è da fidarsi.** Provata su scariche simulate, di cui si sa la verità: 18 di celle nuove e 30 di celle invecchiate in cinque modi diversi, fatte coi modelli pubblici di [PyBaMM](https://github.com/pybamm-team/PyBaMM)
+(Chen2020, ORegan2022, NCA_Kim2011, Ecker2015, Mohtat2020, Ai2020). Una batteria vera può comportarsi diversamente.
+- Prima prova, 768 casi: nessuna batteria sotto l'80% di salute è diventata «Sembra buona», nessuna nuova «Sembra consumata». Circa una nuova su dodici resta «Da capire».
+- Se i volt letti sono sbagliati fino all'1,2% e le celle tengono il 3% in più o in meno dell'etichetta, ne sfugge circa una su sessanta.
+- Confronto con la prima prova: di solito sbaglia di 3 punti su cento, al peggio di 9, quando sono cambiati contatti o volt di partenza.
+
+I volt a riposo dei sette tipi di cella (`RIPOSO_RESTA` in `pagella.js`) vengono dagli stessi modelli e da una tabella misurata sulla INR18650-26E (doi 10.1177/01445987251371263).
+
+## Versione 15.5: il grafico della scarica si legge
+Alla prima scarica vera di un pacco Milwaukee il grafico dell'EBC era piccolo e senza numeri. Adesso:
+- **Grande, coi numeri.** In alto i volt, con la scala a sinistra e i volt per cella a destra. Sotto, in una striscia a parte, gli ampere. In basso il tempo e i mAh passati fino a lì.
+- **Si vede dove finisce.** Lo stacco è una riga tratteggiata, un cerchietto segna i volt a riposo prima di partire.
+- **Toccando si legge un punto**: ora, volt, volt per cella, ampere, watt e mAh. «Numeri della curva» dà le stesse cose in tabella.
+- **«10 minuti», «1 ora», «Tutto» e «Ingrandisci».** FERMA e SPEGNI restano sempre in vista; il tasto Indietro di Android rimpicciolisce il grafico e non chiude l'app.
+- **Confronto con la prima prova**: in grigio la prima scarica completa della stessa batteria, fatta con gli stessi ampere e lo stesso stacco.
+- **Tre numeri nuovi**: volt per cella, ohm coi contatti (di quanto scendono i volt dopo 10 secondi di corrente, diviso gli ampere) e l'ora entro cui finisce.
+- **Nel registro** ogni carica e ogni scarica ha lo stesso grafico. Nelle curve vecchie i mAh di ogni punto si ricavano da ampere e tempo; se non tornano col totale non vengono scritti.
+- **Un pezzo che l'app non ha misurato** è una fascia «non misurato», non una linea inventata.
+
 ## Versione 15.4: conteggi sempre giusti
 La stessa analisi aveva trovato casi in cui mAh, minuti o motivi scritti nel registro erano sbagliati. Adesso:
 - **Carica, minuti non misurati.** Se il tablet dorme o l'app si chiude, il Kiprim va avanti e nessuno conta. L'app lo scrive («31 min non misurati: mancano circa 517 mAh»)
@@ -89,6 +122,8 @@ il gemello libero di Helvetica. Testi delle licenze in `licenze/`.
 ## Prove
 - `node prove/prove-sicurezza.js` rifà undici casi pericolosi sulla pagina vera, con un finto Kiprim e un finto EBC: i nove della 15.3, la scarica fermata per sbaglio (15.3.1) e l'EBC che non si ferma allo stacco (15.4). `node prove/prove-sicurezza.js 3` ne fa uno solo. Serve Playwright con Chromium.
 - `node prove/prove-conti.js` rifà i diciotto casi della 15.4 (tablet che dorme, app chiusa, cavo staccato, pinza staccata, foglio Google che non risponde).
+- `node prove/prove-grafico.js` controlla il grafico della 15.5: i numeri scritti devono essere quelli della prova, e le scritte non si devono toccare (anche su trecento prove inventate a caso; `SEME=7` ne sceglie altre).
+- `node prove/prove-pagella.js` controlla la pagella della 16 su scariche di cui si conosce la verità (`prove/curve-celle.json`, celle nuove e invecchiate, dai modelli di PyBaMM): prima prova, confronto, gradi, prove che non contano, voci storte.
 - `node prove/prove-copia.js` controlla che la pagina si apra dalla copia sul tablet quando la rete è lenta o non c'è.
 - `node prove/prove-regole.js` controlla undici regole che le altre prove non toccano (pinze, limiti, ordine dei comandi, blocco fra i due apparecchi).
 - `node prove/prove-a-caso.js` fa otto giri di gesti a caso (cariche, scariche, manopole, batterie cambiate, SPEGNI nei momenti peggiori) e segna ogni regola di sicurezza che si rompe.
