@@ -57,7 +57,7 @@
   .colonna{display:grid;gap:14px;align-content:start}
   @media(min-width:980px){.colonne{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
   /* Scarica (EBC), schermo stretto: collegamento, misure, poi il grafico se c'è una prova da guardare, altrimenti prima le impostazioni */
-  @media(max-width:979px){#vistaEbc .colonna{display:contents} #ebcImposta{order:1} #ebcAndamento{order:2} #vistaEbc.prova #ebcImposta{order:3}}
+  @media(max-width:979px){#vistaEbc .colonna{display:contents} #ebcImposta{order:1} #ebcPagella,#ebcAndamento{order:2} #vistaEbc.prova #ebcImposta{order:3}}
   /* il registro e le opzioni restano a metà e metà: l'allargamento serve solo al grafico */
   @media(min-width:980px){#vistaReg .colonne,#vistaImp .colonne{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--raggio);padding:18px;box-shadow:var(--ombra)}
@@ -175,6 +175,23 @@
   #ebcAndamento.grande{position:fixed;inset:0 0 calc(85px + env(safe-area-inset-bottom)) 0;z-index:4;border-radius:0;display:flex;flex-direction:column}
   #ebcAndamento.grande #ebcCurvaQui{flex:1;display:flex;flex-direction:column;min-height:0}
   #ebcAndamento.grande canvas{flex:1;height:auto;min-height:0;touch-action:none!important} #ebcAndamento.grande details,#ebcAndamento.grande #ebcAttesa{display:none}
+  #scheda{scroll-margin-top:10px}
+  /* la pagella di una batteria */
+  .pagella{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0 14px;background:var(--panel2)}
+  .pagella .misureTesta{flex-wrap:wrap;gap:6px 12px} .pagella h2{margin:0;white-space:nowrap} .pagella .badge{font-size:15px;padding:6px 14px;white-space:nowrap}
+  .pagella .materia{margin-top:14px} .pagella .nome{font-size:13px;font-weight:600;color:var(--dim)}
+  .pagella .dato{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;font-size:15px}
+  .pagella .dato .v{font-size:24px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pagella .hint{margin-top:2px}
+  .pagella .fare{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:15px}
+  .pagella .gradi{margin-top:12px;font-size:14px;color:var(--dim)} .pagella .gradi label{margin:0} .pagella .gradi button{min-height:0;padding:8px 14px;font-size:15px}
+  .pila{position:relative;height:26px;border:2px solid var(--asse);border-radius:7px;margin:8px 9px 22px 0}
+  .pila::after{content:"";position:absolute;right:-8px;top:5px;bottom:5px;width:5px;border-radius:0 3px 3px 0;background:var(--asse)}
+  .pila i{position:absolute;top:2px;bottom:2px;border-radius:3px;background:currentColor}
+  .pila i.sana{color:var(--asse);background:repeating-linear-gradient(135deg,currentColor 0 2px,transparent 2px 7px);border-radius:0 3px 3px 0}
+  .pila b{position:absolute;top:100%;transform:translateX(-50%);padding-top:5px;font-size:12px;line-height:16px;font-weight:500;color:var(--dim);white-space:nowrap}
+  .pila s{position:absolute;top:-5px;height:32px;width:2px;margin-left:-1px;background:var(--txt)}
+  #ebcPagella .pagella{border:0;padding:0;margin:0;background:none} #ebcPagella .alert{margin:8px 0 10px}
   /* contatori */
   .cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   .cnt .v{font-size:24px;font-weight:650;font-variant-numeric:tabular-nums}
@@ -231,7 +248,7 @@
   @media(max-width:520px){.meas .l,.cnt .l{font-size:12px}.cnt .v{font-size:19px}}
 
   /* ---------- temi chiari (prova: si sceglie con data-tema sull'elemento html) ---------- */
-  .meas .v,.cnt .v,input[type=number],.chip .val,.voce .dx,.tab{font-family:var(--font-num,inherit),var(--font,system-ui),system-ui,sans-serif}
+  .meas .v,.cnt .v,.pagella .v,input[type=number],.chip .val,.voce .dx,.tab{font-family:var(--font-num,inherit),var(--font,system-ui),system-ui,sans-serif}
 
   /* A. Banco di misura: grigio da laboratorio, bordi netti, finestrella a cristalli liquidi per le misure */
   :root[data-tema=a]{
@@ -362,7 +379,7 @@
   <div class="logo"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M36 4 L14 36 h14 l-5 24 L50 26 H35 z" fill="currentColor"/></svg></div>
   <div>
     <h1>Telecomando Kiprim ed EBC</h1>
-    <div class="sub">Versione 15.5</div>
+    <div class="sub">Versione 16</div>
   </div>
   <div class="stati">
     <span id="stateE" class="badge b-idle" data-no="1" hidden>EBC: non collegato</span>
@@ -688,6 +705,8 @@
 
 </div>
 <div class="colonna">
+
+<section class="card" id="ebcPagella" hidden></section>
 
 <section class="card" id="ebcAndamento">
   <div class="misureTesta" style="flex-wrap:wrap;gap:8px">
@@ -2948,6 +2967,310 @@ function riquadroProva(dati, vuoto) {
 }
 
 /* =====================================================================
+   LA PAGELLA DI UNA BATTERIA: cosa dicono le sue scariche complete.
+   Quanta capacità resta, quanto frena la corrente, e un giudizio in una parola.
+
+   Il metro è la batteria stessa: la sua prima scarica completa, con gli stessi ampere e lo stesso stacco.
+   Alla prima prova c'è solo l'etichetta, che però conta da 4,20 a 2,50 V per cella: qui ci si ferma prima, e quello che resta dentro
+   cambia da un tipo di cella all'altro. Allora calcolo quanto darebbe una batteria sana nella stessa prova, per sette tipi di cella,
+   e il giudizio dice «sembra»: provato su celle finte nuove e invecchiate, a volte lascia «da capire» una sana, quasi mai promuove una consumata.
+   Non c'è niente di salvato: la pagella si rifà ogni volta dalle voci del registro.
+   ===================================================================== */
+
+/* Quanto resta in una cella al litio, in %, secondo i volt A RIPOSO. Una riga per tipo di cella: le prime sei vengono dai modelli
+   pubblici di PyBaMM, ricavati da celle vere (scarica in 50 ore); l'ultima è misurata sulla INR18650-26E (doi 10.1177/01445987251371263). */
+const RIPOSO_V = [2.5, 3.0, 3.2, 3.3, 3.4, 3.45, 3.5, 3.55, 3.6, 3.7, 3.8, 3.9, 4.0, 4.05, 4.1, 4.15, 4.2];
+const RIPOSO_RESTA = [
+  [0, 3.4, 7.3, 10.2, 13.5, 16.5, 22.3, 27.4, 32.2, 44.9, 55.7, 66.2, 76.1, 81.4, 92.4, 97.6, 100],     // Chen2020: LG M50
+  [0, 3.8, 8.4, 11.2, 17.8, 22.6, 26.9, 31.6, 38.3, 52.6, 60.3, 68.7, 79.3, 83.9, 93.1, 97.7, 100],     // ORegan2022: LG M50, altre misure
+  [0, 0.9, 5.6, 14.2, 22.3, 26.4, 30.7, 35.3, 40.2, 51.9, 63.4, 72.2, 82.0, 87.1, 91.9, 96.3, 100],     // NCA_Kim2011: nichel, cobalto, alluminio
+  [0, 1.8, 3.6, 5.1, 7.6, 9.6, 12.8, 17.1, 21.0, 29.0, 56.0, 71.9, 81.6, 87.2, 92.0, 96.3, 100],        // Ecker2015: Kokam
+  [0, 0.6, 1.4, 2.1, 3.4, 4.6, 8.2, 16.2, 22.3, 47.1, 60.4, 72.5, 83.1, 87.8, 92.1, 96.3, 100],         // Mohtat2020: NMC 532
+  [0, 0, 1.1, 2.1, 3.2, 3.9, 4.8, 5.8, 7.6, 21.6, 53.8, 69.9, 81.4, 86.6, 91.7, 96.5, 100],             // Ai2020: ossido di cobalto
+  [0, 3.2, 6.4, 8.0, 9.7, 13.5, 19.7, 29.7, 43.1, 61.5, 72.8, 82.9, 91.7, 94.9, 98.1, 100, 100]         // INR18650-26E
+];
+const PIENA_V = 4.05;                                             // a riposo, per cella: sotto, la prova non partiva da piena
+const VOTI = {                                                    // la parola e il suo colore
+  buona: ['Buona', 'b-on'], stanca: ['Un po\' stanca', 'b-wait'], consumata: ['Consumata', 'b-bad'],
+  capire: ['Da capire', 'b-idle'], prima: ['Prima prova', 'b-idle'], guasta: ['Guasta', 'b-bad']};
+const fascia = parte => parte >= 0.9 ? 'buona' : parte >= 0.8 ? 'stanca' : 'consumata';       // sotto l'80% di solito una batteria si considera a fine vita
+
+const restaA = (tipo, v) => {
+  const k = RIPOSO_V.findIndex(x => x >= v);
+  if (k <= 0) return k ? 100 : 0;
+  return tipo[k - 1] + (tipo[k] - tipo[k - 1]) * (v - RIPOSO_V[k - 1]) / (RIPOSO_V[k] - RIPOSO_V[k - 1]);
+};
+const voltA = (tipo, resta) => {                                  // il contrario: i volt a riposo quando resta quella parte
+  const k = tipo.findIndex(x => x >= resta);
+  if (k <= 0) return RIPOSO_V[k ? RIPOSO_V.length - 1 : 0];
+  return RIPOSO_V[k - 1] + (RIPOSO_V[k] - RIPOSO_V[k - 1]) * (resta - tipo[k - 1]) / (tipo[k] - tipo[k - 1]);
+};
+// Scendendo da v0 a v1 volt per cella, a riposo, esce questa parte della capacità intera: un numero per ogni tipo di cella.
+const parteUscita = (v0, v1) => RIPOSO_RESTA.map(tipo => Math.max(0, restaA(tipo, v0) - restaA(tipo, v1)) / 100);
+
+/* ---------- le prove: quali valgono, e con quali si confrontano ---------- */
+
+const giornoDi = t => dataOra(t).slice(0, 10);
+const nomePrima = e => 'prima prova, ' + giornoDi(e.t);
+const puntiDi = e => coiMah(e.curva.filter(q => Array.isArray(q) && q.slice(0, 3).every(Number.isFinite)), e.mah);
+
+const numero = x => Number.isFinite(x) && x > 0;
+// Perché una scarica non può andare in pagella. '' = va bene.
+function percheNonVale(e) {
+  const b = reg.batterie.get(e.codice), n = b ? serieDi(b) : 0;
+  if (e.parziale) return 'non ne ho visto la fine';
+  if (!numero(e.vStacco) || !(numero(e.aSet) || numero(e.wSet))) return 'non c\'è scritto con che corrente o con che stacco';
+  if (e.interrotta || !(e.vFine <= 1.03 * e.vStacco)) return 'si è fermata prima dello stacco';
+  if (e.curva.length <= 8 || !(e.mah > 0)) return 'è durata troppo poco';
+  if (chimicaDi(b) === 'li-ion' && n && numero(e.vPrima) && e.vPrima / n < PIENA_V) return 'non partiva da piena (' + (e.vPrima / n).toFixed(2) + ' V per cella)';
+  return '';
+}
+const vicini = (x, y, quanto) => numero(x) && numero(y) && Math.abs(x - y) <= quanto * y;
+const stessiValori = (e, x) => vicini(e.vStacco, x.vStacco, 0.01) && (x.wSet ? vicini(e.wSet, x.wSet, 0.05) : vicini(e.aSet, x.aSet, 0.05));
+// La prima scarica completa di questa batteria, con gli stessi ampere e lo stesso stacco di x, finita prima dell'ora t: è il termine di paragone delle altre.
+const primaProva = (codice, x, t) => eventiDi(codice).filter(e => e.tipo === 'scarica' && e.t < t && !percheNonVale(e) && stessiValori(e, x)).pop() || null;
+
+// L'ultima completa ad ampere fissi: per confrontarle, la prossima va fatta con i suoi stessi valori.
+const ultimaCompleta = codice => eventiDi(codice).find(e => e.tipo === 'scarica' && !e.wSet && numero(e.aSet) && !percheNonVale(e)) || null;
+
+// Gli ohm di una prova. Prima della 15.5 non si salvavano: li ricavo dai volt a riposo e dal primo punto della curva dopo 10 secondi di corrente.
+// Il punto a zero secondi non va bene: l'EBC può non aver ancora cominciato a tirare.
+function ohmProva(e) {
+  if (numero(e.ohm)) return e.ohm;
+  const q = numero(e.vPrima) ? puntiDi(e).find(q => q[0] >= 10) : null;
+  return q && q[0] <= 120 && q[2] > 0.05 && e.vPrima > q[1] ? +((e.vPrima - q[1]) / q[2]).toFixed(3) : null;
+}
+/* Quanta parte della capacità intera esce in una prova al litio da vPrima a vStacco, per ogni tipo di cella. null = non lo posso dire.
+   Alla fine, dentro, le celle stanno più su dei volt che legge l'EBC: per gli ohm, e per altri 50 millivolt (a 1 C) che si perdono piano piano. */
+function uscita(b, vPrima, vStacco, a, ohm) {
+  const n = b ? serieDi(b) : 0;
+  if (chimicaDi(b) !== 'li-ion' || !n || !numero(vPrima) || !numero(a)) return null;
+  const q = parteUscita(vPrima / n, (vStacco + a * (ohm || 0)) / n + (b.capMah > 0 ? 50 * a / b.capMah : 0));
+  return Math.min(...q) > 0.2 ? q : null;
+}
+// Quanti mAh darebbe nella stessa prova una batteria sana con quell'etichetta: uno per tipo di cella, e fra quali due numeri sta. Di sane ce n'è
+// anche di un po' scarse, per questo il numero più basso scende di un altro 5%.
+function daSana(b, vPrima, vStacco, a, ohm) {
+  const q = ampereMax(b) && a <= b.capMah / 1000 ? uscita(b, vPrima, vStacco, a, ohm) : null, tipi = q && q.map(x => x * b.capMah);
+  return tipi && {tipi, da: 0.95 * Math.min(...tipi), a: Math.max(...tipi)};
+}
+
+/* Che cella è, guardando la forma della curva. Per ogni tipo cerco con quale capacità la sua curva passa più vicino a quella vera, dopo aver
+   tolto i volt che si perdono subito (gli ohm) e un altro po', uguale dappertutto, che si perde nei primi dieci minuti. Tengo i tipi che ci
+   passano entro 12 millesimi di volt per cella: ognuno dice quanta parte della sua capacità è uscita. null = quel tipo non le somiglia. */
+const FORME = new WeakMap();                                      // una curva salvata non cambia più: il conto lo faccio una volta sola (due, se la voce passa su una batteria con altre celle)
+function parteDallaForma(e, n) {
+  const gia = FORME.get(e);
+  if (gia && gia.n === n) return gia.simili;
+  const tutti = puntiDi(e).filter(q => q[0] >= 600 && q[3] != null), passo = Math.max(1, Math.floor(tutti.length / 60)), punti = tutti.filter((_, k) => k % passo === 0);
+  const persi = e.aSet * (ohmProva(e) || 0) / n;
+  const cerca = tipo => {
+    const piena = restaA(tipo, e.vPrima / n), qui = {errore: 1, parte: null};
+    const guarda = (da, a, ogni) => {
+      for (let esce = Math.max(30, da); esce <= Math.min(piena, a); esce += ogni) {
+        const d = punti.map(q => voltA(tipo, piena - esce * q[3] / e.mah) - persi - q[1] / n), sposta = Math.min(0.08, Math.max(0, d.reduce((s, x) => s + x, 0) / d.length));
+        const errore = Math.sqrt(d.reduce((s, x) => s + (x - sposta) ** 2, 0) / d.length);
+        if (errore < qui.errore) Object.assign(qui, {errore, parte: esce / 100});
+      }
+    };
+    guarda(30, 100, 1); if (qui.parte) guarda(100 * qui.parte - 1, 100 * qui.parte + 1, 0.1);      // prima alla grossa, poi fino
+    return qui;
+  };
+  const trovati = punti.length >= 20 ? RIPOSO_RESTA.map(cerca) : RIPOSO_RESTA.map(() => ({errore: 1}));
+  const limite = Math.min(0.012, Math.max(0.008, 2 * Math.min(...trovati.map(x => x.errore)))), simili = trovati.map(x => x.errore <= limite ? x.parte : null);
+  FORME.set(e, {n, simili});
+  return simili;
+}
+/* Quanto resta rispetto alla prima prova. Se partivano dagli stessi volt e con gli stessi ohm bastano i mAh. Se no i mAh cambiano anche a batteria
+   uguale (partiva più piena, o i contatti rubavano meno volt): allora confronto solo il pezzo che le due curve hanno in comune, fra gli stessi volt
+   dentro la batteria, cioè quelli letti dall'EBC più quelli persi negli ohm. Salto i primi cinque minuti, quando i volt si stanno ancora assestando. */
+function quantoResta(e, prima) {
+  const nuda = e.mah / prima.mah, r = ohmProva(e), r0 = ohmProva(prima), n = serieDi(reg.batterie.get(e.codice)) || 1;
+  if (!numero(e.vPrima) || !numero(prima.vPrima) || !r || !r0 || Math.abs(e.vPrima - prima.vPrima) < 0.01 * n && Math.abs(r / r0 - 1) < 0.1) return nuda;
+  const dentro = (z, ohm) => puntiDi(z).filter(q => q[0] >= 300 && q[3] != null).map(q => [q[1] + q[2] * ohm, q[3]]), a = dentro(e, r), b = dentro(prima, r0);
+  if (a.length < 9 || b.length < 9) return nuda;
+  const mahA = (p, v) => {                                          // i mAh usciti quando dentro c'erano v volt
+    const k = p.findIndex(q => q[0] <= v);
+    if (k < 1) return p[k ? p.length - 1 : 0][1];
+    const x = p[k - 1], y = p[k];
+    return x[1] + (y[1] - x[1]) * (x[0] - v) / (x[0] - y[0]);
+  };
+  const su = Math.min(a[0][0], b[0][0]), giu = Math.max(a[a.length - 1][0], b[b.length - 1][0]), qui = mahA(a, giu) - mahA(a, su), allora = mahA(b, giu) - mahA(b, su);
+  return qui > 0.5 * e.mah && allora > 0.5 * prima.mah ? qui / allora : nuda;
+}
+
+/* ---------- il conto ---------- */
+
+/* null = nessuna scarica. Altrimenti {b, e, saltata, voto, …}:
+     e        la prova che conta: l'ultima completa partita da piena (null = non ce n'è)
+     saltata  una scarica più nuova che non vale
+     prima    la prima prova uguale, e parte = quanto resta rispetto a lei (1 = come allora)
+     sana     se è la prima prova: quanti mAh darebbe una sana, da … a …, e per ogni tipo di cella
+     ohm      quanto frena, con contatti e cavi; ohmPrima = nella prima prova */
+function pagella(codice) {
+  const b = reg.batterie.get(codice), tutte = eventiDi(codice).filter(e => e.tipo === 'scarica');
+  if (!b || !tutte.length) return null;
+  const buone = tutte.filter(e => !percheNonVale(e)), e = buone[0] || null;
+  const p = {b, e, saltata: tutte[0] !== e ? tutte[0] : null, voto: bloccoGuasta(b) ? 'guasta' : '', perche: '', prima: null, inMezzo: [], uguali: []};
+  if (!e) return p;
+  const pari = buone.filter(x => stessiValori(x, e)), sana = e.wSet ? null : daSana(b, e.vPrima, e.vFine, e.aSet, ohmProva(e));
+  let voto = 'prima';
+  p.uguali = [...reg.batterie.values()].filter(x => x !== b && x.tipo === b.tipo && x.sistema === b.sistema && chimicaDi(x) === chimicaDi(b) && serieDi(x) === serieDi(b) && b.capMah > 0 && x.capMah === b.capMah && !bloccoGuasta(x))
+    .map(x => eventiDi(x.codice).find(y => y.tipo === 'scarica' && !percheNonVale(y) && stessiValori(y, e))).filter(Boolean).sort((x, y) => y.mah - x.mah);
+  p.ohm = ohmProva(e);
+  if (pari.length > 1) {
+    const prima = p.prima = pari[pari.length - 1];
+    p.inMezzo = pari.slice(1, -1).reverse();
+    p.parte = Math.round(100 * quantoResta(e, prima)) / 100;
+    p.corretta = Math.abs(p.parte - e.mah / prima.mah) >= 0.015;
+    voto = fascia(p.parte);
+    p.gradi = [e.gradi, prima.gradi].every(Number.isFinite) ? e.gradi - prima.gradi : 0;       // col freddo dà meno: fino a circa l'1% per grado
+    if (Math.abs(p.gradi) >= 5 && fascia(p.parte - 0.01 * p.gradi) !== voto) { voto = 'capire'; p.perche = 'gradi'; }
+    p.ohmPrima = ohmProva(prima);
+    p.frena = p.ohm && p.ohmPrima ? p.ohm / p.ohmPrima : null;
+    if (p.frena >= 2 && voto === 'buona') { voto = 'capire'; p.perche = 'ohm'; }
+  } else if (sana) {
+    const f = parteDallaForma(e, serieDi(b));
+    const simili = sana.tipi.filter((_, k) => f[k] && e.mah / f[k] <= 1.15 * b.capMah);       // una batteria non tiene molto più della sua etichetta: un tipo che lo direbbe non è il suo
+    p.sana = sana;
+    // Buona: ne dà quanti una sana, e quanti una sana del tipo a cui somiglia. Le soglie le ho scelte su 36 celle finte, nuove e invecchiate.
+    voto = e.mah < 0.8 * sana.da ? 'consumata' : e.mah >= 0.9 * sana.a || e.mah >= sana.da && simili.length && e.mah >= 0.86 * Math.max(...simili) ? 'buona' : 'capire';
+    if (voto === 'capire') p.perche = e.mah < sana.da ? 'meno' : simili.length ? 'forma' : 'strana';
+    if (voto === 'buona' && p.uguali.length && e.mah < 0.8 * p.uguali[0].mah) { voto = 'capire'; p.perche = 'altra'; }
+  }
+  p.voto = p.voto || voto;
+  return p;
+}
+
+/* ---------- le parole ---------- */
+
+const mahTesto = x => x.toFixed(0) + ' mAh';
+const ohmTesto = x => x.toFixed(x < 0.095 ? 3 : 2) + ' ohm';
+const ilPer = n => (n === 8 || n === 11 || n >= 80 && n < 90 ? 'l\'' : 'il ') + n + '%';
+const tondo = x => { const g = x < 1000 ? 10 : 50; return Math.round(x / g) * g; };
+// Alla prima prova è una stima, e la parola lo dice.
+const nomeVoto = p => (!p.prima && (p.voto === 'buona' || p.voto === 'consumata') ? 'Sembra ' + VOTI[p.voto][0].toLowerCase() : VOTI[p.voto][0]);
+
+function paroleCapacita(p) {
+  const {e, prima, sana} = p, vs = e.vStacco.toFixed(2) + ' V';
+  let cosa, spiega;
+  if (prima) {
+    cosa = p.parte > 1.02 ? 'un po\' più della prima prova' : p.parte >= 0.98 ? 'come la prima prova' : 'circa ' + ilPer(Math.round(100 * p.parte)) + ' della prima prova';
+    spiega = 'La prima volta, il ' + giornoDi(prima.t) + ', erano ' + prima.mah.toFixed(0) + '.' + (p.inMezzo.length ? ' In mezzo: ' + p.inMezzo.slice(-3).map(x => x.mah.toFixed(0) + ' il ' + giornoDi(x.t)).join(', ') + '.' : '');
+    if (p.corretta) spiega += ' Il conto tiene presente che stavolta ' + [Math.abs(e.vPrima - prima.vPrima) >= 0.01 * (serieDi(p.b) || 1) ? 'partiva da ' + e.vPrima.toFixed(2) + ' V e non da ' + prima.vPrima.toFixed(2) : '',
+      p.ohm && p.ohmPrima && Math.abs(p.frena - 1) >= 0.1 ? 'batteria e contatti frenavano ' + (p.frena > 1 ? 'di più' : 'di meno') : ''].filter(Boolean).join(' e ') + '.';
+    if (Math.abs(p.gradi) >= 5) spiega += ' Nella stanza c\'erano ' + Math.abs(p.gradi).toFixed(0) + ' gradi ' + (p.gradi < 0 ? 'in meno: col freddo una batteria dà meno.' : 'in più: col caldo una batteria dà di più.');
+  } else if (sana) {
+    const freddo = Number.isFinite(e.gradi) && e.gradi < 12 && p.voto !== 'buona';
+    cosa = e.mah < 0.8 * sana.da ? 'molti meno di una sana' : e.mah < sana.da ? 'un po\' meno di una sana' : p.voto === 'buona' ? 'come una sana' : 'nella fascia di una sana';
+    spiega = 'In questa prova una sana da ' + p.b.capMah + ' mAh ne dà fra ' + tondo(sana.da) + ' e ' + tondo(sana.a) + ', secondo il tipo di celle. Non li dà tutti perché ci fermiamo a ' + vs + ': dentro ne resta ancora.' +
+      (p.perche === 'forma' ? ' Dalla forma della curva, però, questa potrebbe essere di un tipo che ne dà di più.' : p.perche === 'strana' ? ' Dalla forma della curva, però, non riconosco il tipo di celle: non so dire quanti ne dovrebbe dare proprio questa.' : '') +
+      (freddo ? ' Con ' + e.gradi + ' °C nella stanza una batteria dà meno: può essere più sana di così.' : '');
+  } else { cosa = 'fino a ' + vs + ', prima prova con questi valori'; spiega = 'Il confronto comincia da qui.'; }
+  if (p.uguali.length) spiega += ' Le altre uguali, con la stessa prova: ' + p.uguali.slice(0, 4).map(x => x.codice + ' ' + x.mah.toFixed(0)).join(', ') + '.';
+  return [mahTesto(e.mah), cosa, spiega];
+}
+function paroleOhm(p) {
+  if (!p.ohm) return null;
+  if (!p.frena) return [ohmTesto(p.ohm), 'la resistenza di batteria e contatti insieme', 'Da sola non dice se è sana: conta se sale la prossima volta, con le stesse pinze.'];
+  const prima = ohmTesto(p.ohmPrima).replace(' ohm', '');
+  if (p.frena < 0.8) return [ohmTesto(p.ohm), 'meno della prima prova (' + prima + ')', 'Una batteria non migliora: di solito sono i contatti, che stavolta facevano meglio.'];
+  if (p.frena < 1.25) return [ohmTesto(p.ohm), 'come la prima prova (' + prima + ')', 'Batteria e contatti insieme.'];
+  return [ohmTesto(p.ohm), (p.frena >= 1.95 ? 'il doppio o più' : 'più') + ' della prima prova (' + prima + ')', 'Prima pulisci i contatti e rifai la prova con le stesse pinze. Se resta così, è la batteria che invecchia.'];
+}
+function cosaFare(p) {
+  const uguale = 'Rifai la stessa prova fra ', nelPacco = p.b.tipo === 'cella' || p.b.tipo === 'gruppo';
+  if (p.voto === 'guasta') return bloccoGuasta(p.b);
+  if (p.voto === 'buona') return (nelPacco ? 'Può restare nel pacco. ' : 'Usala senza pensieri. ') + (p.prima ? uguale + 'un anno.' : 'Alla prima prova è una stima: ' + uguale.toLowerCase() + 'un anno, con le stesse pinze e la stanza agli stessi gradi, e il confronto dirà quanto ha perso.');
+  if (p.voto === 'stanca') return (nelPacco ? 'Può restare nel pacco, ma lo fa durare meno. ' : 'Va ancora bene, ma dura meno. ') + uguale + 'sei mesi.';
+  if (p.voto === 'consumata') return (p.prima ? 'Sotto l\'80% di solito una batteria si considera a fine vita. ' : 'Alla prima prova è una stima: vale se la batteria partiva piena e la stanza non era fredda. ') +
+    (nelPacco ? 'In un pacco la cella più debole decide per tutte: questa andrebbe sostituita con una uguale.' : 'Tienila per lavori corti e leggeri. Se si scalda più delle altre, smetti di usarla e portala all\'isola ecologica.');
+  if (p.voto === 'prima') return uguale + 'un anno, con gli stessi valori e le stesse pinze.';
+  if (p.perche === 'gradi') return 'Rifai la prova con la stanza a circa ' + p.prima.gradi.toFixed(0) + ' gradi, come la prima volta.';
+  if (p.perche === 'ohm') return 'Pulisci i contatti e rifai la prova con le stesse pinze.';
+  const altra = p.uguali[0], dubbio = 'Può essere sana o un po\' consumata. ', dopo = 'rifai questa prova fra sei mesi: se i mAh scendono, si sta consumando.';
+  if (!altra) return dubbio + 'Prova allo stesso modo un\'altra ' + (nelPacco ? 'cella' : 'batteria') + ' uguale, oppure ' + dopo;
+  // Con una sorella già provata il dubbio si stringe: hanno la stessa etichetta e hanno fatto la stessa prova.
+  if (p.e.mah < 0.8 * altra.mah) return altra.codice + ' ha la stessa etichetta e dà molto di più: è probabile che questa sia consumata. Per esserne certi, ' + dopo;
+  if (p.e.mah < 0.9 * altra.mah) return altra.codice + ' ha la stessa etichetta e dà di più: questa forse è un po\' consumata. Per saperlo, ' + dopo;
+  return 'Dà quanto la migliore delle altre uguali: se non sono consumate tutte allo stesso modo, è sana. Per saperlo, ' + dopo;
+}
+const titoloProva = e => 'Prova del ' + giornoDi(e.t) + ' · ' + (e.wSet ? e.wSet + ' W' : Number.isFinite(e.aSet) ? e.aSet.toFixed(2) + ' A' : '') + ' fino a ' + e.vStacco.toFixed(2) + ' V';
+// Due parole per l'elenco delle batterie.
+function pagellaBreve(codice) {
+  const p = pagella(codice);
+  return p && p.e && p.voto !== 'guasta' ? nomeVoto(p).toLowerCase() + (p.parte ? ' ' + Math.round(100 * Math.min(1, p.parte)) + '%' : '') : '';
+}
+// La stessa pagella in una riga, per Claude.
+function pagellaInRiga(codice) {
+  const p = pagella(codice);
+  if (!p || !p.e) return undefined;
+  const o = paroleOhm(p);
+  return nomeVoto(p) + '. ' + titoloProva(p.e) + (Number.isFinite(p.e.gradi) ? ', stanza a ' + p.e.gradi + ' °C' : '') + ': ' + paroleCapacita(p).join(', ') + (o ? ' Resistenza: ' + o.join(', ') : '');
+}
+
+/* ---------- il riquadro ---------- */
+
+// rifai = cosa ridisegnare quando si scrivono i gradi. null = niente da mostrare.
+function riquadroPagella(codice, rifai) {
+  const p = pagella(codice);
+  if (!p) return null;
+  const r = el('div', 'pagella'), testa = el('div', 'misureTesta');
+  testa.append(el('h2', '', 'Pagella di ' + codice), el('span', 'badge ' + (p.e ? VOTI[p.voto][1] : 'b-idle'), p.e ? nomeVoto(p) : 'Ancora niente'));
+  r.append(testa);
+  const no = p.saltata ? 'La scarica del ' + giornoDi(p.saltata.t) + ' non conta: ' + percheNonVale(p.saltata) + '.' : '';
+  if (!p.e) { r.append(el('div', 'note', no + ' Serve una scarica completa: batteria piena, poi «Scarica (EBC)» fino allo stacco.')); return r; }
+  r.append(el('div', 'note', titoloProva(p.e)));
+  const materia = (nome, [v, cosa, spiega], mezzo) => {
+    const m = el('div', 'materia'), riga = el('div', 'dato');
+    riga.append(el('span', 'v', v), el('span', '', cosa));
+    m.append(el('div', 'nome', nome), riga);
+    if (mezzo) m.append(mezzo);
+    m.append(el('div', 'hint', spiega));
+    r.append(m);
+  };
+  materia('Capacità', paroleCapacita(p), p.prima || p.sana ? pila(p) : null);
+  if (p.ohm) materia('Quanto frena la corrente', paroleOhm(p));
+  if (no) r.append(el('div', 'hint wa', no));
+  r.append(el('div', 'fare', cosaFare(p)));
+  r.append(rigaGradi(p.e, rifai));
+  return r;
+}
+// Una batteria riempita. Nel confronto: quanto resta rispetto alla prima prova, e la tacca è l'80%. Alla prima prova: i mAh usciti, e il tratteggio è quello che può dare una sana.
+function pila(p) {
+  const c = el('div', 'pila ' + VOTI[p.voto][1]), {e, sana} = p, tutto = p.prima ? 1 : Math.max(sana.a, e.mah), piena = 100 * Math.min(1, p.prima ? p.parte : e.mah / tutto), tacca = p.prima ? 80 : 100 * sana.da / tutto;
+  const pezzo = (cls, x, l) => { const i = el('i', cls); i.style.left = x + '%'; i.style.width = l + '%'; c.append(i); };
+  pezzo('', 0, piena); if (!p.prima && piena < 100) pezzo('sana', Math.max(piena, tacca), 100 - Math.max(piena, tacca));
+  const s = el('s'), t = el('b', '', p.prima ? '80%' : 'una sana: da qui in su');
+  s.style.left = tacca + '%'; t.style.left = p.prima ? '80%' : 'clamp(74px, ' + tacca + '%, calc(100% - 74px))';
+  c.append(s, t);
+  c.setAttribute('role', 'img');
+  c.setAttribute('aria-label', p.prima ? 'Capacità che resta: ' + Math.round(piena) + '%. La tacca è l\'80%.' : e.mah.toFixed(0) + ' mAh. Una sana ne dà fra ' + tondo(sana.da) + ' e ' + tondo(sana.a) + '.');
+  return c;
+}
+// I gradi della stanza non li misura nessuno dei due apparecchi: li scrive chi fa la prova, anche dopo, e li può correggere.
+function rigaGradi(e, rifai) {
+  const r = el('div', 'row gradi'), k = el('button', 'ghost', 'Cambia');
+  const chiedi = () => {
+    const l = el('label', '', 'Quanti gradi c\'erano nella stanza?'), i = el('input', 'small');
+    i.type = 'number'; i.step = '1'; i.min = '-20'; i.max = '60'; i.placeholder = '20'; i.id = 'gradi-' + e.id; l.htmlFor = i.id;
+    if (Number.isFinite(e.gradi)) i.value = e.gradi;
+    k.textContent = 'Salva';
+    k.onclick = async () => {
+      const g = parseFloat(i.value);
+      if (!(g >= -20 && g <= 60)) { i.focus(); return; }
+      e.gradi = g; await salvaEvento(e);
+      if (rifai) rifai();
+    };
+    r.replaceChildren(l, i, k);
+    return i;
+  };
+  if (Number.isFinite(e.gradi)) { r.append(el('span', '', 'Nella stanza: ' + e.gradi + ' °C'), k); k.onclick = () => chiedi().focus(); }
+  else chiedi();
+  return r;
+}
+
+/* =====================================================================
    REGISTRO BATTERIE · CLAUDE · FOGLIO GOOGLE
    Questo pezzo non manda mai comandi all'alimentatore. Legge le misure
    della pagina, le salva per batteria e, se la persona lo vuole, le fa
@@ -3563,6 +3886,13 @@ $('fcSalva').onclick = async () => {
 
 /* ---------- elenco delle batterie ---------- */
 
+// Toccata una voce, la sua scheda deve vedersi: l'elenco è lungo, e resterebbe fuori dallo schermo.
+function apriVoce(codice) {
+  reg.scelta = codice; disegnaElenco(); disegnaScheda();
+  const y = $('scheda').getBoundingClientRect().top;
+  if (y < 0 || y > innerHeight - 200) $('scheda').scrollIntoView({block: 'start', behavior: 'smooth'});
+}
+
 function disegnaElenco() {
   const f = $('regFiltro'), scelto = f.value;
   const sistemi = [...new Set([...reg.batterie.values()].map(b => b.sistema))].sort();
@@ -3587,16 +3917,18 @@ function disegnaElenco() {
       if (tutte.length) pezzi.push('celle caricate: ' + fatte + ' su ' + tutte.length);
       if (d) pezzi.push('differenza ' + d.delta.toFixed(3) + ' V');
       if (p.tipo === 'sfusa') pezzi.push(statoRiga(p.codice));
+      const voto = pagellaBreve(p.codice);
+      if (voto) pezzi.push('pagella: ' + voto);
     }
     bp.append(el('span', 'dx' + (guasta(p) || rotte ? ' rotta' : ''), pezzi.join(' · ')));
-    bp.onclick = () => { reg.scelta = p.codice; disegnaElenco(); disegnaScheda(); };
+    bp.onclick = () => apriVoce(p.codice);
     g.appendChild(bp);
     const celle = el('div', 'celle');
     figli(p.codice).forEach(c => {
       const bc = el('button', 'voce' + (reg.scelta === c.codice ? ' sel' : ''));
       const u = ultimaTensione(c.codice);
-      bc.append(el('span', '', c.codice), el('span', 'dx' + (guasta(c) ? ' rotta' : ''), guasta(c) ? 'GUASTA' : statoRiga(c.codice)));
-      bc.onclick = () => { reg.scelta = c.codice; disegnaElenco(); disegnaScheda(); };
+      bc.append(el('span', '', c.codice), el('span', 'dx' + (guasta(c) ? ' rotta' : ''), guasta(c) ? 'GUASTA' : [statoRiga(c.codice), pagellaBreve(c.codice)].filter(Boolean).join(' · ')));
+      bc.onclick = () => apriVoce(c.codice);
       celle.appendChild(bc);
     });
     g.appendChild(celle);
@@ -3679,17 +4011,9 @@ $('nSalva').onclick = async () => {
 
 function riga(dl, nome, valore) { if (valore == null || valore === '') return; dl.append(el('dt', '', nome), el('dd', '', String(valore))); }
 
-// La prima scarica completa di questa batteria, con gli stessi ampere e lo stesso stacco, finita prima dell'ora t: è il termine di paragone delle altre.
-function primaProva(codice, a, vs, t) {
-  return eventiDi(codice).filter(e => e.tipo === 'scarica' && e.t < t && !e.parziale && !e.interrotta && e.curva.length > 8 && e.vStacco > 0 && Math.abs(e.vStacco - vs) <= 0.01 * vs &&
-    Math.abs(e.aSet - a) <= 0.05 * a && e.vFine <= 1.03 * e.vStacco).pop() || null;
-}
-const nomePrima = e => 'prima prova, ' + dataOra(e.t).slice(0, 10);
-const puntiDi = e => coiMah(e.curva.filter(q => Array.isArray(q) && q.slice(0, 3).every(Number.isFinite)), e.mah);
-
 // Una voce del registro, come la vuole il grafico.
 function provaDaVoce(e) {
-  const b = reg.batterie.get(e.codice), carica = e.tipo === 'carica', t0 = e.tInizio || e.t - e.durataMs, prima = carica ? null : primaProva(e.codice, e.aSet, e.vStacco, t0);
+  const b = reg.batterie.get(e.codice), carica = e.tipo === 'carica', t0 = e.tInizio || e.t - e.durataMs, prima = carica ? null : primaProva(e.codice, e, t0);
   return {punti: puntiDi(e), t0, titolo: 'Tocca il grafico per leggere un punto.', carica, vPrima: e.vPrima, vFino: carica ? e.vSet : e.vStacco, aFine: carica ? e.fineA : null,
     celle: b && tipoDi(b) ? serieDi(b) : 0, altra: prima ? {nome: nomePrima(prima), punti: puntiDi(prima)} : null, finestra: 0, viva: false};
 }
@@ -3820,12 +4144,15 @@ function disegnaScheda() {
   box.appendChild(el('h2', '', b.codice));
   if (guasta(b)) box.appendChild(el('div', 'alert bad', 'GUASTA dal ' + dataOra(b.guastaDa || b.creato).slice(0, 10) + (b.guastaPerche ? ': ' + b.guastaPerche : '') + '. Non va ricaricata: l\'app non accende su questa scheda.'));
   else if (bloccoGuasta(b)) box.appendChild(el('div', 'alert bad', bloccoGuasta(b) + ' L\'app non accende.'));
+  const voti = riquadroPagella(b.codice, () => { disegnaElenco(); disegnaScheda(); });
+  if (voti) box.appendChild(voti);
   const dl = el('dl', 'dati');
   riga(dl, 'Cosa', nomiTipo[b.tipo]); riga(dl, 'Marca', b.marca); riga(dl, 'Batteria', b.modello); riga(dl, 'Dati', b.dati);
   riga(dl, 'Pila', b.cella); riga(dl, 'Capacità', b.capMah ? b.capMah + ' mAh' : ''); riga(dl, 'Tipo', tipoDi(b) ? tipoDi(b).nome + ' (massimo ' + tipoDi(b).max.toFixed(2) + ' V per cella)' : chimicaDi(b));
   if (b.tipo === 'pacco') riga(dl, 'Celle in serie', b.celleSerie || '');
   riga(dl, 'Note', b.note);
   box.appendChild(dl);
+  if (!voti && !guasta(b) && (b.tipo === 'pacco' || b.tipo === 'sfusa')) box.appendChild(el('div', 'hint', 'Pagella: arriva con la prima scarica completa. Batteria piena, poi «Scarica (EBC)» fino allo stacco.'));
   if (mancaDato(b)) box.appendChild(el('div', 'alert bad', mancaDato(b).replace(' Scrivilo in «Registro batterie», «Modifica dati».', ' Tocca «Modifica dati» qui sotto. Finché manca, l\'app non accende e non scarica.')));
 
   if (b.tipo === 'pacco') {                                        // tabella delle celle e controllo del bilanciamento
@@ -3963,10 +4290,13 @@ function schedaSana(x) {
   return b;
 }
 // Una voce importata: con una data possibile e i numeri che servono a disegnarla. Una voce storta romperebbe la scheda.
+// Gli altri numeri possono mancare: se uno è storto tolgo solo quello, la voce resta.
+const NUMERI_IN_PIU = ['aSet', 'vSet', 'wSet', 'vStacco', 'fineA', 'vPrima', 'ohm', 'gradi', 'minuti', 'bucoS', 'tInizio'];
 function voceSana(e) {
   if (!e || typeof e !== 'object' || typeof e.id !== 'string' || typeof e.tipo !== 'string' || !reg.batterie.has(e.codice)) return false;
   if (!Number.isFinite(e.t) || e.t <= 0 || e.t > Date.now() + 86400000) return false;
   if (e.tipo === 'misura') return Number.isFinite(e.volt);
+  if (e.tipo === 'carica' || e.tipo === 'scarica') NUMERI_IN_PIU.forEach(k => { if (e[k] != null && !Number.isFinite(e[k])) delete e[k]; });
   if (e.tipo === 'carica' || e.tipo === 'scarica') return ['mah', 'wh', 'vInizio', 'vFine', 'durataMs'].every(k => Number.isFinite(e[k])) && Array.isArray(e.curva);
   if (e.tipo === 'foto') return typeof e.foto === 'string' && e.foto.startsWith('data:image/');
   return true;
@@ -3985,7 +4315,11 @@ async function importaRegistro(d) {
     if (c) ['chimica', 'celleSerie', 'capMah', 'marca', 'modello', 'cella', 'dati', 'note'].forEach(k => { if (!b[k] && c[k]) b[k] = c[k]; });   // quello che qui so e la copia no
     await salvaBatteria(b); if (guasta(b)) annotaGuasta(b); nb++;
   }
-  for (const e of d.eventi) if (voceSana(e)) { await salvaEvento(e); ne++; }
+  for (const e of d.eventi) if (voceSana(e)) {
+    const c = reg.eventi.find(x => x.id === e.id);
+    if (c && Number.isFinite(c.gradi) && !Number.isFinite(e.gradi)) e.gradi = c.gradi;       // scritti dopo aver fatto la copia
+    await salvaEvento(e); ne++;
+  }
   reg.eventi.sort((x, y) => x.t - y.t);
   try { localStorage.removeItem('kiprim3.regPerso'); } catch (e) {}
   avvisoRegistro(); riempiCellaSel(); disegnaElenco(); disegnaScheda();
@@ -4061,7 +4395,7 @@ function contestoBatteria(codice) {
       minuti_corrente_costante: Math.round(e.ccMs / 60000), minuti_tensione_costante: Math.round(e.cvMs / 60000), volt_impostati: e.vSet, ampere_impostati: e.aSet, fine_sotto_ampere: e.fineA, spenta_da: e.motivo,
       non_vista_la_fine: e.parziale || undefined, interrotta: e.interrotta ? true : undefined, non_misurato: testoBucoDi(e) || undefined});
     else if (e.tipo === 'scarica') Object.assign(x, {prova_di_capacita_con_carico_elettronico: true, volt_inizio: e.vInizio, volt_fine: e.vFine, mAh_tolti: e.mah, Wh_tolti: e.wh,
-      minuti: Math.round(e.durataMs / 60000), ampere_impostati: e.aSet, volt_di_stacco: e.vStacco, fine: e.motivo, non_vista_la_fine: e.parziale || undefined, interrotta: e.interrotta ? true : undefined, volt_a_riposo_prima: e.vPrima || undefined});
+      minuti: Math.round(e.durataMs / 60000), ampere_impostati: e.aSet, volt_di_stacco: e.vStacco, fine: e.motivo, non_vista_la_fine: e.parziale || undefined, interrotta: e.interrotta ? true : undefined, volt_a_riposo_prima: e.vPrima || undefined, ohm_con_contatti: e.ohm || undefined, gradi_nella_stanza: Number.isFinite(e.gradi) ? e.gradi : undefined});
     else if (e.tipo === 'misura') Object.assign(x, {volt: e.volt, momento: e.quando, nota: e.testo || undefined});
     else if (e.tipo === 'foto') Object.assign(x, {didascalia: e.testo || undefined, letto_nella_foto: e.letto || undefined});
     else if (e.tipo === 'domanda') Object.assign(x, {domanda: e.domanda, risposta: (e.testo || '').slice(0, 400)});
@@ -4069,7 +4403,7 @@ function contestoBatteria(codice) {
     return x;
   };
   const out = {codice: b.codice, cosa: b.tipo, marca: b.marca, batteria: b.modello, dati: b.dati, pila: b.cella, capacita_nominale_mAh: b.capMah, chimica: chimicaDi(b), celle_in_serie: serieDi(b) || undefined, note: b.note,
-    stato: guasta(b) ? 'GUASTA, non va ricaricata: ' + (b.guastaPerche || '') : undefined,
+    stato: guasta(b) ? 'GUASTA, non va ricaricata: ' + (b.guastaPerche || '') : undefined, pagella: pagellaInRiga(codice),
     storia_dalla_piu_recente: eventiDi(codice).slice(0, 15).map(voce)};
   const pc = codicePacco(codice), sorelle = figli(pc);
   if (sorelle.length) out.celle_dello_stesso_pacco = sorelle.map(c => { const u = ultimaTensione(c.codice), k = ultimaCarica(c.codice);
@@ -4640,12 +4974,20 @@ function notaEbcCella() {
   const K = tipoDi(b), n = serieDi(b);
   t += K ? '. ' + maiuscola(K.nome) + ', ' + quanteCelle(n) + ': stacco consigliato ' + staccoConsigliato(b).toFixed(2) + ' V, mai sotto ' + (K.min * n).toFixed(2) + ' V.'
          : '. Per questo tipo (' + chimicaDi(b) + ') non conosco i limiti: lo stacco lo scrivi tu.';
+  const u = daRifare(b);
+  if (u) t += ' L\'ultima prova completa era a ' + u.aSet.toFixed(2) + ' A fino a ' + u.vStacco.toFixed(2) + ' V: rifalla con gli stessi valori, così la pagella le confronta.';
   $('ebcCellaNota').textContent = t;
 }
 
-// Scegliendo una batteria propongo lo stacco giusto e un tempo massimo di riserva. Se non so cos'è, il campo resta vuoto: meglio che un numero a caso.
+// La prova da ripetere uguale, per poterla confrontare. Non se si fermava più in basso di quanto l'app consiglia oggi.
+function daRifare(b) {
+  const u = b ? ultimaCompleta(b.codice) : null, vs = b ? staccoConsigliato(b) : null;
+  return u && !(vs && u.vStacco < 0.99 * vs) ? u : null;
+}
+// Scegliendo una batteria propongo lo stacco giusto e un tempo massimo di riserva; se l'ho già provata, i valori di allora. Se non so cos'è, il campo resta vuoto: meglio che un numero a caso.
 function proponiDaBatteria() {
-  const vs = staccoConsigliato(ebcBatteria());
+  const u = daRifare(ebcBatteria()), vs = u ? u.vStacco : staccoConsigliato(ebcBatteria());
+  if (u) { $('ebcSetA').value = u.aSet.toFixed(2); salva('kiprim3.ebcSetA', $('ebcSetA').value); }
   $('ebcSetV').value = vs ? vs.toFixed(2) : '';
   salva('kiprim3.ebcSetV', $('ebcSetV').value);
   propostaTempo();
@@ -5257,12 +5599,13 @@ const celleDi = codice => { const b = reg.batterie.get(codice); return b && tipo
 
 // Cosa mostrare: la prova in corso o appena finita, quella lasciata a metà, altrimenti l'ultima scarica salvata della batteria scelta.
 function provaEbc() {
-  const s = [ebc.sess, ebc.sospesa].find(x => x && x.campioni.length > 1);
+  // Una prova finita resta qui finché non si sceglie un'altra batteria: poi conta quella scelta.
+  const s = [ebc.sess, ebc.sospesa].find(x => x && x.campioni.length > 1 && (x.aperta || x === ebc.sospesa || !x.codice || x.codice === $('ebcCella').value));
   if (!s) {
     const e = eventiDi($('ebcCella').value).find(e => e.tipo === 'scarica');
     return e ? Object.assign(provaDaVoce(e), {finestra: ebcFinestra, titolo: 'Ultima scarica di ' + e.codice + ', ' + dataOra(e.t) + ': ' + e.mah.toFixed(0) + ' mAh.'}) : null;
   }
-  const carica = s.modo === 'CV', c = s.campioni, z = c[c.length - 1], prima = carica || !s.codice ? null : primaProva(s.codice, s.aSet, s.vStacco, s.tInizio);
+  const carica = s.modo === 'CV', c = s.campioni, z = c[c.length - 1], prima = carica || !s.codice ? null : primaProva(s.codice, s, s.tInizio);
   const da = ebcFinestra && z.t - s.tInizio > ebcFinestra * 1000 ? Math.max(0, c.findIndex(x => x.t >= z.t - ebcFinestra * 1000) - 1) : 0;
   const come = [s.wSet ? s.wSet + ' W' : s.aSet != null ? s.aSet.toFixed(2) + ' A' : '', carica ? (s.vSet ? 'fino a ' + s.vSet.toFixed(2) + ' V' : '') : s.vStacco ? 'stacco ' + s.vStacco.toFixed(2) + ' V' : ''].filter(Boolean).join(', ');
   return {punti: sfoltisci(c.slice(da), 700).map(x => [Math.max(0, x.t - s.tInizio) / 1000, x.v, x.a, x.mah]), t0: s.tInizio, carica, viva: s.aperta, finestra: ebcFinestra,
@@ -5277,14 +5620,32 @@ $('ebcCurvaQui').append(ebcGrafico.sopra, ebcGrafico.cv, ebcGrafico.sotto);
 function attesaEbc() {
   const s = ebc.sess, r = ebc.ultimo;
   if (!s || !s.aperta || !r || s.modo !== 'CC' || !s.vStacco) return '';
-  const b = reg.batterie.get(s.codice), resto = b && b.capMah ? b.capMah - s.mah : 0, e = primaProva(s.codice, s.aSet, s.vStacco, s.tInizio), ora = Date.now();
+  const b = reg.batterie.get(s.codice), n = celleDi(s.codice), e = primaProva(s.codice, s, s.tInizio), ora = Date.now();
   let t = 'Si ferma da sola a ' + s.vStacco.toFixed(2) + ' V' + (s.minuti ? ', o al più tardi alle ' + oraMinuti(s.tInizio + s.minuti * 60000) + ' (tempo massimo)' : '') + '.';
-  if (resto > 0 && r.a > 0.01) t += ' Per dare tutti i ' + b.capMah + ' mAh dell\'etichetta arriverebbe alle ' + oraMinuti(ora + resto / r.a * 3600) + ': di solito finisce un po\' prima, perché allo stacco dentro resta ancora qualcosa.';
   if (e) {
     const p = puntiDi(e), q = puntoA(p, (ora - s.tInizio) / 1000, buchiDi(p));
     t += ' La prima prova aveva dato ' + e.mah.toFixed(0) + ' mAh in ' + durataTesto(e.durataMs) + (q ? ': a questo punto era a ' + voltTesto(q[1]) + ' V, adesso ' + voltTesto(r.v) + ' V.' : '.');
+  } else if (n && s.vPrima / n >= PIENA_V && r.a > 0.01) {
+    const q = daSana(b, s.vPrima, s.vStacco, r.a, s.ohm), alle = x => oraMinuti(s.tInizio + x / r.a * 3600);
+    if (q) t += ' Una sana da ' + b.capMah + ' mAh ci arriva fra le ' + alle(q.da) + ' e le ' + alle(q.a) + ', secondo il tipo di celle. Non li dà tutti: l\'etichetta conta fino a 2,5 V per cella, noi ci fermiamo a ' + (s.vStacco / n).toFixed(1).replace('.', ',') + '.';
   }
   return t;
+}
+
+// Finita la scarica, la pagella sta sopra la curva. Mentre lavora non c'è: conta la curva. La rifaccio solo se è cambiato qualcosa, per non cancellare quello che si sta scrivendo.
+let pagellaVista = '';
+function pagellaEbc() {
+  const codice = ebc.sospesa || ebc.sess && ebc.sess.aperta ? '' : $('ebcCella').value, b = reg.batterie.get(codice), ferma = bloccoGuasta(b);
+  // Arrivata allo stacco (o non so dove si è fermata) è scarica: il litio e il piombo, lasciati così, si rovinano. Una guasta invece non si ricarica.
+  const e = b && eventiDi(codice).find(e => e.tipo === 'scarica' || e.tipo === 'carica'), mai = {'li-ion': 'al litio', LiFePO4: 'al litio', piombo: 'al piombo'}[chimicaDi(b)];
+  const vuota = !!e && !!mai && !ferma && e.tipo === 'scarica' && Date.now() - e.t < 86400000 && (e.parziale || !(e.vFine > 1.03 * e.vStacco));
+  const chiave = b ? JSON.stringify([b, ferma, vuota, reg.eventi.filter(e => e.tipo === 'scarica' || e.codice === codice).map(e => [e.id, e.codice, e.gradi])]) : '';
+  if (chiave === pagellaVista) return;
+  pagellaVista = chiave;
+  const r = b ? riquadroPagella(codice, disegnaEbc) : null;
+  $('ebcPagella').hidden = !r;
+  if (r && vuota) r.querySelector('.misureTesta').after(el('div', 'alert', 'Adesso ricarica ' + codice + ': una batteria ' + mai + ' non va lasciata scarica.'));
+  $('ebcPagella').replaceChildren(...(r ? [r] : []));
 }
 
 // «Ingrandisci»: la curva prende tutto lo schermo, tranne la barra coi tasti FERMA e SPEGNI.
@@ -5298,6 +5659,7 @@ window.addEventListener('popstate', () => ebcIngrandisci(false));
 function disegnaEbc() {
   mostraEbc();
   $('vistaEbc').classList.toggle('prova', !!(ebc.sess || ebc.sospesa));
+  pagellaEbc();
   ebcGrafico.disegna();
   const t = attesaEbc();
   $('ebcAttesa').textContent = t; $('ebcAttesa').hidden = !t;
@@ -5335,6 +5697,7 @@ $('ebcCella').addEventListener('change', () => {
   salva('kiprim3.ebcCella', nuova); notaEbcCella();
   chiudiDomandaEbc('hai cambiato la batteria');
   if (!s) proponiDaBatteria();
+  disegnaEbc();
 });
 $('ebcSetA').addEventListener('change', propostaTempo);
 document.querySelectorAll('#ebcRicette button').forEach(b => {

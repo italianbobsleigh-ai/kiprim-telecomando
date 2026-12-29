@@ -60,11 +60,11 @@ CASI[2] = ['Una scarica in corso: M18 a 2 A, stacco 17 V, 180 minuti', {}, async
   vero(posto.w >= 650 && posto.h >= 360 && dopo, 'largo ' + Math.round(posto.w) + ' e alto ' + Math.round(posto.h) + ' (prima 426 × 170); dopo «Conferma» si vede tutto, senza scorrere');
   vero(await x.finche(() => ebc.sess.ohm !== undefined, 14000), 'dopo 10 secondi c\'è la resistenza'); await aspetta(1100);
   const t = await leggi(x), r = await page.evaluate(() => ({v: ebc.ultimo.v, ohm: document.getElementById('ebcOhm').textContent, cel: document.getElementById('ebcCel').textContent, entro: document.getElementById('ebcEntro').textContent,
-    atteso: oraMinuti(ebc.sess.tInizio + 180 * 60000), etichetta: oraMinuti(Date.now() + (5000 - ebc.sess.mah) * 1800), testo: document.getElementById('ebcAttesa').textContent, sopra: document.querySelector('#ebcAndamento .lettura').textContent}));
+    atteso: oraMinuti(ebc.sess.tInizio + 180 * 60000), sana: (q => [q.da, q.a].map(mah => oraMinuti(ebc.sess.tInizio + mah / 2 * 3600)))(daSana(reg.batterie.get('MIL-02'), 20.51, 17, 2, ebc.sess.ohm)), testo: document.getElementById('ebcAttesa').textContent, sopra: document.querySelector('#ebcAndamento .lettura').textContent}));
   vero(['volt', 'ampere', 'per cella', 'mAh', 'a riposo 20.51 V', 'stacco 17.00 V', '17.0', '20.5', '3.4', '4.1', '0', '1 min', '5 min'].every(s => t.includes(s)), 'sulla tela: ' + t.join(' · '));
   vero(t.some(s => s === r.v.toFixed(2) + ' V' || s === (r.v + 0.01).toFixed(2) + ' V'), 'in fondo alla curva il valore di adesso, ' + r.v.toFixed(2) + ' V');
   vero(r.ohm === '0.22' && Math.abs(r.cel - r.v / 5) < 0.003 && r.entro === r.atteso, 'ohm ' + r.ohm + ', per cella ' + r.cel + ', finisce entro le ' + r.entro);
-  vero(r.testo.includes('Si ferma da sola a 17.00 V, o al più tardi alle ' + r.atteso) && r.testo.includes('i 5000 mAh dell\'etichetta arriverebbe alle ' + r.etichetta), '«' + r.testo + '»');
+  vero(r.testo.includes('Si ferma da sola a 17.00 V, o al più tardi alle ' + r.atteso) && r.testo.includes('Una sana da 5000 mAh ci arriva fra le ' + r.sana.join(' e le ') + ', secondo il tipo di celle') && r.sana[0] < r.sana[1], '«' + r.testo + '»');
   // tocco un punto: quello che leggo è quello che è stato misurato
   const b = await page.locator('#ebcCurva').boundingBox(); await page.touchscreen.tap(b.x + 46 + (b.width - 94) * 5 / 300, b.y + b.height / 2); await aspetta(150);
   const q = await page.evaluate(() => { const s = ebc.sess, l = document.querySelector('#ebcAndamento .lettura').textContent, m = /^00:00:0([456]) .* ([\d.]+) V · ([\d.]+) per cella · ([\d.]+) A · ([\d.]+) W · (\d+) mAh$/.exec(l); if (!m) return {l}; const c = s.campioni.reduce((a, c) => Math.abs(c.t - s.tInizio - m[1] * 1000) < Math.abs(a.t - s.tInizio - m[1] * 1000) ? c : a); return {l, ok: Math.abs(c.v - m[2]) < 0.02 && Math.abs(m[2] / 5 - m[3]) < 0.003 && Math.abs(c.a - m[4]) < 0.002 && Math.abs(c.mah - m[6]) <= 1}; });
@@ -78,7 +78,7 @@ CASI[3] = ['Il confronto con la prima prova', {}, async (x, vero) => {
   const {page} = x; await M18(x);
   await vecchia(x, {id: 'altri-ampere', aSet: 1, t: Date.now() - 90 * 864e5}); await vecchia(x, {id: 'interrotta', interrotta: 'colpo', t: Date.now() - 80 * 864e5}); await vecchia(x, {id: 'traccia', parziale: true, t: Date.now() - 70 * 864e5});
   await vecchia(x, {id: 'corta', vFine: 19, t: Date.now() - 65 * 864e5}); await vecchia(x, {id: 'buona', t: Date.now() - 60 * 864e5}); await vecchia(x, {id: 'seconda', t: Date.now() - 50 * 864e5});
-  const chi = await page.evaluate(() => (primaProva('MIL-02', 2, 17, Date.now()) || {}).id);
+  const chi = await page.evaluate(() => (primaProva('MIL-02', {aSet: 2, vStacco: 17}, Date.now()) || {}).id);
   vero(chi === 'buona', 'termine di paragone: la prima finita allo stacco con gli stessi ampere («' + chi + '»), non quelle interrotte, a metà, corte o con altri ampere');
   vero(await scaricaM18(x), 'la scarica parte'); await aspetta(1600);
   const t = await leggi(x), nome = await page.evaluate(() => 'prima prova, ' + dataOra(Date.now() - 60 * 864e5).slice(0, 10)), testo = await x.testo('ebcAttesa');
