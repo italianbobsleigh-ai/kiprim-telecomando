@@ -46,7 +46,8 @@ async function mano({seme, guasti, secondi}) {
     dura('spegni', sentoK && K.acceso && tSpegni > Math.max(tConferma, tTastoK), 3000, () => 'premuto SPEGNI, uscita ancora accesa');
     dura('scrittaK', sentoK && K.acceso && app.uscitaVista === false, 2700, () => 'uscita accesa e la pagina dice spenta');
     const g = E.stato === 'attivo', c = sentoE && ebc.sess && ebc.sess.aperta ? reg.batterie.get(ebc.sess.codice) : null, q = c ? tipoDi(c) : null, m = q ? serieDi(c) : 0;
-    dura('stacco', g && m && E.vStacco < q.min * m - 0.01, 2700, () => 'EBC scarica ' + c.codice + ' con stacco a ' + E.vStacco + ' V');
+    // subito dopo l'avvio l'app aspetta fino a 3 secondi che l'EBC ripeta lo stacco appena mandato: il conto parte da lì
+    dura('stacco', g && m && E.vStacco < q.min * m - 0.01 && Date.now() - tAvvia > 3000, 2700, () => 'EBC scarica ' + c.codice + ' con stacco a ' + E.vStacco + ' V');
     dura('altra', g && m && E.vVuota() > (q.max + 0.12) * m, 2700, () => 'EBC scarica ' + c.codice + ' ma alle pinze ci sono ' + E.vVuota().toFixed(2) + ' V');
     dura('ferma', sentoE && g && tFerma > Math.max(tTastoE, tAvvia), 3000, () => 'premuto FERMA, EBC ancora in scarica');
     dura('scrittaE', sentoE && g && !ebcAttivo(), 2700, () => 'EBC in scarica e la pagina dice fermo');

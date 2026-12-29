@@ -241,6 +241,44 @@ CASI[9] = ['SPEGNI svuota la coda: dopo «output 0» non arriva più niente', {}
   vero(await x.accendi() && await x.acceso(), 'poi «Accendi…» funziona come sempre');
 }];
 
+CASI[10] = ['Una scarica giusta non viene fermata (15.3.1)', {}, async (x, vero) => {
+  const {page} = x, ferma = () => page.evaluate(() => [...app.allarmi.keys()].join() + ' ' + document.getElementById('ebcEsito').textContent);
+  // la prova del 29/12: pacco Milwaukee da 18 V, 2 A, stacco 17,00 V, 180 minuti. Prima c'erano impostati 12 V
+  await x.collegaEbc(); await page.evaluate(() => { __ebcFinto.vStacco = 12; __ebcFinto.aSet = 1; __ebcFinto.minuti = 5; });
+  await x.vista('reg'); await page.click('#regNuova');
+  for (const [id, v] of [['nSist', 'MIL'], ['nPacco', 2], ['nTipo', 'pacco'], ['nChim', 'li-ion'], ['nVolt', 18], ['nCap', 5000]]) await x.scrivi(id, v);
+  await page.click('#nSalva'); await x.finche(() => reg.batterie.has('MIL-02'));
+  await x.vista('ebc'); await x.allePinze(20.51); await x.scrivi('ebcCella', 'MIL-02');
+  vero(await page.evaluate(() => document.getElementById('ebcSetV').value) === '17.00', 'MIL-02 da 18 V: stacco proposto 17,00 V');
+  await x.scrivi('ebcSetA', 2); await x.scrivi('ebcSetMin', 180); await x.scarica(); await aspetta(6000);
+  vero(await x.statoEbc() === 'attivo' && /^ Scarica partita/.test(await ferma()), '2 A, stacco 17,00 V: dopo 6 secondi scarica ancora, nessun allarme (' + (await ferma()).trim() + ')');
+  vero(await page.evaluate(() => ebc.ultimo.vStacco === 17 && __ebcFinto.vStacco === 17), 'lo stacco che l\'EBC ripete è letto giusto: 17,00 V');
+  await page.click('#ebcFerma'); await x.finche(() => !ebcAttivo()); await aspetta(400);
+  // l'EBC che per un attimo ripete ancora le impostazioni della prova di prima
+  await page.evaluate(() => { __ebcFinto.vStacco = 12; __ebcFinto.ecoVecchio = 1500; }); await x.scarica(); await aspetta(6000);
+  vero(await x.statoEbc() === 'attivo' && /^ Scarica partita/.test(await ferma()), 'se per un secondo e mezzo ripete ancora i 12 V di prima, non si spaventa');
+  await page.click('#ebcFerma'); await x.finche(() => !ebcAttivo()); await aspetta(400); await page.evaluate(() => { __ebcFinto.ecoVecchio = 0; });
+  // senza batteria scelta
+  await x.scrivi('ebcCella', ''); await x.scrivi('ebcSetV', '17'); await x.scarica(); await aspetta(5000);
+  vero(await x.statoEbc() === 'attivo' && /^ Scarica partita/.test(await ferma()), 'anche con «niente da registrare»');
+  await page.click('#ebcFerma'); await x.finche(() => !ebcAttivo()); await aspetta(400);
+  // il limite però c'è ancora: dal frontale con lo stacco troppo basso
+  await x.scrivi('ebcCella', 'MIL-02'); await aspetta(3000);
+  await page.evaluate(() => { __ebcFinto.dalFrontale({vStacco: 9, aSet: 2}); });
+  vero(await x.finche(() => __ebcFinto.stato !== 'attivo', 5000) && /sotto 12\.50 V.*L'EBC dice: stacco 9\.00 V/.test(await x.allarmi()), 'partita dal frontale con stacco 9 V: la ferma lo stesso, e dice cosa ha letto');
+}];
+
+CASI[11] = ['Lo stacco lo controlla anche l\'app (15.4)', {}, async (x, vero) => {
+  const {page} = x;
+  await x.collegaEbc(); await x.allePinze(4.15); await page.evaluate(() => { Object.assign(__ebcFinto, {capMah: 3, vVuoto: 2.6}); });
+  await x.scrivi('ebcCella', 'VES-01-C2'); await x.scrivi('ebcSetA', 1); await x.scrivi('ebcSetV', '3.00'); await x.scrivi('ebcSetMin', 0);
+  await x.scarica(); vero(await x.finche(() => __ebcFinto.stato === 'finito', 20000) && !(await x.allarmi()), 'EBC che si ferma da solo allo stacco: l\'app non si mette in mezzo');
+  await aspetta(500); await x.allePinze(4.15); await page.evaluate(() => { Object.assign(__ebcFinto, {capMah: 3, vVuoto: 2.6, sordo: true}); });
+  await x.scarica(); await x.finche(() => ebc.ultimo.v < 2.95, 20000); await aspetta(1000);
+  vero(await x.statoEbc() === 'attivo', 'EBC che tira dritto sotto i 3,00 V: per i primi secondi aspetta');
+  vero(await x.finche(() => __ebcFinto.stato === 'fermo', 6000) && /Doveva fermarsi da solo a 3\.00 V, invece a 2\.\d+ V/.test(await x.allarmi()), 'poi lo ferma l\'app: «' + await x.allarmi() + '»');
+}];
+
 (async () => {
   const chiesti = process.argv.slice(2).map(Number), elenco = Object.keys(CASI).map(Number).sort((a, b) => a - b).filter(n => !chiesti.length || chiesti.includes(Math.floor(n)));
   let ok = 0, ko = 0;

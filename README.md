@@ -26,6 +26,30 @@ I limiti legati alla batteria (tipo, celle, capacità) li controlla l'app, quind
 - Celle **guaste**: segnate nella scheda, l'app non accende su di loro né sul pacco che le contiene.
 - Aspetto scelto nelle **Opzioni** («Tutto nero» di partenza). Spunta per lasciar spegnere lo schermo durante la carica (parte spenta).
 
+## Versione 15.4: conteggi sempre giusti
+La stessa analisi aveva trovato casi in cui mAh, minuti o motivi scritti nel registro erano sbagliati. Adesso:
+- **Carica, minuti non misurati.** Se il tablet dorme o l'app si chiude, il Kiprim va avanti e nessuno conta. L'app lo scrive («31 min non misurati: mancano circa 517 mAh»)
+  sullo schermo, nel registro e nel foglio. Per le cariche vecchie lo ricava dalla curva. Riaperta l'app, la carica continua da dov'era.
+- **«Fine carica» solo quando è vera.** Se la corrente sparisce di colpo (pinza staccata) l'app spegne lo stesso ma lo dice, e la cella non conta fra quelle caricate.
+  Se la corrente non è mai passata non è una carica: nel registro non ci va, a meno che non lo chieda tu.
+- **Spegnimenti automatici** contati dall'ultima accensione, compresi il tempo e i mAh che possono essere passati mentre l'app non guardava.
+- **Scarica: i mAh sono quelli dell'EBC.** Il suo contatore va avanti da solo: se il tablet dorme, il cavo si stacca o l'app si chiude, al ritorno l'app lo legge, riprende la stessa prova
+  (o la completa, se intanto è finita) e nel registro resta una voce sola. Se si stacca una pinza la prova è «interrotta», non «stacco raggiunto».
+- **Oltre i 10 Ah** l'EBC cambia modo di scrivere i mAh: letto secondo due progetti pubblici indipendenti, non ancora visto sul mio EBC.
+- Le **cariche fatte coi tasti dell'EBC** vanno nel registro come cariche. Una scarica fatta senza scegliere la batteria si può salvare dopo.
+- **Foglio Google**: una riga che non arriva resta in coda e riparte da sola. Una «traccia» ci va solo quando è definitiva, così i mAh non risultano doppi.
+- **Registro**: «Sposta…» mette una carica o una misura nella scheda giusta. Se il tablet non riesce a scrivere, l'app lo dice.
+- **In testata c'è l'apparecchio che si sta usando.** Nella scheda dell'EBC si legge «EBC: collegato», e «Kiprim: non collegato» non compare più. Staccare il cavo del Kiprim
+  a uscita spenta non fa più suonare l'allarme.
+- **Lo stacco lo controlla anche l'app**: se l'EBC lo passa e continua a scaricare, lo ferma lei.
+- **«Scegli un altro cavo»** quando l'app prova quello sbagliato; la prima scheda si chiama «Telecomando (Kiprim)».
+- Con la rete lenta la pagina si apre dalla copia sul tablet dopo 3 secondi.
+
+## Versione 15.3.1: la scarica non si ferma più appena parte
+Alla prima scarica vera della 15.3 (un pacco Milwaukee, stacco 17,00 V) l'app ha fermato l'EBC subito, dicendo che lo stacco era sotto il minimo.
+L'EBC ripete lo stacco in centesimi di volt e l'app lo leggeva in millesimi: 17,00 V diventavano 1,70 V. Il finto EBC delle prove faceva lo stesso errore,
+per questo non si era visto: adesso ripete i numeri come quello vero.
+
 ## Versione 15.3: nove casi pericolosi chiusi
 Un'analisi della 15.2 con apparecchi finti ha trovato nove modi in cui l'app poteva lasciar rovinare una batteria. Adesso:
 1. **I limiti valgono anche a uscita accesa.** La stessa regola di «Accendi…» vale per «Applica» e a ogni misura: se con la manopola, dal frontale
@@ -63,11 +87,13 @@ In `font/`: IBM Plex Sans e Mono, Geist e Geist Mono, Manrope (SIL Open Font Lic
 il gemello libero di Helvetica. Testi delle licenze in `licenze/`.
 
 ## Prove
-- `node prove/prove-sicurezza.js` rifà i nove casi della 15.3 sulla pagina vera, con un finto Kiprim e un finto EBC (`node prove/prove-sicurezza.js 3` ne fa uno solo). Serve Playwright con Chromium.
+- `node prove/prove-sicurezza.js` rifà undici casi pericolosi sulla pagina vera, con un finto Kiprim e un finto EBC: i nove della 15.3, la scarica fermata per sbaglio (15.3.1) e l'EBC che non si ferma allo stacco (15.4). `node prove/prove-sicurezza.js 3` ne fa uno solo. Serve Playwright con Chromium.
+- `node prove/prove-conti.js` rifà i diciotto casi della 15.4 (tablet che dorme, app chiusa, cavo staccato, pinza staccata, foglio Google che non risponde).
+- `node prove/prove-copia.js` controlla che la pagina si apra dalla copia sul tablet quando la rete è lenta o non c'è.
 - `node prove/prove-regole.js` controlla undici regole che le altre prove non toccano (pinze, limiti, ordine dei comandi, blocco fra i due apparecchi).
 - `node prove/prove-a-caso.js` fa otto giri di gesti a caso (cariche, scariche, manopole, batterie cambiate, SPEGNI nei momenti peggiori) e segna ogni regola di sicurezza che si rompe.
-- `prove/banco.js` è il banco comune: apre la pagina con gli apparecchi finti attaccati.
-- `node prove/prove-ebc.js` prova il linguaggio dell'EBC con gli esempi del documento di Kazhuu.
+- `prove/banco.js` è il banco comune: apre la pagina con gli apparecchi finti attaccati, da un indirizzo locale (`http://127.0.0.1`) come sul tablet.
+- `node prove/prove-ebc.js` prova il linguaggio dell'EBC con gli esempi del documento di Kazhuu, e i conti di una scarica interrotta.
 - `prove/monta-prova-ebc.py` monta la pagina con un finto Kiprim e un finto EBC-A20 sullo stesso finto USB; si esegue con `node prove/esegui-prova.js`.
 - `node prove/prove.js` prova il "cuore" (fila dei comandi, contatori, spegnimenti automatici).
 - `prove/monta-prova.py` e `prove/monta-prova-usb.py` montano la pagina con un alimentatore finto (e un chip CH340 finto) da aprire in Chrome headless.
