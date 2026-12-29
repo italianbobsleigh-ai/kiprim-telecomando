@@ -26,6 +26,17 @@ I limiti legati alla batteria (tipo, celle, capacità) li controlla l'app, quind
 - Celle **guaste**: segnate nella scheda, l'app non accende su di loro né sul pacco che le contiene.
 - Aspetto scelto nelle **Opzioni** («Tutto nero» di partenza). Spunta per lasciar spegnere lo schermo durante la carica (parte spenta).
 
+## Versione 15.5: il grafico della scarica si legge
+Alla prima scarica vera di un pacco Milwaukee il grafico dell'EBC era piccolo e senza numeri. Adesso:
+- **Grande, coi numeri.** In alto i volt, con la scala a sinistra e i volt per cella a destra. Sotto, in una striscia a parte, gli ampere. In basso il tempo e i mAh passati fino a lì.
+- **Si vede dove finisce.** Lo stacco è una riga tratteggiata, un cerchietto segna i volt a riposo prima di partire.
+- **Toccando si legge un punto**: ora, volt, volt per cella, ampere, watt e mAh. «Numeri della curva» dà le stesse cose in tabella.
+- **«10 minuti», «1 ora», «Tutto» e «Ingrandisci».** FERMA e SPEGNI restano sempre in vista; il tasto Indietro di Android rimpicciolisce il grafico e non chiude l'app.
+- **Confronto con la prima prova**: in grigio la prima scarica completa della stessa batteria, fatta con gli stessi ampere e lo stesso stacco.
+- **Tre numeri nuovi**: volt per cella, ohm coi contatti (di quanto scendono i volt dopo 10 secondi di corrente, diviso gli ampere) e l'ora entro cui finisce.
+- **Nel registro** ogni carica e ogni scarica ha lo stesso grafico. Nelle curve vecchie i mAh di ogni punto si ricavano da ampere e tempo; se non tornano col totale non vengono scritti.
+- **Un pezzo che l'app non ha misurato** è una fascia «non misurato», non una linea inventata.
+
 ## Versione 15.4: conteggi sempre giusti
 La stessa analisi aveva trovato casi in cui mAh, minuti o motivi scritti nel registro erano sbagliati. Adesso:
 - **Carica, minuti non misurati.** Se il tablet dorme o l'app si chiude, il Kiprim va avanti e nessuno conta. L'app lo scrive («31 min non misurati: mancano circa 517 mAh»)
@@ -89,6 +100,7 @@ il gemello libero di Helvetica. Testi delle licenze in `licenze/`.
 ## Prove
 - `node prove/prove-sicurezza.js` rifà undici casi pericolosi sulla pagina vera, con un finto Kiprim e un finto EBC: i nove della 15.3, la scarica fermata per sbaglio (15.3.1) e l'EBC che non si ferma allo stacco (15.4). `node prove/prove-sicurezza.js 3` ne fa uno solo. Serve Playwright con Chromium.
 - `node prove/prove-conti.js` rifà i diciotto casi della 15.4 (tablet che dorme, app chiusa, cavo staccato, pinza staccata, foglio Google che non risponde).
+- `node prove/prove-grafico.js` controlla il grafico della 15.5: i numeri scritti devono essere quelli della prova, e le scritte non si devono toccare (anche su trecento prove inventate a caso; `SEME=7` ne sceglie altre).
 - `node prove/prove-copia.js` controlla che la pagina si apra dalla copia sul tablet quando la rete è lenta o non c'è.
 - `node prove/prove-regole.js` controlla undici regole che le altre prove non toccano (pinze, limiti, ordine dei comandi, blocco fra i due apparecchi).
 - `node prove/prove-a-caso.js` fa otto giri di gesti a caso (cariche, scariche, manopole, batterie cambiate, SPEGNI nei momenti peggiori) e segna ogni regola di sicurezza che si rompe.

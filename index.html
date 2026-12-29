@@ -56,6 +56,8 @@
   .colonne{display:grid;gap:14px}
   .colonna{display:grid;gap:14px;align-content:start}
   @media(min-width:980px){.colonne{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
+  /* Scarica (EBC), schermo stretto: collegamento, misure, poi il grafico se c'è una prova da guardare, altrimenti prima le impostazioni */
+  @media(max-width:979px){#vistaEbc .colonna{display:contents} #ebcImposta{order:1} #ebcAndamento{order:2} #vistaEbc.prova #ebcImposta{order:3}}
   /* il registro e le opzioni restano a metà e metà: l'allargamento serve solo al grafico */
   @media(min-width:980px){#vistaReg .colonne,#vistaImp .colonne{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--raggio);padding:18px;box-shadow:var(--ombra)}
@@ -166,6 +168,13 @@
   .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;background:var(--panel2);padding:4px;border-radius:12px;width:max-content;max-width:100%}
   .seg button{min-height:0;padding:7px 14px;font-size:14px;background:transparent;color:var(--dim);border:0;border-radius:9px}
   .seg button.sel{background:var(--panel);color:var(--txt);box-shadow:0 0 0 1px var(--line)}
+  /* il grafico di una prova: sopra la riga di lettura, sotto la tabella */
+  .lettura{display:grid;align-content:end;font-size:14px;line-height:21px;min-height:42px;margin:6px 0 8px;color:var(--dim);font-variant-numeric:tabular-nums}
+  .lettura.punto{color:var(--txt);font-weight:600}             /* due righe già pronte: toccando, il grafico non si sposta sotto il dito */
+  @media(min-width:1100px){#ebcAndamento .lettura{display:block;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+  #ebcAndamento.grande{position:fixed;inset:0 0 calc(85px + env(safe-area-inset-bottom)) 0;z-index:4;border-radius:0;display:flex;flex-direction:column}
+  #ebcAndamento.grande #ebcCurvaQui{flex:1;display:flex;flex-direction:column;min-height:0}
+  #ebcAndamento.grande canvas{flex:1;height:auto;min-height:0;touch-action:none!important} #ebcAndamento.grande details,#ebcAndamento.grande #ebcAttesa{display:none}
   /* contatori */
   .cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   .cnt .v{font-size:24px;font-weight:650;font-variant-numeric:tabular-nums}
@@ -208,7 +217,7 @@
   .ev .testa{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--dim);margin-bottom:4px}
   .ev .tipo{font-weight:650;color:var(--txt)}
   .ev .num{font-variant-numeric:tabular-nums}
-  .ev canvas{height:140px;margin-top:8px}
+  .ev canvas{height:clamp(240px,38vh,330px)}
   .ev img{max-width:100%;max-height:260px;border-radius:10px;display:block;margin-top:8px}
   .ev .testo{white-space:pre-wrap;font-size:14.5px;line-height:1.55;margin-top:6px}
   .ev.claude{border-color:var(--volt-line)}
@@ -353,7 +362,7 @@
   <div class="logo"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M36 4 L14 36 h14 l-5 24 L50 26 H35 z" fill="currentColor"/></svg></div>
   <div>
     <h1>Telecomando Kiprim ed EBC</h1>
-    <div class="sub">Versione 15.4</div>
+    <div class="sub">Versione 15.5</div>
   </div>
   <div class="stati">
     <span id="stateE" class="badge b-idle" data-no="1" hidden>EBC: non collegato</span>
@@ -605,11 +614,11 @@
   </div>
   <div class="row" style="margin-top:8px"><button id="ebcAltro" class="ghost" hidden>Scegli un altro cavo</button></div>
   <div id="ebcIdent" class="note" style="margin-top:10px">Collega l'EBC col suo cavo (quello col chip dentro) e accendilo col suo alimentatore da 19-20 V.</div>
-  <div class="hint">Se al tablet sono attaccati sia il Kiprim sia l'EBC, nella finestra di scelta compaiono due «USB Serial» uguali:
+  <div class="hint" id="ebcCavi">Se al tablet sono attaccati sia il Kiprim sia l'EBC, nella finestra di scelta compaiono due «USB Serial» uguali:
     se scegli quello sbagliato l'app se ne accorge e te lo dice.</div>
 </section>
 
-<section class="card">
+<section class="card" id="ebcMisure">
   <div class="misureTesta">
     <h2 style="margin:0">Misure EBC</h2>
     <span id="ebcStato" class="badge b-off">non collegato</span>
@@ -624,15 +633,18 @@
     <div><div class="v" id="ebcWh">0.00</div><div class="l" id="ebcWhL">Wh tolti</div></div>
     <div><div class="v" id="ebcTempo">00:00:00</div><div class="l">tempo</div></div>
   </div>
+  <div id="ebcPiu" hidden>
+    <div class="cnt" style="margin-top:12px">
+      <div id="ebcCelQui"><div class="v" id="ebcCel">--</div><div class="l">volt per cella</div></div>
+      <div><div class="v" id="ebcOhm">--</div><div class="l">ohm coi contatti</div></div>
+      <div><div class="v" id="ebcEntro">--:--</div><div class="l" id="ebcEntroL">finisce entro le</div></div>
+    </div>
+    <div class="hint">Ohm: quanti volt si perdono per ogni ampere, fra batteria, cavi e pinze. Con le stesse pinze e la stessa temperatura, se da una prova all'altra cresce, la batteria sta invecchiando.</div>
+  </div>
   <div id="ebcBuco" class="hint wa" hidden></div>
-  <canvas id="ebcCurva" style="width:100%;height:170px;margin-top:12px"></canvas>
-  <div class="hint">Linea dei volt e linea degli ampere della scarica in corso (o dell'ultima).</div>
 </section>
 
-</div>
-<div class="colonna">
-
-<section class="card">
+<section class="card" id="ebcImposta">
   <h2>Scarica a corrente costante</h2>
   <label for="ebcCella">Cosa c'è attaccato alle pinze dell'EBC</label>
   <select id="ebcCella" class="largo"></select>
@@ -672,6 +684,25 @@
     Anche i mAh li conta lui: quando lo ricolleghi, l'app riprende il conto dal suo contatore.
     Per un pacco lo stacco è più alto che per una cella sola (3,4 V per cella invece di 3,0): l'EBC vede solo il totale, e la cella più debole arriva in fondo prima delle altre.
     Prima di avviare misura col multimetro la tensione sulle pinze: deve essere uguale a quella che legge l'EBC.</div>
+</section>
+
+</div>
+<div class="colonna">
+
+<section class="card" id="ebcAndamento">
+  <div class="misureTesta" style="flex-wrap:wrap;gap:8px">
+    <h2 style="margin:0">Andamento</h2>
+    <div class="row">
+      <div class="seg" id="ebcFinestre" style="margin:0">
+        <button data-s="600">10 minuti</button>
+        <button data-s="3600">1 ora</button>
+        <button data-s="0">Tutto</button>
+      </div>
+      <button id="ebcGrande" class="ghost" style="min-height:0;padding:8px 14px;font-size:14px">Ingrandisci</button>
+    </div>
+  </div>
+  <div id="ebcCurvaQui"></div>
+  <div id="ebcAttesa" class="hint" hidden></div>
 </section>
 
 </div>
@@ -1848,7 +1879,7 @@ let temaVisto = null;
 function tema() {
   if (temaVisto) return temaVisto;
   const st = getComputedStyle(document.documentElement), v = n => st.getPropertyValue(n).trim();
-  temaVisto = {volt: v('--volt') || '#2ec4b6', amp: v('--amp') || '#f2a541', griglia: v('--griglia') || '#232b31', asse: v('--asse') || '#7d8a93', tela: v('--tela') || '#0c1013'};
+  temaVisto = {volt: v('--volt') || '#2ec4b6', amp: v('--amp') || '#f2a541', griglia: v('--griglia') || '#232b31', asse: v('--asse') || '#7d8a93', tela: v('--tela') || '#0c1013', testo: v('--txt') || '#e9edf0'};
   return temaVisto;
 }
 
@@ -2676,6 +2707,247 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.__
 </script>
 <script>
 /* =====================================================================
+   IL GRAFICO DI UNA PROVA: una scarica con l'EBC mentre va, oppure una carica o una scarica salvata nel registro.
+   In alto i volt, grandi. Sotto, in una striscia, gli ampere: stesso tempo, ma ognuno con la sua scala, così le due
+   linee non si confondono. Sotto ogni tacca ci sono il tempo e i mAh passati fino a lì.
+   Toccando si legge un punto; la tabella «Numeri della curva» dice le stesse cose in cifre.
+
+   La prova da disegnare è p:
+     punti     [[secondi dall'inizio, volt, ampere, mAh], …] in ordine di tempo (mAh null = non li so)
+     t0        l'ora d'inizio, in millisecondi
+     titolo    la riga sopra il grafico, quando non si tocca niente
+     carica    true = carica, false = scarica
+     viva      true = in corso: a destra lascio posto per quello che deve ancora succedere
+     vPrima    i volt a riposo, un attimo prima di partire (null = non li so)
+     vFino     la riga tratteggiata dei volt: lo stacco di una scarica, i volt impostati di una carica
+     aFine     la riga tratteggiata degli ampere: sotto quella la carica è finita
+     celle     quante in serie: da 2 in su, a destra si leggono anche i volt per cella
+     altra     una prova vecchia per confronto, in grigio: {nome, punti}
+     finestra  quanti secondi mostrare, gli ultimi. 0 = tutta la prova
+   ===================================================================== */
+
+const TACCHE_S = [10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 21600, 43200, 86400];      // quanto tempo può stare fra due tacche
+const LARGO_MIN = [5, 10, 15, 20, 30, 45, 60, 90, 120, 150, 180, 240, 300, 360, 480, 600, 720, 960, 1200, 1440, 2160, 2880];   // quanti minuti è largo il grafico di una prova in corso
+
+const oraMinuti = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const voltTesto = v => v.toFixed(v >= 10 ? 2 : 3);
+const tempoCorto = s => !s ? '0' : s < 60 ? s + ' s' : s < 3600 ? Math.floor(s / 60) + ' min' + (s % 60 ? ' ' + s % 60 : '') : Math.floor(s / 3600) + ' h' + (s % 3600 ? ' ' + String(Math.round(s % 3600 / 60)).padStart(2, '0') : '');
+const decimali = x => { for (let d = 0; d < 3; d++) if (Math.abs(x * 10 ** d - Math.round(x * 10 ** d)) < 1e-6) return d; return 3; };
+
+// Dove l'app non ha misurato: due punti molto più lontani fra loro dei loro vicini. Ritorna i k: il buco è fra il punto k e il k + 1.
+function buchiDi(punti) {
+  const d = punti.slice(1).map((p, k) => p[0] - punti[k][0]), mezzo = v => v.length ? v.sort((x, y) => x - y)[v.length >> 1] : 0;
+  return new Set([...d.keys()].filter(k => d[k] > Math.max(10, 3 * mezzo(d.slice(Math.max(0, k - 5), k)), 3 * mezzo(d.slice(k + 1, k + 6)))));
+}
+
+// Le curve salvate prima della 15.5 non dicono i mAh di ogni punto: li ricavo da ampere e tempo, facendoli tornare col totale della voce.
+// Se non tornano (per esempio c'è un buco) non li scrivo.
+function coiMah(punti, totale) {
+  let q = 0;
+  if (!punti.length || punti[0].length > 3) return punti;
+  const somme = punti.map((p, k) => { if (k) q += (p[2] + punti[k - 1][2]) / 2 * (p[0] - punti[k - 1][0]) / 3.6; return q; });
+  const torna = q > 0 && Math.abs(q - totale) <= 0.1 * totale;
+  return punti.map((p, k) => [p[0], p[1], p[2], torna ? somme[k] * totale / q : null]);
+}
+
+// Com'era la prova al secondo s: fra due punti prendo la via di mezzo. null = fuori dalla prova, oppure in un buco.
+function puntoA(punti, s, buchi) {
+  let a = 0, b = punti.length - 1;
+  if (b < 1 || s < punti[0][0] || s > punti[b][0]) return null;
+  while (b - a > 1) { const m = (a + b) >> 1; if (punti[m][0] <= s) a = m; else b = m; }
+  const p = punti[a], q = punti[b], f = q[0] > p[0] ? (s - p[0]) / (q[0] - p[0]) : 0;
+  if (buchi.has(a) && f > 0 && f < 1) return null;
+  return [s, ...[1, 2, 3].map(i => p[i] == null || q[i] == null ? null : p[i] + (q[i] - p[i]) * f)];
+}
+
+/* Disegna p nella tela cv. mirino = il secondo che si sta leggendo (null = nessuno).
+   Ritorna com'è la scala, per sapere dove si tocca, e il punto letto. null = la tela non si vede: la disegno quando si apre. */
+function graficoProva(cv, p, mirino, vuoto) {
+  const w = cv.clientWidth, h = cv.clientHeight, dpr = window.devicePixelRatio || 1;
+  if (!w || !h) return null;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const g = cv.getContext('2d'), K = tema(), font = getComputedStyle(document.body).fontFamily || 'system-ui';
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.lineJoin = g.lineCap = 'round';
+  const riga = (x1, y1, x2, y2, colore, largo = 1, tratti = []) => { g.strokeStyle = colore; g.lineWidth = largo; g.setLineDash(tratti); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]); };
+  const scritta = (t, x, y, lato = 'left', forte = false) => {                       // intorno, un filo del colore di fondo: si legge anche sopra una linea
+    g.font = (forte ? '600 13px ' : '12px ') + font; g.textAlign = lato;
+    g.strokeStyle = K.tela; g.lineWidth = 4; g.strokeText(t, x, y);
+    g.fillStyle = forte ? K.testo : K.asse; g.fillText(t, x, y);
+    return g.measureText(t).width;
+  };
+  const punto = (x, y, colore, dentro) => {
+    g.fillStyle = K.tela; g.beginPath(); g.arc(x, y, 6, 0, 6.3); g.fill();
+    g.fillStyle = colore; g.beginPath(); g.arc(x, y, 4, 0, 6.3); g.fill();
+    if (dentro) { g.fillStyle = K.tela; g.beginPath(); g.arc(x, y, 2, 0, 6.3); g.fill(); }
+  };
+  const L = 46;
+  if (!p || p.punti.length < 2) {
+    for (let i = 0; i <= 4; i++) riga(L, 24 + (h - 48) * i / 4, w - 16, 24 + (h - 48) * i / 4, K.griglia);
+    g.font = '13px ' + font; g.fillStyle = K.asse; g.textAlign = 'left'; g.fillText(vuoto || '', L + 8, h / 2 - 8);
+    return {};
+  }
+
+  // --- quanto spazio: i volt sopra, 26 pixel, gli ampere sotto. In una carica gli ampere contano di più: calano loro, alla fine
+  const celle = p.celle > 1 ? p.celle : 0, sanMah = p.punti.some(q => q[3] != null), R = celle ? 46 : 16, T = 28, B = sanMah ? 38 : 22, pw = w - L - R;
+  const hA = Math.round(p.carica ? 0.32 * (h - T - B) : Math.max(38, Math.min(62, 0.16 * h))), hV = h - T - B - hA - 26, yA = T + hV + 26, fondo = yA + hA;
+
+  // --- il tempo
+  const punti = p.punti, z = punti[punti.length - 1], altra = p.altra && p.altra.punti.length > 1 ? p.altra.punti : null;
+  const stretto = p.finestra > 0 && z[0] > p.finestra, fino = Math.max(z[0], altra ? altra[altra.length - 1][0] : 0, 1);
+  const da = stretto ? z[0] - p.finestra : 0, a = stretto ? z[0] : p.viva ? 60 * (LARGO_MIN.find(m => m * 60 >= fino * 1.04) || fino / 50) : fino;
+  const X = s => L + pw * (s - da) / (a - da), buchi = buchiDi(punti), buchiAltra = altra ? buchiDi(altra) : null;
+  const tacca = TACCHE_S.find(t => pw * t / (a - da) >= 76) || 86400;
+
+  // --- i volt: la scala contiene quello che si vede, e se si vede tutta la prova anche il riposo, lo stacco e la prova di confronto
+  const visti = punti.filter((q, k) => q[0] >= da || punti[k + 1] && punti[k + 1][0] >= da), riposo = !stretto && p.vPrima > 0.5;
+  const volt = visti.map(q => q[1]).concat(riposo ? p.vPrima : [], !stretto && p.vFino > 0 ? p.vFino : [], !stretto && altra ? altra.map(q => q[1]) : []);
+  const vMin = Math.min(...volt), scarto = Math.max(Math.max(...volt) - vMin, 0.05 * (celle || 1));
+  const sopra = riposo && !p.carica ? 28 / hV : 0.08, sotto = riposo && p.carica ? 28 / hV : 0.08, alto = scarto / (1 - sopra - sotto), base = vMin - sotto * alto;
+  const Y = v => T + hV * (1 - (v - base) / alto);
+  // un passo «tondo» per cella è tondo anche per il pacco: 0,1 V per cella sono 0,5 V su cinque
+  const passo = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5].map(x => x * (celle || 1)).find(x => hV * x / alto >= Math.max(19, hV / 10)) || alto;      // al massimo dieci righe
+  for (let k = Math.ceil(base / passo - 1e-9); k * passo <= base + alto + 1e-9; k++) {
+    const y = Y(k * passo);
+    riga(L, y, L + pw, y, K.griglia);
+    scritta((k * passo).toFixed(decimali(passo)), L - 8, y + 4, 'right');
+    if (celle) scritta((k * passo / celle).toFixed(Math.max(1, decimali(passo / celle))), L + pw + 8, y + 4);
+  }
+
+  // --- gli ampere, sempre da zero
+  const aMax = 1.18 * Math.max(0.02, p.aFine || 0, ...visti.map(q => q[2])), YA = x => yA + hA * (1 - x / aMax);
+  const passoA = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10].find(x => hA * x / aMax >= 20) || 10;
+  for (let k = 0; k * passoA <= aMax; k++) { riga(L, YA(k * passoA), L + pw, YA(k * passoA), K.griglia); scritta((k * passoA).toFixed(k ? decimali(passoA) : 0), L - 8, YA(k * passoA) + 4, 'right'); }
+
+  // --- le tacche del tempo, coi mAh
+  if (sanMah) scritta('mAh', L - 18, fondo + 32, 'right');
+  for (let s = Math.ceil(da / tacca - 1e-9) * tacca; s <= a + 1e-6; s += tacca) {
+    const x = X(s), q = puntoA(punti, Math.max(s, punti[0][0]), buchi), lato = x > w - 24 ? 'right' : 'center', dove = lato === 'right' ? w - 4 : x;
+    riga(x, T, x, T + hV, K.griglia); riga(x, yA, x, fondo, K.griglia);
+    scritta(tempoCorto(s), dove, fondo + 16, lato);
+    if (sanMah && q && q[3] != null) scritta(String(Math.round(q[3])), dove, fondo + 32, lato);
+  }
+
+  // --- chi è chi
+  const chi = (x, y, colore, nome) => { riga(x, y - 4, x + 14, y - 4, colore, 2.5); return x + 20 + scritta(nome, x + 20, y) + 18; };
+  const dopo = chi(L, T - 11, K.volt, 'volt');
+  if (altra) chi(dopo, T - 11, K.asse, dopo + 20 + g.measureText(p.altra.nome).width < w - (celle ? 70 : 10) ? p.altra.nome : p.altra.nome.split(',')[0]);
+  if (celle) scritta('per cella', w - 6, T - 11, 'right');
+  chi(L, yA - 8, K.amp, 'ampere');
+
+  // --- le curve, senza uscire dai riquadri
+  const xz = X(z[0]), buiX = [...buchi].map(k => [Math.max(L, X(punti[k][0])), Math.min(L + pw, X(punti[k + 1][0]))]).filter(([x1, x2]) => x2 > x1);
+  g.save(); g.beginPath(); g.rect(L - 1, T - 1, pw + 2, fondo - T + 2); g.clip();
+  g.fillStyle = K.griglia; buiX.forEach(([x1, x2]) => { g.fillRect(x1, T, x2 - x1, hV); g.fillRect(x1, yA, x2 - x1, hA); });
+  const linea = (lista, rotta, i, y, colore) => {
+    let nuova = true;
+    g.beginPath();
+    lista.forEach((q, k) => { g[nuova ? 'moveTo' : 'lineTo'](X(q[0]), y(q[i])); nuova = rotta.has(k); });
+    g.strokeStyle = colore; g.lineWidth = 2; g.stroke();
+  };
+  // la velatura fra la curva e lo stacco è quello che manca alla fine
+  const terra = !p.carica && p.vFino > 0 ? Math.min(T + hV, Math.max(T, Y(p.vFino))) : T + hV;
+  g.globalAlpha = 0.1; g.fillStyle = K.volt;
+  for (let k = 0, k0 = 0; k < punti.length; k++) if (buchi.has(k) || k === punti.length - 1) {
+    g.beginPath(); g.moveTo(X(punti[k0][0]), terra);
+    for (let j = k0; j <= k; j++) g.lineTo(X(punti[j][0]), Math.min(terra, Y(punti[j][1])));
+    g.lineTo(X(punti[k][0]), terra); g.fill(); k0 = k + 1;
+  }
+  g.globalAlpha = 1;
+  const yFino = p.vFino > base && p.vFino < base + alto ? Y(p.vFino) : null, yFine = p.aFine > 0 ? YA(p.aFine) : null;
+  [yFino, yFine].forEach(y => { if (y != null) riga(L, y, L + pw, y, K.asse, 1.5, [6, 4]); });
+  if (altra) { g.globalAlpha = 0.75; linea(altra, buchiAltra, 1, Y, K.asse); g.globalAlpha = 1; }
+  linea(punti, buchi, 1, Y, K.volt); linea(punti, buchi, 2, YA, K.amp);
+  g.restore();
+  if (riposo) punto(L, Y(p.vPrima), K.volt, true);
+  punto(xz, Y(z[1]), K.volt); punto(xz, YA(z[2]), K.amp);
+
+  // --- le scritte sulla curva: ognuna prova più posti e prende il primo dove non ne copre un'altra. Se non ce n'è, non la metto
+  const prese = [], metti = (testo, posti, su, giu, forte) => {
+    g.font = (forte ? '600 13px ' : '12px ') + font;
+    const l = g.measureText(testo).width;
+    for (const [x, y, lato] of posti) {
+      const x0 = lato === 'right' ? x - l : lato === 'center' ? x - l / 2 : x, q = [x0 - 3, x0 + l + 3, y - 12, y + 4];
+      if (x0 < L || x0 + l > L + pw || y - 10 < su || y + 3 > giu || prese.some(o => q[0] < o[1] && o[0] < q[1] && q[2] < o[3] && o[2] < q[3])) continue;
+      prese.push(q); scritta(testo, x, y, lato, forte); return;
+    }
+  };
+  const vicino = punti.filter(q => X(q[0]) >= xz - 70).map(q => Y(q[1])), destra = L + pw - 8, yz = Y(z[1]);
+  metti(voltTesto(z[1]) + ' V', [[xz + 11, yz + 5, 'left'], [xz - 6, Math.min(...vicino) - 10, 'right'], [xz - 6, Math.max(...vicino) + 22, 'right'], [xz + 11, yz + 5 - 12, 'left']], T - 6, T + hV, true);      // il valore di adesso
+  if (riposo) metti('a riposo ' + voltTesto(p.vPrima) + ' V', (p.carica ? [18, -9] : [-9, 18]).map(d => [L + 9, Y(p.vPrima) + d, 'left']), T - 6, T + hV);
+  const accanto = y => [[L + 8, y - 6, 'left'], [destra, y - 6, 'right'], [L + 8, y + 16, 'left'], [destra, y + 16, 'right']];
+  if (yFino != null) metti((p.carica ? 'arrivo ' : 'stacco ') + p.vFino.toFixed(2) + ' V', accanto(yFino), T - 2, T + hV);
+  if (yFine != null) metti('fine carica ' + p.aFine.toFixed(2) + ' A', accanto(yFine), yA, fondo);
+  buiX.forEach(([x1, x2]) => (x2 - x1 > 90 ? ['non misurato'] : x2 - x1 > 64 ? ['non', 'misurato'] : []).forEach((t, i) => metti(t, [0.5, 0.3, 0.7].map(f => [(x1 + x2) / 2, T + hV * f + 16 * i, 'center']), T, T + hV)));
+
+  // --- il punto toccato
+  let letto = null;
+  if (mirino != null && mirino >= da - 1e-6 && mirino <= a) {
+    const s = Math.max(punti[0][0], Math.min(mirino, altra && !stretto ? fino : z[0])), q = puntoA(punti, s, buchi), r = altra ? puntoA(altra, Math.max(s, altra[0][0]), buchiAltra) : null;
+    riga(X(s), T, X(s), T + hV, K.testo); riga(X(s), yA, X(s), fondo, K.testo);
+    if (r) punto(X(s), Y(r[1]), K.asse);
+    if (q) { punto(X(s), Y(q[1]), K.volt); punto(X(s), YA(q[2]), K.amp); }
+    letto = {s, q, r};
+  }
+  return {da, a, L, pw, letto};
+}
+
+// Il punto toccato, in parole.
+function leggiPunto(p, {s, q, r}) {
+  const quando = hhmmss(s * 1000) + (p.t0 ? ' (' + oraMinuti(p.t0 + s * 1000) + ')' : ''), ultimo = p.punti[p.punti.length - 1][0];
+  const allora = r ? p.altra.nome.split(',')[0] + ' ' + voltTesto(r[1]) : '';
+  if (!q) return [quando, s > ultimo ? '' : 'qui l\'app non ha misurato', allora && allora + ' V'].filter(Boolean).join(' · ');
+  return [quando, voltTesto(q[1]) + ' V' + (allora && ' (' + allora + ')'), p.celle > 1 ? (q[1] / p.celle).toFixed(3) + ' per cella' : '', q[2].toFixed(3) + ' A', allora ? '' : (q[1] * q[2]).toFixed(1) + ' W',
+    q[3] != null ? Math.round(q[3]) + ' mAh' : ''].filter(Boolean).join(' · ');
+}
+
+// Gli stessi numeri in cifre: una riga per ogni tacca, al massimo una dozzina.
+function tabellaProva(p) {
+  const t = el('table', 'tab'), punti = p.punti, buchi = buchiDi(punti), da = punti[0][0], z = punti[punti.length - 1][0], altra = p.altra && p.altra.punti.length > 1 ? p.altra.punti : null, buchiAltra = altra ? buchiDi(altra) : null;
+  const passo = TACCHE_S.find(x => (z - da) / x <= 11) || 86400, celle = p.celle > 1 ? p.celle : 0, sanMah = punti.some(q => q[3] != null);
+  const fila = (voci, tag = 'td') => { const r = el('tr'); voci.forEach(v => { if (v !== undefined) r.appendChild(el(tag, '', v)); }); t.appendChild(r); };
+  fila(['tempo', 'ora', 'volt', celle ? 'per cella' : undefined, 'ampere', sanMah ? 'mAh' : undefined, altra ? p.altra.nome : undefined], 'th');
+  if (p.vPrima > 0.5 && da < 5) fila(['a riposo', p.t0 ? oraMinuti(p.t0) : '', voltTesto(p.vPrima), celle ? (p.vPrima / celle).toFixed(3) : undefined, '0', sanMah ? '0' : undefined, altra ? '' : undefined]);
+  const quando = [];
+  for (let s = Math.ceil(da / passo) * passo; s < z; s += passo) if (s > da && z - s > passo / 5) quando.push(s);
+  [...(da < passo / 5 ? [da] : []), ...quando, z].forEach(s => {
+    const q = puntoA(punti, s, buchi), r = altra ? puntoA(altra, Math.max(s, altra[0][0]), buchiAltra) : null;
+    fila([hhmmss(s * 1000), p.t0 ? oraMinuti(p.t0 + s * 1000) : '', q ? voltTesto(q[1]) : 'non misurato', celle ? (q ? (q[1] / celle).toFixed(3) : '') : undefined, q ? q[2].toFixed(3) : '', sanMah ? (q && q[3] != null ? String(Math.round(q[3])) : '') : undefined, altra ? (r ? voltTesto(r[1]) : '') : undefined]);
+  });
+  return t;
+}
+
+// Il grafico intero: la riga che si legge, la tela da toccare, la tabella. dati() dà la prova com'è in quel momento, oppure null.
+function riquadroProva(dati, vuoto) {
+  const r = {sopra: el('div', 'lettura'), cv: el('canvas'), sotto: el('details')}, corpo = el('div'), togli = () => { mirino = null; r.disegna(); };
+  let mirino = null, scala = null, timer = null;
+  r.sotto.append(el('summary', '', 'Numeri della curva'), corpo);
+  r.cv.style.touchAction = 'pan-y'; r.cv.setAttribute('role', 'img');                 // in verticale si scorre la pagina, di lato si legge la curva
+  r.disegna = () => {
+    const p = dati(), s = graficoProva(r.cv, p, mirino, vuoto);
+    if (!s) return;
+    scala = s;
+    r.sopra.hidden = r.sotto.hidden = !p;
+    if (!p) return;
+    r.sopra.textContent = s.letto ? leggiPunto(p, s.letto) : p.titolo;
+    r.sopra.classList.toggle('punto', !!s.letto);
+    r.cv.setAttribute('aria-label', 'Grafico: volt e ampere nel tempo. I numeri sono nella tabella qui sotto.');
+    if (r.sotto.open) corpo.replaceChildren(tabellaProva(p));
+  };
+  const tocca = e => {
+    if (!scala || !scala.pw) return;
+    mirino = Math.min(scala.a, Math.max(scala.da, scala.da + (e.offsetX - scala.L) / scala.pw * (scala.a - scala.da)));
+    clearTimeout(timer); timer = setTimeout(togli, 12000);                             // poi torna la riga di prima
+    r.disegna();
+  };
+  r.cv.addEventListener('pointerdown', tocca);
+  r.cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) tocca(e); });
+  r.cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { clearTimeout(timer); togli(); } });
+  r.sotto.addEventListener('toggle', r.disegna);
+  new ResizeObserver(r.disegna).observe(r.cv);                                         // quando compare, e quando si gira il tablet
+  return r;
+}
+
+/* =====================================================================
    REGISTRO BATTERIE · CLAUDE · FOGLIO GOOGLE
    Questo pezzo non manda mai comandi all'alimentatore. Legge le misure
    della pagina, le salva per batteria e, se la persona lo vuole, le fa
@@ -3038,9 +3310,8 @@ function aumenti(seg, campo) {
 function bucoDaCurva(c) {
   const b = {s: 0, lo: 0, hi: 0};
   if (!Array.isArray(c) || c.length < 8) return b;
-  const d = c.slice(1).map((p, k) => p[0] - c[k][0]), mezzo = v => v.length ? v.sort((x, y) => x - y)[v.length >> 1] : 0;
-  d.forEach((x, k) => {
-    if (!(x > Math.max(10, 3 * mezzo(d.slice(Math.max(0, k - 5), k)), 3 * mezzo(d.slice(k + 1, k + 6))))) return;
+  buchiDi(c).forEach(k => {
+    const x = c[k + 1][0] - c[k][0];
     b.s += x; b.lo += Math.max(0, Math.min(c[k][2], c[k + 1][2])) * x / 3.6; b.hi += Math.max(0, c[k][2], c[k + 1][2]) * x / 3.6;
   });
   return b;
@@ -3408,22 +3679,25 @@ $('nSalva').onclick = async () => {
 
 function riga(dl, nome, valore) { if (valore == null || valore === '') return; dl.append(el('dt', '', nome), el('dd', '', String(valore))); }
 
-function disegnaCurva(cv, curva) {
-  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 300, h = cv.clientHeight || 140;
-  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-  if (!curva || curva.length < 2) return;
-  const tMax = curva[curva.length - 1][0] || 1;
-  const vs = curva.map(p => p[1]), as = curva.map(p => p[2]);
-  const v0 = Math.min(...vs), v1 = Math.max(...vs), a1 = Math.max(...as, 0.05);
-  const L = 6, R = 6, T = 8, B = 8, pw = w - L - R, ph = h - T - B;
-  const traccia = (i, lo, hi, colore) => {
-    g.strokeStyle = colore; g.lineWidth = 2; g.beginPath();
-    curva.forEach((p, k) => { const x = L + pw * p[0] / tMax, y = T + ph * (1 - (p[i] - lo) / ((hi - lo) || 1)); if (k) g.lineTo(x, y); else g.moveTo(x, y); });
-    g.stroke();
-  };
-  traccia(1, v0 - 0.02, v1 + 0.02, tema().volt);
-  traccia(2, 0, a1 * 1.1, tema().amp);
+// La prima scarica completa di questa batteria, con gli stessi ampere e lo stesso stacco, finita prima dell'ora t: è il termine di paragone delle altre.
+function primaProva(codice, a, vs, t) {
+  return eventiDi(codice).filter(e => e.tipo === 'scarica' && e.t < t && !e.parziale && !e.interrotta && e.curva.length > 8 && e.vStacco > 0 && Math.abs(e.vStacco - vs) <= 0.01 * vs &&
+    Math.abs(e.aSet - a) <= 0.05 * a && e.vFine <= 1.03 * e.vStacco).pop() || null;
+}
+const nomePrima = e => 'prima prova, ' + dataOra(e.t).slice(0, 10);
+const puntiDi = e => coiMah(e.curva.filter(q => Array.isArray(q) && q.slice(0, 3).every(Number.isFinite)), e.mah);
+
+// Una voce del registro, come la vuole il grafico.
+function provaDaVoce(e) {
+  const b = reg.batterie.get(e.codice), carica = e.tipo === 'carica', t0 = e.tInizio || e.t - e.durataMs, prima = carica ? null : primaProva(e.codice, e.aSet, e.vStacco, t0);
+  return {punti: puntiDi(e), t0, titolo: 'Tocca il grafico per leggere un punto.', carica, vPrima: e.vPrima, vFino: carica ? e.vSet : e.vStacco, aFine: carica ? e.fineA : null,
+    celle: b && tipoDi(b) ? serieDi(b) : 0, altra: prima ? {nome: nomePrima(prima), punti: puntiDi(prima)} : null, finestra: 0, viva: false};
+}
+function mettiGrafico(box, e) {
+  const p = provaDaVoce(e);
+  if (p.punti.length < 2) return;
+  const r = riquadroProva(() => p);
+  box.append(r.sopra, r.cv, r.sotto);
 }
 
 function disegnaEvento(e) {
@@ -3442,18 +3716,17 @@ function disegnaEvento(e) {
     if (e.motivo) s.push('spenta: ' + e.motivo);
     if (s.length) box.appendChild(el('div', 'hint' + (e.interrotta ? ' wa' : ''), s.join(' · ')));
     if (testoBucoDi(e)) box.appendChild(el('div', 'hint wa', 'L\'app non ha visto tutto: ' + testoBucoDi(e) + '. I mAh veri sono di più di quelli scritti.'));
-    const cv = el('canvas'); box.appendChild(cv);
-    requestAnimationFrame(() => disegnaCurva(cv, e.curva));
+    mettiGrafico(box, e);
   } else if (e.tipo === 'scarica') {
     box.appendChild(el('div', 'num', testoScarica(e, true)));
     let s = [];
     if (e.aSet != null && e.vStacco != null) s.push('impostati ' + e.aSet.toFixed(2) + ' A · stacco ' + e.vStacco.toFixed(2) + ' V' + (e.minuti ? ' · max ' + e.minuti + ' min' : ''));
     if (Number.isFinite(e.vPrima) && e.vPrima > 0.5) s.push('a riposo prima ' + e.vPrima.toFixed(2) + ' V');
+    if (e.ohm > 0) s.push('resistenza ' + e.ohm.toFixed(2) + ' ohm, contatti compresi');
     if (e.motivo) s.push('fine: ' + e.motivo);
     if (s.length) box.appendChild(el('div', 'hint' + (e.interrotta ? ' wa' : ''), s.join(' · ')));
     if (testoBucoDi(e)) box.appendChild(el('div', 'hint', testoBucoDi(e) + ' dall\'app. I mAh sono giusti lo stesso, li conta l\'EBC; i Wh di quel pezzo sono stimati.'));
-    const cv = el('canvas'); box.appendChild(cv);
-    requestAnimationFrame(() => disegnaCurva(cv, e.curva));
+    mettiGrafico(box, e);
   } else if (e.tipo === 'misura') {
     box.appendChild(el('div', 'num', e.volt.toFixed(3) + ' V' + (e.quando ? ' · ' + e.quando : '')));
     if (e.testo) box.appendChild(el('div', 'testo', e.testo));
@@ -3809,7 +4082,7 @@ async function faiReferto(c) {
   const dati = {carica_appena_finita: {codice: c.codice, volt_inizio_sotto_corrente: c.vInizio, volt_prima_di_accendere: c.vPrima, volt_fine: c.vFine, ampere_fine: c.aFine, mAh_entrati: c.mah, Wh: c.wh,
       minuti_totali: Math.round(c.durataMs / 60000), minuti_corrente_costante: Math.round(c.ccMs / 60000), minuti_tensione_costante: Math.round(c.cvMs / 60000),
       volt_impostati: c.vSet, ampere_impostati: c.aSet, fine_sotto_ampere: c.fineA, spenta_da: c.motivo, secondi_non_misurati: c.bucoS, mAh_mancanti_da_a: c.mahMancanti || undefined,
-      curva_secondi_volt_ampere: curva}, batteria: contestoBatteria(c.codice)};
+      curva_secondi_volt_ampere: curva.map(q => q.slice(0, 3))}, batteria: contestoBatteria(c.codice)};
   const r = await chiediClaude('Scrivi il referto di questa carica appena finita. In sei-dieci righe: cosa è successo, cosa dicono i numeri ' +
     '(confrontali con la capacità nominale, con le cariche precedenti di questa cella e con le altre celle del pacco, se ci sono), se c\'è qualcosa di strano, ' +
     'e qual è il prossimo passo utile per la persona.\n\nDati:\n' + JSON.stringify(dati), null, 6000);
@@ -4517,7 +4790,7 @@ async function scollegaEbc() {
   vegliaGiu();
   ebcBadge('non collegato', 'b-idle'); ebcTestata('non collegato', 'b-idle'); $('ebcIdent').textContent = 'Scollegato.'; $('ebcMeas').classList.add('vecchi');
   evento('EBC: scollegato', '');
-  ebcPulsanti();
+  ebcPulsanti(); if (!$('vistaEbc').hidden) disegnaEbc();
 }
 
 function ebcPerso(perche) {
@@ -4537,11 +4810,11 @@ function ebcPerso(perche) {
   }
   ebcBadge('non collegato', 'b-idle'); $('ebcMeas').classList.add('vecchi');
   if (eraAttivo) ebcTestata('cavo staccato', 'b-off'); else ebcTestata('non collegato', 'b-idle');
-  ebcPulsanti();
+  ebcPulsanti(); if (!$('vistaEbc').hidden) disegnaEbc();
 }
 
 function ebcPulsanti() {
-  $('ebcConn').disabled = ebc.aperto;
+  $('ebcConn').disabled = $('ebcCavi').hidden = ebc.aperto;       // collegato: il consiglio sui cavi non serve più
   $('ebcDisc').disabled = !ebc.aperto;
   $('ebcFerma').disabled = !ebc.aperto;
   $('ebcAvvia').disabled = !ebc.aperto || ebcAttivo();
@@ -4577,6 +4850,7 @@ function suMessaggio(r) {
       ['vStacco', 'aSet', 'minuti', 'vSet', 'aFine', 'wSet'].forEach(k => { if (r[k] != null && (s[k] == null || s.fonte !== 'tablet')) s[k] = r[k]; });
       if (s.tUlt && ora - s.tUlt > 10000) evento('EBC: per ' + durataTesto(ora - s.tUlt) + ' l\'app non ha guardato. I mAh li ha contati l\'EBC: sono giusti', 'wa');
       EBC.conti.segna(s, r, ora);
+      if (s.ohm === undefined && ora - s.tInizio >= 10000) s.ohm = ohmDi(s, r, ora);
       if (!z || ora - z.t >= 1000) c.push({t: ora, v: r.v, a: r.a, mah: r.mah});
       else z.mah = r.mah;
     } else {
@@ -4601,6 +4875,11 @@ function suMessaggio(r) {
     if (no) { allarmeSu('ebcLimite', 'Ho fermato l\'EBC. ' + no + (r.modo !== 'CV' && r.vStacco != null ? ' (L\'EBC dice: stacco ' + r.vStacco.toFixed(2) + ' V.)' : '')); fermaEbc('limite della batteria'); }
   }
   mostraEbc();
+}
+
+// La resistenza di batteria, cavi e pinze insieme: di quanto sono scesi i volt dopo 10 secondi di corrente, diviso gli ampere. null = non l'ho potuta misurare.
+function ohmDi(s, r, ora) {
+  return s.modo === 'CC' && s.vPrima > 0.5 && ora - s.tInizio < 20000 && r.a > 0.05 && s.vPrima > r.v ? +((s.vPrima - r.v) / r.a).toFixed(3) : null;
 }
 
 // I limiti della batteria anche per quello che parte dal frontale dell'EBC: il motivo per fermarlo, oppure ''.
@@ -4730,7 +5009,8 @@ function riassumiScarica(s, motivo, opz = {}) {
   const a = c[0], z = c[c.length - 1];
   const e = {tipo: s.modo === 'CV' ? 'carica' : 'scarica', t: z.t, tInizio: Math.round(s.tInizio), durataMs: Math.round(z.t - s.tInizio), vInizio: +a.v.toFixed(3), vFine: +z.v.toFixed(3),
     mah: s.mah, wh: +s.wh.toFixed(3), aSet: s.aSet != null ? s.aSet : null, motivo: String(motivo).slice(0, 300), avvio: s.fonte, bucoS: Math.round(s.bucoS || 0),
-    vPrima: s.vPrima > 0.5 ? +s.vPrima.toFixed(3) : null, curva: sfoltisci(c, 240).map(x => [Math.round((x.t - s.tInizio) / 1000), +x.v.toFixed(3), +x.a.toFixed(3)])};
+    vPrima: s.vPrima > 0.5 ? +s.vPrima.toFixed(3) : null, curva: sfoltisci(c, 240).map(x => [Math.round((x.t - s.tInizio) / 1000), +x.v.toFixed(3), +x.a.toFixed(3), x.mah])};
+  if (s.ohm) e.ohm = s.ohm;
   if (e.tipo === 'scarica') Object.assign(e, {vStacco: s.vStacco != null ? s.vStacco : null, minuti: s.minuti || 0});
   // una carica fatta coi tasti dell'EBC: nel registro è una carica come le altre
   else Object.assign(e, {conEbc: true, vSet: s.vSet != null ? s.vSet : null, fineA: s.aFine || null, ccMs: s.ccMs, cvMs: s.cvMs, aInizio: +a.a.toFixed(3), aFine: +z.a.toFixed(3), mahMancanti: null});
@@ -4887,7 +5167,8 @@ async function confermaScarica() {
   if (!ebcAttivo()) { ebcEsito('Ho mandato l\'avvio ma l\'EBC non risulta partito. Guarda il suo schermo.', 'er'); return; }
   if (ebc.sess && ebc.sess.aperta) { ebc.sess.fonte = 'tablet'; ebc.sess.aSet = p.a; ebc.sess.vStacco = p.vs; ebc.sess.minuti = p.min; salvaScarica(); }
   ebcEsito('Scarica partita, controllato sull\'EBC.', 'ok');
-  ebcPulsanti();
+  ebcPulsanti(); disegnaEbc();
+  $(matchMedia('(min-width:980px)').matches ? 'ebcAndamento' : 'ebcMisure').scrollIntoView({block: 'start', behavior: 'smooth'});     // adesso conta la curva
 }
 
 // FERMA manda solo l'arresto, poi controlla. Se non si ferma, lo riprova e poi suona.
@@ -4954,6 +5235,14 @@ function mostraEbc() {
   $('ebcBuco').hidden = !buco;
   $('ebcBuco').textContent = buco ? buco + ' dall\'app: i mAh sono giusti lo stesso, li conta l\'EBC. I Wh di quel pezzo sono stimati.' : '';
   $('ebcTempo').textContent = s ? hhmmss((s.aperta ? Date.now() : z) - s.tInizio) : '00:00:00';
+  $('ebcPiu').hidden = !s;
+  if (s) {
+    const n = celleDi(s.codice);
+    $('ebcCelQui').hidden = n < 2; $('ebcCel').textContent = n > 1 ? (r.v / n).toFixed(3) : '';
+    $('ebcOhm').textContent = s.ohm ? s.ohm.toFixed(2) : '--';
+    $('ebcEntro').textContent = !s.aperta ? oraMinuti(z) : s.minuti > 0 ? oraMinuti(s.tInizio + s.minuti * 60000) : '--:--';
+    $('ebcEntroL').textContent = !s.aperta ? (s === ebc.sospesa ? 'vista fino alle' : 'finita alle') : s.minuti > 0 ? 'finisce entro le' : 'nessun tempo massimo';
+  }
   const nomi = {CC: 'scarica', CP: 'scarica a potenza', CV: 'CARICA'};
   if (r.stato === 'attivo') ebcBadge(nomi[r.modo] + ' in corso', r.modo === 'CV' ? 'b-bad' : 'b-on');
   else if (r.stato === 'finito') ebcBadge(nomi[r.modo] + ' finita', 'b-idle');
@@ -4961,12 +5250,63 @@ function mostraEbc() {
   ebcPulsanti();
 }
 
+/* ---------- il grafico (lo disegna grafico.js) ---------- */
+
+let ebcFinestra = [600, 3600].find(x => x === carica('kiprim3.ebcFinestra', 0)) || 0;       // quanti secondi mostrare; 0 = tutta la prova
+const celleDi = codice => { const b = reg.batterie.get(codice); return b && tipoDi(b) ? serieDi(b) : 0; };
+
+// Cosa mostrare: la prova in corso o appena finita, quella lasciata a metà, altrimenti l'ultima scarica salvata della batteria scelta.
+function provaEbc() {
+  const s = [ebc.sess, ebc.sospesa].find(x => x && x.campioni.length > 1);
+  if (!s) {
+    const e = eventiDi($('ebcCella').value).find(e => e.tipo === 'scarica');
+    return e ? Object.assign(provaDaVoce(e), {finestra: ebcFinestra, titolo: 'Ultima scarica di ' + e.codice + ', ' + dataOra(e.t) + ': ' + e.mah.toFixed(0) + ' mAh.'}) : null;
+  }
+  const carica = s.modo === 'CV', c = s.campioni, z = c[c.length - 1], prima = carica || !s.codice ? null : primaProva(s.codice, s.aSet, s.vStacco, s.tInizio);
+  const da = ebcFinestra && z.t - s.tInizio > ebcFinestra * 1000 ? Math.max(0, c.findIndex(x => x.t >= z.t - ebcFinestra * 1000) - 1) : 0;
+  const come = [s.wSet ? s.wSet + ' W' : s.aSet != null ? s.aSet.toFixed(2) + ' A' : '', carica ? (s.vSet ? 'fino a ' + s.vSet.toFixed(2) + ' V' : '') : s.vStacco ? 'stacco ' + s.vStacco.toFixed(2) + ' V' : ''].filter(Boolean).join(', ');
+  return {punti: sfoltisci(c.slice(da), 700).map(x => [Math.max(0, x.t - s.tInizio) / 1000, x.v, x.a, x.mah]), t0: s.tInizio, carica, viva: s.aperta, finestra: ebcFinestra,
+    titolo: (s.codice || 'Nessuna batteria scelta') + ' · ' + come + ' · dalle ' + oraMinuti(s.tInizio) + (s.aperta ? '. Tocca la curva per leggere un punto.' : (s === ebc.sospesa ? ', vista fino alle ' : ' alle ') + oraMinuti(z.t)),
+    vPrima: s.vPrima, vFino: carica ? s.vSet : s.vStacco, aFine: carica ? s.aFine : null, celle: celleDi(s.codice), altra: prima ? {nome: nomePrima(prima), punti: puntiDi(prima)} : null};
+}
+const ebcGrafico = riquadroProva(provaEbc, 'La curva compare qui appena parte una scarica.');
+ebcGrafico.cv.id = 'ebcCurva';
+$('ebcCurvaQui').append(ebcGrafico.sopra, ebcGrafico.cv, ebcGrafico.sotto);
+
+// Cosa aspettarsi dalla scarica in corso: quando si ferma, e com'era andata la prima volta.
+function attesaEbc() {
+  const s = ebc.sess, r = ebc.ultimo;
+  if (!s || !s.aperta || !r || s.modo !== 'CC' || !s.vStacco) return '';
+  const b = reg.batterie.get(s.codice), resto = b && b.capMah ? b.capMah - s.mah : 0, e = primaProva(s.codice, s.aSet, s.vStacco, s.tInizio), ora = Date.now();
+  let t = 'Si ferma da sola a ' + s.vStacco.toFixed(2) + ' V' + (s.minuti ? ', o al più tardi alle ' + oraMinuti(s.tInizio + s.minuti * 60000) + ' (tempo massimo)' : '') + '.';
+  if (resto > 0 && r.a > 0.01) t += ' Per dare tutti i ' + b.capMah + ' mAh dell\'etichetta arriverebbe alle ' + oraMinuti(ora + resto / r.a * 3600) + ': di solito finisce un po\' prima, perché allo stacco dentro resta ancora qualcosa.';
+  if (e) {
+    const p = puntiDi(e), q = puntoA(p, (ora - s.tInizio) / 1000, buchiDi(p));
+    t += ' La prima prova aveva dato ' + e.mah.toFixed(0) + ' mAh in ' + durataTesto(e.durataMs) + (q ? ': a questo punto era a ' + voltTesto(q[1]) + ' V, adesso ' + voltTesto(r.v) + ' V.' : '.');
+  }
+  return t;
+}
+
+// «Ingrandisci»: la curva prende tutto lo schermo, tranne la barra coi tasti FERMA e SPEGNI.
+// Il tasto Indietro di Android la rimpicciolisce: senza questo chiuderebbe l'app nel mezzo di una prova.
+function ebcIngrandisci(si) { $('ebcAndamento').classList.toggle('grande', si); $('ebcGrande').textContent = si ? 'Riduci' : 'Ingrandisci'; }
+$('ebcGrande').onclick = () => {
+  if ($('ebcAndamento').classList.contains('grande')) history.back(); else { history.pushState('grande', ''); ebcIngrandisci(true); }
+};
+window.addEventListener('popstate', () => ebcIngrandisci(false));
+
 function disegnaEbc() {
   mostraEbc();
-  const s = ebc.sess, cv = $('ebcCurva');
-  if (!s || s.campioni.length < 2) { const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); return; }
-  disegnaCurva(cv, sfoltisci(s.campioni, 400).map(x => [(x.t - s.tInizio) / 1000, x.v, x.a]));
+  $('vistaEbc').classList.toggle('prova', !!(ebc.sess || ebc.sospesa));
+  ebcGrafico.disegna();
+  const t = attesaEbc();
+  $('ebcAttesa').textContent = t; $('ebcAttesa').hidden = !t;
 }
+document.querySelectorAll('#ebcFinestre button').forEach(b => {
+  const segna = () => document.querySelectorAll('#ebcFinestre button').forEach(x => x.classList.toggle('sel', Number(x.dataset.s) === ebcFinestra));
+  b.onclick = () => { ebcFinestra = Number(b.dataset.s); salva('kiprim3.ebcFinestra', ebcFinestra); segna(); ebcGrafico.disegna(); };
+  segna();
+});
 
 /* ---------- tasti ---------- */
 
