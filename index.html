@@ -323,9 +323,9 @@
   <div class="logo"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M36 4 L14 36 h14 l-5 24 L50 26 H35 z" fill="currentColor"/></svg></div>
   <div>
     <h1>Telecomando Kiprim DC310S</h1>
-    <div class="sub">Versione 15.1</div>
+    <div class="sub">Versione 15.2</div>
   </div>
-  <span id="state" class="badge b-off">non collegato</span>
+  <span id="state" class="badge b-off">Kiprim: non collegato</span>
 </header>
 
 <nav class="seg viste" id="viste">
@@ -1412,7 +1412,7 @@ function disegnaAllarmi() {
 
 /* ---------- piccole funzioni ---------- */
 
-function badge(txt, cls) { const el = $('state'); el.textContent = txt; el.className = 'badge ' + cls; }
+function badge(txt, cls) { const el = $('state'); el.textContent = 'Kiprim: ' + txt; el.className = 'badge ' + cls; }
 
 function hhmmss(ms) {
   const t = Math.floor(ms / 1000);
@@ -2528,11 +2528,13 @@ function riassumiCarica(fonte, lista, bucoS) {
   const curva = [];
   for (let k = 0; k < seg.length; k += passo) curva.push([Math.round((seg[k].t - a.t) / 1000), +seg[k].v.toFixed(3), +seg[k].a.toFixed(3)]);
   curva.push([Math.round((z.t - a.t) / 1000), +z.v.toFixed(3), +z.a.toFixed(3)]);
+  // la prima lettura a uscita accesa può arrivare prima che il Kiprim aggiorni la misura (0 V): uso la prima vera
+  const av = seg.find(x => x.v > 0.5) || a;
   const prima = i > 0 && a.t - lista[i - 1].t < 30000 && lista[i - 1].v > 0.5 ? lista[i - 1].v : null;
   const L = limiti();
   return {
     tipo: 'carica', t: z.t, tInizio: a.t, durataMs: z.t - a.t, ccMs, cvMs,
-    vInizio: +a.v.toFixed(3), vFine: +z.v.toFixed(3), aInizio: +a.a.toFixed(3), aFine: +z.a.toFixed(3), vPrima: prima != null ? +prima.toFixed(3) : null,
+    vInizio: +av.v.toFixed(3), vFine: +z.v.toFixed(3), aInizio: +av.a.toFixed(3), aFine: +z.a.toFixed(3), vPrima: prima != null ? +prima.toFixed(3) : null,
     mah: +Math.max(0, z.mah - (a.mah <= z.mah ? a.mah : 0)).toFixed(1), wh: +Math.max(0, z.wh - (a.wh <= z.wh ? a.wh : 0)).toFixed(3),
     vSet: Number.isFinite(app.vSet) ? app.vSet : null, aSet: Number.isFinite(app.aSet) ? app.aSet : null, fineA: L.aMin > 0 ? L.aMin : null,
     motivo: motivoChiaro(fonte).slice(0, 200), bucoS: Math.round(bucoS != null ? bucoS : (sess.sBuco || 0)), curva
@@ -3752,7 +3754,7 @@ function chiediScarica() {
   const blocco = bloccoBanco('ebc');
   if (blocco) return no(blocco);
   const b = ebcBatteria();
-  let t = 'Scarico a ' + a.toFixed(2) + ' A finché la tensione scende a ' + vs.toFixed(2) + ' V' + (min ? ', al massimo per ' + min + ' minuti' : ', senza tempo massimo') + '. Adesso la batteria è a ' + r.v.toFixed(2) + ' V.';
+  let t = 'Scarico a ' + a.toFixed(2) + ' A finché la tensione scende a ' + vs.toFixed(2) + ' V' + (min ? ', al massimo per ' + min + ' minuti' : ', SENZA tempo massimo (si ferma solo allo stacco)') + '. Adesso la batteria è a ' + r.v.toFixed(2) + ' V.';
   if (b && b.chimica === 'li-ion') {
     const n = celleDi(b);
     if (vs < 2.5 * n) return no('Per ' + b.codice + ' (litio, ' + n + (n === 1 ? ' cella' : ' celle') + ') lo stacco non può stare sotto ' + (2.5 * n).toFixed(2) + ' V: si rovina.');
@@ -3761,7 +3763,7 @@ function chiediScarica() {
     if (r.v < 2.5 * n + 0.2) t += ' ATTENZIONE: la batteria è già quasi scarica.';
   }
   if (b && guasta(b)) t += ' ' + b.codice + ' è segnata GUASTA.';
-  if (!b) t += ' Nessuna batteria scelta: la scarica non verrà salvata nel registro.';
+  if (!b) t = 'ATTENZIONE: nessuna batteria scelta in «Cosa c\'è attaccato alle pinze»: la scarica NON verrà salvata nel registro. ' + t;
   if (a * r.v > 60) t += ' Sopra i 60 W l\'EBC scalda: lascia libere le sue feritoie.';
   t += ' Prima di confermare: hai misurato col multimetro la tensione sulle pinze?';
   ebc.proposta = {a, vs, min};

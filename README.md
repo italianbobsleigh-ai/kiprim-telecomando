@@ -25,6 +25,12 @@ L'accensione dell'uscita chiede sempre conferma; SPEGNI ha la precedenza su tutt
 - Celle **guaste**: segnate nella scheda, l'app non accende su di loro né sul pacco che le contiene.
 - Aspetto scelto nelle **Opzioni** («Tutto nero» di partenza). Spunta per lasciar spegnere lo schermo durante la carica (parte spenta).
 
+## Versione 15.2: piccole correzioni dopo la prima scarica vera
+- Provata col vero EBC-A20 (firmware 3.0.8): scarica 1 A per 5 minuti su un pacco Vesco, 83 mAh, salvata nel registro.
+- Carica: i «volt iniziali» sono la prima lettura vera (sopra 0,5 V), non lo 0 che il Kiprim può dare nell'istante in cui si accende l'uscita.
+- Scarica: se non è scelta nessuna batteria, la conferma lo dice per prima cosa (la scarica non va nel registro); senza tempo massimo lo dice chiaro.
+- In testata la scritta dice «Kiprim: …», così nella scheda EBC non confonde.
+
 ## Versione 15: scarica con l'EBC-A20
 - Nuova scheda **«Scarica (EBC)»** per il carico elettronico **ZKETECH EBC-A20**, collegato col suo cavo (chip CH340 dentro il cavo)
   allo stesso tablet del Kiprim, anche insieme tramite un hub USB-C. Sul tablet usa WebUSB, sul computer la porta seriale.

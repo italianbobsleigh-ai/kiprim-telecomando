@@ -12,7 +12,7 @@
     $('btnConn').click(); await aspetta(2500);
     let f = window.__finto;
     const allarmeVecchi = () => visibile('allarme') && /sono vecchi/.test($('allarmeTesto').textContent);
-    vero($('state').textContent === 'collegato' && /5\.00 V · limite 0\.500 A/.test($('veri').textContent), 'collega, legge identità e valori veri');
+    vero($('state').textContent === 'Kiprim: collegato' && /5\.00 V · limite 0\.500 A/.test($('veri').textContent), 'collega, legge identità e valori veri');
     vero(/spenta/.test($('statoUscita').textContent), 'uscita letta come spenta');
     vero(['accesa', 'rifiutata'].includes(app.veglia) && /secondo piano/.test($('vegliaStato').textContent), 'versione 14: collegando parte la veglia in secondo piano (' + app.veglia + ')');
 
@@ -69,7 +69,7 @@
     await aspetta(9000);
     vero(!f.acceso, 'con le misure ferme da più di 10 s e una protezione attiva, la pagina spegne');
     f.guasto.muto = false; await aspetta(8000);
-    vero($('state').textContent === 'collegato' && !$('meas').classList.contains('vecchi'), 'quando l\'apparecchio torna a rispondere, la pagina si riprende da sola');
+    vero($('state').textContent === 'Kiprim: collegato' && !$('meas').classList.contains('vecchi'), 'quando l\'apparecchio torna a rispondere, la pagina si riprende da sola');
 
     // --- novità della versione 4 ---
     document.querySelector('#finestre button[data-s="0"]').click(); await aspetta(300);
@@ -81,7 +81,7 @@
     vero(st && st.p.length > 10, 'la storia del grafico viene salvata da sola ogni minuto (' + (st ? st.p.length : 0) + ' punti)');
     $('btnDisc').click(); await aspetta(1500);
     const nScoll = f.ricevuti.length; await aspetta(2500);
-    vero($('state').textContent === 'non collegato' && f.ricevuti.length === nScoll, 'Scollega: la pagina chiude e non manda più niente');
+    vero($('state').textContent === 'Kiprim: non collegato' && f.ricevuti.length === nScoll, 'Scollega: la pagina chiude e non manda più niente');
     vero(app.veglia === 'spenta' && (!vegliaAudio || vegliaAudio.paused), 'Scollega: la veglia in secondo piano si spegne');
     campioni = [];                                        // come dopo un ricaricamento della pagina
     $('btnConn').click(); await aspetta(2500);

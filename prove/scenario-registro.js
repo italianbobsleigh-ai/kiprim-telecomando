@@ -236,6 +236,12 @@
     vero(reg.eventi.find(e => e.id === 'vecchia1').codice === 'VES-04-C2' && reg.eventi.find(e => e.id === 'nuova1').codice === 'VES-01-C3' && reg.eventi.filter(e => e.id === 'guasta-VES-04-C2-20261215').length === 1,
       'passaggio alla versione 14: la misura del 15/12 va sotto VES-04-C2, quelle del 16/12 restano su VES-01');
 
+    // --- versione 15.2: la prima lettura a uscita accesa può essere 0 V (misura non ancora aggiornata) ---
+    { const t0 = Date.now() - 600000, l = [];
+      for (let k = 0; k < 10; k++) l.push({t: t0 + k * 1000, acceso: true, v: k === 0 ? 0 : 3.8 + k * 0.01, a: k === 0 ? 0 : 1, mah: k * 0.28, wh: k * 0.001, modo: 'CC'});
+      const c = riassumiCarica('prova', l, 0);
+      vero(c && c.vInizio === 3.81 && c.aInizio === 1, 'carica: i volt iniziali sono la prima lettura vera, non lo 0 di prima che il Kiprim aggiorni la misura (' + (c && c.vInizio) + ' V)'); }
+
     // --- rimane dopo un ricaricamento? rileggo dalla memoria grande ---
     const quante = reg.eventi.length;
     reg.batterie.clear(); reg.eventi = []; await caricaRegistro();
