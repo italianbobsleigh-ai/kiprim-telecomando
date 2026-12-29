@@ -191,8 +191,10 @@
     const tr = reg.eventi.find(e => e.tipo === 'carica' && e.parziale);
     vero(tr && tr.codice === 'VES-01-C4' && /collegamento perso/.test(tr.motivo) && /può essere rimasta accesa/.test(tr.motivo) && tr.mah > 1 && caricaAperta && caricaAperta.salvataId === tr.id && /Collegamento perso durante la carica di VES-01-C4/.test($('fineCaricaTesto').textContent),
       'cavo staccato a uscita accesa: nel registro resta la traccia con i dati fino all\'ultima misura');
-    vero(rete.google.length === quanteG + 1 && rete.google[quanteG].righe[0].tipo === 'carica (traccia)', 'nel foglio Google la traccia è scritta come «carica (traccia)»');
-    $('fcNo').click(); scordaCarica();
+    // dalla 15.4 la traccia aspetta: se la carica riprende, nel foglio va solo quella intera (prima ci andavano tutte e due, coi mAh doppi)
+    vero(rete.google.length === quanteG && tr.daMandare && !tr.nelFoglio, 'finché la carica può riprendere, nel foglio Google la traccia non va');
+    $('fcNo').click(); scordaCarica(); await svuotaCoda();
+    vero(rete.google.length === quanteG + 1 && rete.google[quanteG].righe[0].tipo === 'carica (traccia)' && tr.nelFoglio && !tr.daMandare, 'quando è definitiva ci va, scritta come «carica (traccia)»');
 
     // --- l'app era stata chiusa a metà carica: alla riapertura la annota da sola ---
     const T0 = Date.now() - 3 * 3600e3;

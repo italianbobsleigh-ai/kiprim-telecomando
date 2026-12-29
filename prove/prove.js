@@ -6,9 +6,9 @@ const file = process.argv[2] || path.join(__dirname, '..', 'kiprim-telecomando-v
 let sorgente = fs.readFileSync(file, 'utf8');
 if (/\.html$/.test(file)) sorgente = sorgente.match(/<script>\n(\/\* =+\n\s+CUORE[\s\S]*?)<\/script>/)[1];   // prende il cuore dalla pagina vera
 const core = {};
-vm.runInNewContext(sorgente + '\n;Object.assign(esporta, {Linea, Apparecchio, passo, nuovaSessione, pausa});',
+vm.runInNewContext(sorgente + '\n;Object.assign(esporta, {Linea, Apparecchio, passo, nuovaSessione, pausa, riprendiConti});',
   {esporta: core, setTimeout, clearTimeout, TextEncoder, TextDecoder, Date, Promise, Math, Number, console});
-const {Linea, Apparecchio, passo, nuovaSessione, pausa} = core;
+const {Linea, Apparecchio, passo, nuovaSessione, pausa, riprendiConti} = core;
 
 let ok = 0, ko = 0;
 function vero(cond, cosa) { if (cond) { ok++; console.log('  ok   ' + cosa); } else { ko++; console.log('  NO   ' + cosa); } }
@@ -191,6 +191,69 @@ const LIM = {minuti: 0, mah: 0, aMax: 0, aMin: 0, sottoMs: 20000, graziaMs: 6000
     finto.guasto.ritardaProssima = 80;
     const v = dev.impostaTensione(12); await pausa(60); const off = await dev.spegni(), rv = await v;
     vero(off.ok && finto.acceso === false && finto.v === 5 && !rv.ok, 'il comando già pronto a partire non parte più: spenta, 5 V');
+  }
+
+  // Una carica: corrente(k) = gli ampere al secondo k (null = lettura mancata). Ritorna lo spegnimento chiesto, se c'è.
+  const carica = (corrente, secondi, lim, s = nuovaSessione(), t = 1e6) => {
+    for (let k = 0; k <= secondi; k++, t += 1000) {
+      const a = corrente(k), az = passo(s, a === null ? {v: NaN, a: NaN, acceso: null} : {v: 4.15, a, acceso: true}, t, lim).find(x => x.tipo === 'spegni');
+      if (az) return Object.assign({k, s}, az);
+    }
+    return {k: null, s};
+  };
+
+  console.log('19. Fine carica vera, pinza staccata, batteria già piena');
+  { const lim = Object.assign({}, LIM, {aMin: 0.1, armato: true});
+    const piano = carica(k => Math.max(0.02, 1 - k * 0.002), 900, lim);                 // 2 mA in meno ogni secondo
+    vero(piano.interrotta === '' && /\(fine carica\)/.test(piano.motivo) && piano.k >= 470 && piano.k <= 472, 'la corrente cala piano: ' + piano.motivo);
+    const ripida = carica(k => 0.02 + 0.98 * Math.exp(-Math.max(0, k - 100) / 40), 900, lim);     // cella vecchia: si dimezza ogni 28 secondi
+    vero(ripida.interrotta === '', 'cala in fretta, ma piano: resta una fine carica');
+    const colpo = carica(k => k < 200 ? 1 : 0.003, 900, lim);
+    vero(colpo.interrotta === 'colpo' && colpo.k >= 219 && colpo.k <= 221 && /da 1\.00 a 0\.00 A.*NON è finita/.test(colpo.motivo), 'da 1 A a zero in un secondo: ' + colpo.motivo);
+    const presto = carica(k => k < 10 ? 1 : 0, 900, lim);
+    vero(presto.interrotta === 'colpo' && presto.k >= 80, 'pinza staccata nel primo minuto: se lo ricorda fino allo spegnimento');
+    const mai = carica(k => 0.01, 900, lim);
+    vero(mai.interrotta === 'mai' && mai.k === 80, 'corrente mai passata: ' + mai.motivo);
+    const cieca = carica(k => k < 200 ? 1 : k < 209 ? null : 0, 900, Object.assign({}, lim, {ciecoMs: 1e9}));
+    vero(cieca.interrotta === '', 'sparita mentre non misuravo: non lo so, e non accuso le pinze');
+  }
+
+  console.log('20. Il buco dice quanti mAh possono mancare');
+  { const s = nuovaSessione(); let t = 1e6;
+    passo(s, {v: 4, a: 1, acceso: true}, t, LIM); t += 1000; passo(s, {v: 4, a: 1, acceso: true}, t, LIM);
+    t += 1800000; passo(s, {v: 4.15, a: 0.4, acceso: true}, t, LIM);
+    vero(Math.abs(s.persiMin - 200) < 0.5 && Math.abs(s.persiMax - 500) < 0.5 && s.mah < 0.3, 'mezz\'ora fra 1 A e 0,4 A: da ' + Math.round(s.persiMin) + ' a ' + Math.round(s.persiMax) + ' mAh');
+  }
+
+  console.log('21. I limiti contano dall\'accensione');
+  { const lim = Object.assign({}, LIM, {minuti: 10, mah: 300, armato: true}), s = nuovaSessione();
+    Object.assign(s, {mah: 900, msAcceso: 3600000});                                    // contatori rimasti da prima
+    const r = carica(() => 1, 700, lim, s);
+    vero(r.k === 600 && /10 minuti/.test(r.motivo), 'coi contatori già a 900 mAh e un\'ora, spegne dopo 10 minuti di QUESTA accensione (' + r.k + ' s)');
+    const s2 = nuovaSessione(); let t = 1e6, az;
+    passo(s2, {v: 4, a: 1, acceso: true}, t, lim); t += 1000; passo(s2, {v: 4, a: 1, acceso: true}, t, lim);
+    t += 9 * 60000; az = passo(s2, {v: 4, a: 0.9, acceso: true}, t, Object.assign({}, lim, {mah: 100}));
+    vero(az.some(a => a.tipo === 'spegni' && /raggiunti 100 mAh, contando i 150/.test(a.motivo)), 'limite 100 mAh e 9 minuti non visti a 1 A: spegne contando quelli possibili');
+  }
+
+  console.log('22. App chiusa e riaperta: i conti ripartono da dov\'erano');
+  { const s = nuovaSessione(); let t = 1e6;
+    for (let k = 0; k < 600; k++, t += 1000) passo(s, {v: 4, a: 1, acceso: true}, t, LIM);
+    const p = riprendiConti(JSON.parse(JSON.stringify(s)));                               // passa dalla memoria del tablet
+    t += 1200000; passo(p, {v: NaN, a: NaN, acceso: null}, t, LIM);
+    vero(p.ripresa && p.msAcceso === s.msAcceso && p.sBuco === 0, 'finché l\'apparecchio non dice se è acceso, non conto niente');
+    t += 1000; passo(p, {v: 4.1, a: 1, acceso: true}, t, LIM); t += 1000; passo(p, {v: 4.1, a: 1, acceso: true}, t, LIM);
+    vero(Math.abs(p.mah - 166.4 - 0.28) < 0.3 && Math.abs(p.sBuco - 1202) < 2 && Math.abs(p.persiMax - 334) < 2 && Math.abs(p.msAcceso - s.msAcceso - 1203000) < 2000, 'era rimasta accesa: ' + p.mah.toFixed(1) + ' mAh, ' + Math.round(p.sBuco) + ' s non misurati');
+    const q = riprendiConti(JSON.parse(JSON.stringify(s)));
+    passo(q, {v: 0, a: 0, acceso: false}, t, LIM);
+    vero(q.sBuco === 0 && q.msAcceso === s.msAcceso && !q.ripresa, 'era spenta: nessun buco, e il tempo acceso resta quello');
+  }
+
+  console.log('23. La pagina si sveglia e la prima lettura va persa');
+  { const lim = Object.assign({}, LIM, {mah: 5000, armato: true}), s = nuovaSessione(); let t = 1e6, az = [];
+    passo(s, {v: 4, a: 1, acceso: true}, t, lim); t += 1000; passo(s, {v: 4, a: 1, acceso: true}, t, lim);
+    t += 1800000; az = az.concat(passo(s, {v: NaN, a: NaN, acceso: null}, t, lim)); t += 1000; az = az.concat(passo(s, {v: 4, a: 1, acceso: true}, t, lim));
+    vero(!az.some(a => a.tipo === 'spegni') && s.sBuco > 1790, 'non spegne per una lettura persa: riprova, e segna il buco');
   }
 
   console.log('\n' + ok + ' passate, ' + ko + ' fallite');

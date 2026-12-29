@@ -264,8 +264,19 @@ CASI[10] = ['Una scarica giusta non viene fermata (15.3.1)', {}, async (x, vero)
   await page.click('#ebcFerma'); await x.finche(() => !ebcAttivo()); await aspetta(400);
   // il limite però c'è ancora: dal frontale con lo stacco troppo basso
   await x.scrivi('ebcCella', 'MIL-02'); await aspetta(3000);
-  await page.evaluate(() => { Object.assign(__ebcFinto, {vStacco: 9, aSet: 2, minuti: 0, tPartenza: Date.now(), stato: 'attivo'}); });
+  await page.evaluate(() => { __ebcFinto.dalFrontale({vStacco: 9, aSet: 2}); });
   vero(await x.finche(() => __ebcFinto.stato !== 'attivo', 5000) && /sotto 12\.50 V.*L'EBC dice: stacco 9\.00 V/.test(await x.allarmi()), 'partita dal frontale con stacco 9 V: la ferma lo stesso, e dice cosa ha letto');
+}];
+
+CASI[11] = ['Lo stacco lo controlla anche l\'app (15.4)', {}, async (x, vero) => {
+  const {page} = x;
+  await x.collegaEbc(); await x.allePinze(4.15); await page.evaluate(() => { Object.assign(__ebcFinto, {capMah: 3, vVuoto: 2.6}); });
+  await x.scrivi('ebcCella', 'VES-01-C2'); await x.scrivi('ebcSetA', 1); await x.scrivi('ebcSetV', '3.00'); await x.scrivi('ebcSetMin', 0);
+  await x.scarica(); vero(await x.finche(() => __ebcFinto.stato === 'finito', 20000) && !(await x.allarmi()), 'EBC che si ferma da solo allo stacco: l\'app non si mette in mezzo');
+  await aspetta(500); await x.allePinze(4.15); await page.evaluate(() => { Object.assign(__ebcFinto, {capMah: 3, vVuoto: 2.6, sordo: true}); });
+  await x.scarica(); await x.finche(() => ebc.ultimo.v < 2.95, 20000); await aspetta(1000);
+  vero(await x.statoEbc() === 'attivo', 'EBC che tira dritto sotto i 3,00 V: per i primi secondi aspetta');
+  vero(await x.finche(() => __ebcFinto.stato === 'fermo', 6000) && /Doveva fermarsi da solo a 3\.00 V, invece a 2\.\d+ V/.test(await x.allarmi()), 'poi lo ferma l\'app: «' + await x.allarmi() + '»');
 }];
 
 (async () => {
