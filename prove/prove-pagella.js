@@ -1,11 +1,12 @@
 /* La pagella della 16: quello che dice di una batteria deve essere vero, e quando non lo sa deve scriverlo.
    Le scariche vengono da curve-celle.json: modelli pubblici di celle vere (PyBaMM), di cui conosco la capacità esatta.
+   Una è vera: curva-vera-mil02.json, la prima scarica completa fatta col vero EBC-A20.
    Uso:  node prove-pagella.js          tutti i casi, tre alla volta (circa un minuto)
          node prove-pagella.js 3 5      solo il terzo e il quinto
          SEME=9 node prove-pagella.js 11      altre batterie a caso
          REPO=<cartella> node prove-pagella.js     prova un'altra pagina */
 const {apri, aspetta} = require('./banco.js');
-const CURVE = require('./curve-celle.json');
+const CURVE = require('./curve-celle.json'), VERA = require('./curva-vera-mil02.json');
 const CASI = {}, G = 86400000;
 
 // Dentro la pagina, prima di ogni caso.
@@ -67,7 +68,7 @@ CASI[2] = ['Il giudizio alla prima prova, su celle nuove e invecchiate di cui so
     RIPOSO_RESTA.length = 0; RIPOSO_RESTA.push(...tipi); return righe;
   }, [CURVE, leggi, celle]);
   const conta = l => ['buona', 'capire', 'consumata'].map(v => l.filter(q => q.voto === v).length + ' «' + {buona: 'Sembra buona', capire: 'Da capire', consumata: 'Sembra consumata'}[v] + '»').join(', '), chi = l => ': NO ' + l.slice(0, 6).map(q => q.nome + ' ' + Math.round(100 * q.salute) + '% ' + q.n + ' celle a ' + q.vs + ' V').join('; ');
-  let r = await prove([0.994, 1], [1]);                            // l'EBC di Marco legge lo 0,6% in meno del multimetro
+  let r = await prove([0.994, 1], [1]);                            // l'EBC del banco legge lo 0,6% in meno del multimetro
   const nuove = r.filter(q => q.nuova), finite = r.filter(q => q.salute < 0.8), mezze = r.filter(q => !q.nuova && q.salute >= 0.8);
   vero(r.length === 768 && r.every(q => ['buona', 'capire', 'consumata'].includes(q.voto)), r.length + ' prove, un giudizio per ognuna');
   const b = finite.filter(q => q.voto === 'buona'), c = nuove.filter(q => q.voto === 'consumata');
@@ -200,7 +201,7 @@ CASI[8] = ['Nella scheda «Scarica (EBC)»: compare alla fine, col consiglio di 
   vero(/Sembra buona/.test(await vista()) && !/ricarica MIL-02/.test(await vista()), 'scelta la batteria, si vede la sua ultima pagella');
   vero(await x.scarica(), 'la scarica parte'); await aspetta(600); vero(await vista() === '', 'durante la prova non c\'è: conta la curva');
   vero(await x.finche(() => ebc.sess && !ebc.sess.aperta, 45000), 'arriva allo stacco da sola'); await aspetta(900);
-  const t = await vista(); vero(/^PAGELLA DI MIL-02 \| Consumata/.test(t) && /Adesso ricarica MIL-02: una batteria al litio non va lasciata scarica/.test(t) && /della prima prova/.test(t), 'finita: «' + t.slice(0, 200) + '…»');
+  const t = await vista(); vero(/^PAGELLA DI MIL-02 \| Consumata/.test(t) && /Adesso ricarica MIL-02, se non l'hai già fatto: una batteria al litio non va lasciata scarica/.test(t) && /della prima prova/.test(t), 'finita: «' + t.slice(0, 200) + '…»');
   const posto = await page.evaluate(() => ({su: document.getElementById('ebcPagella').getBoundingClientRect().bottom <= document.getElementById('ebcAndamento').getBoundingClientRect().top, id: reg.eventi.filter(e => e.codice === 'MIL-02' && e.tipo === 'scarica').length}));
   vero(posto.su && posto.id === 2, 'sta sopra la curva');
   await page.fill('#ebcPagella .gradi input', '1'); await aspetta(1500); vero(await page.inputValue('#ebcPagella .gradi input') === '1', 'mentre scrivi i gradi non si cancella, anche se l\'EBC continua a parlare');
@@ -215,13 +216,30 @@ CASI[8] = ['Nella scheda «Scarica (EBC)»: compare alla fine, col consiglio di 
 CASI[14] = ['«Adesso ricarica» solo quando serve', {}, async (x, vero) => {
   const {page} = x; await page.evaluate(async () => { for (const [c, piu] of [['MIL-02', {}], ['PIO-01', {chimica: 'piombo', celleSerie: 6}], ['NIM-01', {chimica: 'NiMH'}], ['VES-04', {celleSerie: 4}]]) await batt(c, piu); await batt('VES-04-C2', {tipo: 'cella', pos: 2, celleSerie: 1, padre: 'VES-04'}); riempiCellaSel(); }); await x.vista('ebc');
   const caso = async (codice, piu) => page.evaluate(async ([codice, piu, c]) => { reg.eventi = []; await salvaEvento(prova(c, {codice, cap: 5000, rc: 0.15, v0: 4.1, piu})); document.getElementById('ebcCella').value = codice; disegnaEbc(); const a = document.querySelector('#ebcPagella .alert'); return [a ? a.textContent : '', document.getElementById('ebcPagella').innerText.replace(/\n+/g, ' | ')]; }, [codice, piu, NCA]);
-  let r = await caso('MIL-02', {}); vero(/^Adesso ricarica MIL-02: una batteria al litio non va lasciata scarica\.$/.test(r[0]), 'arrivata allo stacco: «' + r[0] + '»');
+  let r = await caso('MIL-02', {}); vero(/^Adesso ricarica MIL-02, se non l'hai già fatto: una batteria al litio non va lasciata scarica\.$/.test(r[0]), 'arrivata allo stacco: «' + r[0] + '»');
   r = await caso('MIL-02', {parziale: true}); vero(/^Adesso ricarica/.test(r[0]) && /non ne ho visto la fine/.test(r[1]), 'non ne ho visto la fine, può essere scarica: lo dice');
   r = await caso('MIL-02', {vFine: 19.4, interrotta: 'colpo'}); vero(!r[0] && /Ancora niente/.test(r[1]), 'fermata a 19,40 V, quasi piena: non lo dice');
   r = await caso('PIO-01', {}); vero(/una batteria al piombo non va lasciata scarica/.test(r[0]), 'al piombo dice «al piombo»'); r = await caso('NIM-01', {}); vero(!r[0], 'una NiMH non ha fretta');
   r = await caso('VES-04', {}); const prima = r[0];
   const g = await page.evaluate(async () => { const c = reg.batterie.get('VES-04-C2'); metteGuasta(c, {perche: 'rotta'}); await salvaBatteria(c); disegnaEbc(); return [!!document.querySelector('#ebcPagella .alert'), document.getElementById('ebcPagella').innerText.replace(/\n+/g, ' | '), voto('VES-04'), pagellaBreve('VES-04')]; });
   vero(/^Adesso ricarica VES-04/.test(prima) && !g[0] && g[2] === 'guasta' && g[3] === '' && /c'è una cella segnata come GUASTA \(VES-04-C2\): la batteria intera non va caricata/.test(g[1]) && !/senza pensieri/.test(g[1]), 'con una cella guasta dentro non fa ricaricare il pacco, e lo spiega');
+}];
+
+CASI[15] = ['La prima scarica vera: un pacco Milwaukee, 3407 mAh', {}, async (x, vero) => {
+  // Com'è stata salvata dalla 15.4: senza ohm, senza i mAh di ogni punto, il primo punto prima che l'EBC cominci a tirare.
+  // storta = di quanto può essere sbagliata la rilettura dalla foto; mah = se con la stessa curva ne avesse dati di più o di meno.
+  const prova = o => x.page.evaluate(async ([v, o]) => { await batt('MIL-02'); const T = v.secondi, piu = {no: () => 0, sotto: s => -0.02 * Math.min(1, (T - s) / 600), sopra: s => 0.04 * Math.min(1, (T - s) / 600), pende: s => 0.056 * (1 - s / T)}[o.storta || 'no'], t = Date.now() - 3600000;
+    const legge = o.legge || 1, n = q => +(q * legge).toFixed(3), lunga = (o.mah || v.mah) / v.mah;          // agli stessi ampere, più mAh vogliono dire più tempo
+    const curva = [[0, v.vPrima, 0], ...v.punti.map(([s, w], k) => [Math.round(s * lunga), k && s < T ? +(w + piu(s)).toFixed(3) : w, v.aSet])];
+    reg.eventi = [{id: 'vera', codice: 'MIL-02', tipo: 'scarica', t, tInizio: t - 1000 * T * lunga, durataMs: 1000 * T * lunga, vPrima: +n(v.vPrima).toFixed(2), vInizio: n(v.vPrima), vFine: n(v.vStacco), vStacco: n(v.vStacco), aSet: v.aSet, mah: o.mah || v.mah, wh: v.wh, minuti: 180, bucoS: 0, avvio: 'app',
+      curva: curva.map(q => [q[0], n(q[1]), q[2]]), motivo: 'stacco raggiunto (17.00 V)'}]; reg.scelta = 'MIL-02'; disegnaScheda(); const p = pagella('MIL-02'); return [p.voto, letta(), p.ohm, p.sana.da, p.sana.a]; }, [VERA, o || {}]);
+  let r = await prova(); vero(r[0] === 'buona' && /Sembra buona/.test(r[1]) && /3407 mAh/.test(r[1]) && /come una sana/.test(r[1]) && r[2] > 0.2 && r[2] < 0.26, 'si legge: «' + r[1].slice(0, 330) + '…»');
+  const letture = []; for (const o of [{storta: 'sotto'}, {storta: 'sopra'}, {storta: 'pende'}, {legge: 0.994}, {legge: 1.006}]) letture.push((await prova(o))[0]);
+  vero(letture.every(v => v === 'buona'), 'il giudizio non dipende dagli errori della rilettura, né dallo 0,6% che l\'EBC legge in meno (' + letture.join(', ') + ')');
+  // con la stessa curva, dare più mAh non può mai far scendere il giudizio
+  const scala = []; for (let mah = 1600; mah <= 4600; mah += 100) scala.push([mah, (await prova({mah}))[0]]);
+  const ordine = ['consumata', 'capire', 'buona'], salti = scala.filter(([, v], k) => !k || v !== scala[k - 1][1]).map(([mah, v]) => v + ' da ' + mah);
+  vero(scala.every(([, v], k) => !k || ordine.indexOf(v) >= ordine.indexOf(scala[k - 1][1])) && salti.length === 3, 'più mAh, giudizio uguale o migliore: ' + salti.join(', '));
 }];
 
 for (const [k, nome, larghezza, altezza] of [[9, 'orizzontale', 1205, 700], [10, 'verticale e telefono', 753, 1150]])
