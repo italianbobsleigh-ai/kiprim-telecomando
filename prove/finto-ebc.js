@@ -50,6 +50,8 @@ class FintoCH340Ebc extends FintoCH340 {
     };
   }
   pronto() { return this.claimed && this.reg[0x1312] === 0xb282 && this.reg[0x2518] === 0xcb; }
+  // come Android: la prima apertura aspetta che la persona risponda al permesso
+  async open() { if (this.permesso) { const ms = this.permesso; this.permesso = 0; await new Promise(r => setTimeout(r, ms)); } return super.open(); }
   async transferOut(ep, data) {
     if (this.staccato || !this.opened) throw new DOMException('device gone', 'NetworkError');
     if (this.pronto()) await this.ebc.scrivi(new Uint8Array(data.buffer || data, data.byteOffset || 0, data.byteLength));

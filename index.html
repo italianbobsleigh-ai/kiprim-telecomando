@@ -323,7 +323,7 @@
   <div class="logo"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M36 4 L14 36 h14 l-5 24 L50 26 H35 z" fill="currentColor"/></svg></div>
   <div>
     <h1>Telecomando Kiprim DC310S</h1>
-    <div class="sub">Versione 15</div>
+    <div class="sub">Versione 15.1</div>
   </div>
   <span id="state" class="badge b-off">non collegato</span>
 </header>
@@ -1215,7 +1215,11 @@ class TrasportoWebUSB {
 
   async apri() {
     this.dev = this.giaScelto || await navigator.usb.requestDevice({filters: CH34X_FILTRI});
-    if (this.dev.opened) throw new Error('questo cavo USB è già in uso (è l\'altro apparecchio?)');
+    if (this.dev.opened) {
+      // aperto da un collegamento vivo di questa pagina (l'altro apparecchio)? allora non lo tocco
+      if (TrasportoWebUSB.inUso.has(this.dev)) throw new Error('questo cavo USB è già in uso (è l\'altro apparecchio?)');
+      try { await this.dev.close(); } catch (e) {}           // rimasto aperto da un tentativo andato male: lo richiudo
+    }
     await this.dev.open();
     try {
       if (this.dev.configuration === null) await this.dev.selectConfiguration(1);
@@ -1237,7 +1241,9 @@ class TrasportoWebUSB {
       try { await this.dev.close(); } catch (e2) {}
       throw e;
     }
+    if (this.chiusoPrima) { try { await this.dev.close(); } catch (e) {} throw new Error('collegamento annullato'); }
     this.aperto = true;
+    TrasportoWebUSB.inUso.add(this.dev);
     this._suStacco = e => { if (e.device === this.dev) this._perso('cavo staccato'); };
     navigator.usb.addEventListener('disconnect', this._suStacco);
     this._leggi();
@@ -1280,11 +1286,14 @@ class TrasportoWebUSB {
 
   async _pulisci() {
     try { navigator.usb.removeEventListener('disconnect', this._suStacco); } catch (e) {}
+    if (this.dev) TrasportoWebUSB.inUso.delete(this.dev);
     try { if (this.dev && this.dev.opened) await this.dev.close(); } catch (e) {}
   }
 
-  async chiudi() { this.aperto = false; await this._pulisci(); }
+  // chiudi() durante un'apertura ancora in corso: quando l'apertura finisce, si richiude da sola
+  async chiudi() { this.aperto = false; this.chiusoPrima = true; await this._pulisci(); }
 }
+TrasportoWebUSB.inUso = new Set();     // i chip USB tenuti aperti da un collegamento vivo
 
 /* ---------- quale via usare ---------- */
 // Chrome sui tablet (per esempio Samsung) si presenta spesso in "modalità desktop", senza la parola
@@ -3523,11 +3532,18 @@ function apriEProva(tr, ms) {
   return new Promise(async (fatto, errore) => {
     const lettore = new LettoreEbc();
     let finito = false;
+    let t = null;
     const fine = ok => { if (!finito) { finito = true; clearTimeout(t); fatto(ok); } };
-    tr.onDati = b => { if (lettore.aggiungi(b).some(r => r.sommaOk && EBC.MODELLI[r.codice])) fine(true); };
+    tr.byte = 0;
+    tr.onDati = b => { tr.byte += b.length; if (lettore.aggiungi(b).some(r => r.sommaOk && EBC.MODELLI[r.codice])) fine(true); };
     tr.onChiuso = () => fine(false);
-    const t = setTimeout(() => fine(false), ms);
-    try { await tr.apri(); } catch (e) { clearTimeout(t); finito = true; errore(e); }
+    // L'orologio parte DOPO l'apertura: la finestra di scelta e il permesso di Android
+    // («Allow Chrome to access USB Serial?») possono restare aperti quanto serve.
+    try { await tr.apri(); } catch (e) { finito = true; errore(e); return; }
+    if (!finito) {
+      t = setTimeout(() => fine(false), ms);
+      try { await tr.scrivi(EBC.collega()); } catch (e) {}    // se l'EBC aspetta il «collega» prima di parlare
+    }
   });
 }
 
@@ -3545,16 +3561,22 @@ async function collegaEbc() {
   let tr = null, ok = false;
   try {
     // 1) sul tablet: provo prima i cavi USB già permessi e liberi (quello del Kiprim è già aperto e lo salto)
+    let provati = 0, byteVisti = 0;
     if (!window.__trasportoEbcDiProva && viaScelta() === 'usb' && navigator.usb.getDevices) {
-      const noti = (await navigator.usb.getDevices()).filter(d => !d.opened && CH34X_FILTRI.some(f => f.vendorId === d.vendorId && f.productId === d.productId));
+      const noti = (await navigator.usb.getDevices()).filter(d => !TrasportoWebUSB.inUso.has(d) && CH34X_FILTRI.some(f => f.vendorId === d.vendorId && f.productId === d.productId));
       for (const d of noti) {
+        provati++;
         for (const par of ['odd', 'even']) {
           const t = nuovoTrasportoEbc(par, d);
-          try { if (await apriEProva(t, 2500)) { tr = t; ebc.parita = par; break; } } catch (e) {}
+          try { if (await apriEProva(t, 2500)) { tr = t; ebc.parita = par; break; } } catch (e) { evento('EBC: prova del cavo non riuscita: ' + (e && e.message || e), 'wa'); }
+          byteVisti += t.byte || 0;
           await t.chiudi();
         }
         if (tr) break;
       }
+      // il cavo c'è ed è libero, ma dall'EBC non arriva niente di buono: lo dico invece di riaprire la finestra di scelta
+      if (!tr && provati) throw new Error(byteVisti ? 'dal cavo arrivano ' + byteVisti + ' byte ma non sono messaggi dell\'EBC (velocità o formato diversi?). Mandami una foto dello schermo dell\'EBC.'
+                                                    : 'il cavo c\'è, ma dall\'EBC non arriva niente. È acceso, con l\'alimentatore 19-20 V attaccato? La Mini USB è infilata bene nell\'EBC?');
     }
     // 2) altrimenti la finestra di scelta del browser
     if (!tr) {
@@ -3567,7 +3589,9 @@ async function collegaEbc() {
         if (await apriEProva(t2, 3000)) { tr = t2; ebc.parita = 'even'; }
         else {
           await t2.chiudi();
-          throw new Error('dal cavo scelto non arrivano messaggi dell\'EBC. È acceso (alimentatore 19-20 V attaccato)? È il cavo dell\'EBC e non quello del Kiprim?');
+          const n = (t.byte || 0) + (t2.byte || 0);
+          throw new Error(n ? 'dal cavo scelto arrivano ' + n + ' byte ma non sono messaggi dell\'EBC (velocità o formato diversi?)'
+                            : 'dal cavo scelto non arriva niente. L\'EBC è acceso (alimentatore 19-20 V attaccato)? È il cavo dell\'EBC e non quello del Kiprim?');
         }
       }
     }
