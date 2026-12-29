@@ -16,14 +16,14 @@
 
     // Kiprim collegato per primo
     window.__scelte.push('kiprim'); $('btnConn').click();
-    await finchE(() => $('state').textContent === 'collegato', 4000);
-    vero($('state').textContent === 'collegato', 'Kiprim collegato via USB');
+    await finchE(() => $('state').textContent === 'Kiprim: collegato', 4000);
+    vero($('state').textContent === 'Kiprim: collegato', 'Kiprim collegato via USB');
 
     // la persona sceglie per sbaglio il cavo del Kiprim
     window.__scelte.push('kiprim'); $('ebcConn').click();
     await finchE(() => !$('ebcEsito').hidden, 4000);
     vero(/già in uso/.test($('ebcEsito').textContent), 'scelto il cavo del Kiprim: la pagina lo dice (' + $('ebcEsito').textContent + ')');
-    vero($('state').textContent === 'collegato', 'il Kiprim resta collegato');
+    vero($('state').textContent === 'Kiprim: collegato', 'il Kiprim resta collegato');
 
     // ora il cavo giusto; la persona ci mette 5 secondi a premere OK sul permesso di Android
     window.__chipEbc.permesso = 5000;
@@ -117,7 +117,7 @@
     await finchE(() => E.stato === 'attivo', 3000); await aspetta(1200);
     navigator.usb.stacca(window.__chipEbc); await aspetta(800);
     vero(app.allarmi.has('ebcPerso') && /continua da solo/.test($('allarmeTesto').textContent), 'cavo EBC staccato durante la scarica: allarme e spiegazione');
-    vero($('state').textContent === 'collegato', 'il Kiprim non ne risente');
+    vero($('state').textContent === 'Kiprim: collegato', 'il Kiprim non ne risente');
     $('btnAccendi').click(); await aspetta(1500);
     vero(/EBC/.test($('esito').textContent) && $('confAccendi').hidden, 'con l\'EBC perso a metà scarica il Kiprim resta bloccato (non so se sta ancora scaricando)');
   } catch (e) { vero(false, 'eccezione: ' + e.message + ' ' + e.stack); }

@@ -11,7 +11,7 @@
     const c = window.__chip, f = window.__finto;
     const sequenza = c.ctrl.map(x => x[0] + ':' + x[1].toString(16) + ':' + x[2].toString(16) + ':' + x[3].toString(16)).join(' ');
     vero(sequenza === 'in:5f:0:0 out:a1:0:0 out:9a:1312:cc83 out:9a:2518:c3 out:a4:ffff:0', 'chip preparato come il driver di Linux (' + sequenza + ')');
-    vero($('state').textContent === 'collegato' && /KIPRIM/.test($('ident').textContent), 'collega via USB e legge l\'identità');
+    vero($('state').textContent === 'Kiprim: collegato' && /KIPRIM/.test($('ident').textContent), 'collega via USB e legge l\'identità');
     vero(/5\.00 V · limite 0\.500 A/.test($('veri').textContent), 'legge i valori impostati anche con le risposte spezzate a pezzi');
     $('btnAccendi').click(); await aspetta(1200);
     $('btnAccSi').click(); await aspetta(2500);
