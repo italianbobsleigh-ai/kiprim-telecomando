@@ -25,7 +25,7 @@ let errato = false; try { EBC.cod240(240 * 240); } catch (e) { errato = true; }
 vero(errato, 'numero troppo grande rifiutato');
 // messaggio dell'EBC costruito a mano: scarica attiva, 1,00 A, 3,912 V, 123 mAh, impostati 1,00 A, 3,00 V, 0 min, EBC-A20
 const c = n => EBC.cod240(n);
-const dati = [0x0a, ...c(100), ...c(3912), ...c(123), 0, 0, ...c(100), ...c(3000), ...c(0), 0x09];
+const dati = [0x0a, ...c(100), ...c(3912), ...c(123), 0, 0, ...c(100), ...c(300), ...c(0), 0x09];
 const msg = [0xfa, ...dati, EBC.somma(dati), 0xf8];
 const L = new LettoreEbc();
 const rumore = [0x11, 0xf8, 0xfa, 0x00];                 // spazzatura e un falso inizio
@@ -37,6 +37,11 @@ const r = tutti[0] || {};
 vero(r.modo === 'CC' && r.stato === 'attivo' && r.sommaOk, 'scarica CC attiva, somma giusta');
 vero(Math.abs(r.a - 1) < 1e-9 && Math.abs(r.v - 3.912) < 1e-9 && r.mah === 123, 'misure: 1,000 A · 3,912 V · 123 mAh');
 vero(Math.abs(r.aSet - 1) < 1e-9 && Math.abs(r.vStacco - 3) < 1e-9 && r.minuti === 0 && r.modello === 'EBC-A20', 'impostazioni e modello');
+// un messaggio VERO dell'EBC-A20, riportato da Kazhuu (REVERSE_ENGINEERING.md): 3747 mV, 0 mA, 9 mAh, 1 W, stacco 3300 mV. Lo stacco è in centesimi di volt
+{ const v = new LettoreEbc().aggiungi('fa 01 00 00 0f 93 00 09 00 00 00 01 01 5a 00 00 09 c7 f8'.split(' ').map(x => parseInt(x, 16)))[0] || {};
+  vero(v.modo === 'CP' && v.stato === 'fermo' && v.v === 3.747 && v.a === 0 && v.mah === 9 && v.wSet === 1 && v.vStacco === 3.3 && v.sommaOk, 'messaggio vero dell\'EBC: 3,747 V · 9 mAh · 1 W · stacco ' + v.vStacco + ' V'); }
+{ const cv = [0x0c, ...c(150), ...c(3900), ...c(7), 0, 0, ...c(150), ...c(415), ...c(10), 0x09], q = new LettoreEbc().aggiungi([0xfa, ...cv, EBC.somma(cv), 0xf8])[0] || {};
+  vero(q.modo === 'CV' && q.vSet === 4.15 && q.aFine === 0.1 && q.aSet === 1.5, 'carica: impostati ' + q.vSet + ' V · ' + q.aSet + ' A, fine a ' + q.aFine + ' A'); }
 const fw = [0x64, ...c(0), ...c(4100), ...c(0), 0, 0, ...c(302), ...c(2988), ...c(2087), 0x09];
 const r2 = new LettoreEbc().aggiungi([0xfa, ...fw, EBC.somma(fw), 0xf8])[0] || {};
 vero(r2.firmware && r2.versione === '3.0.2' && r2.stato === 'fermo', 'messaggio firmware 3.0.2');

@@ -353,7 +353,7 @@
   <div class="logo"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M36 4 L14 36 h14 l-5 24 L50 26 H35 z" fill="currentColor"/></svg></div>
   <div>
     <h1>Telecomando Kiprim DC310S</h1>
-    <div class="sub">Versione 15.3</div>
+    <div class="sub">Versione 15.3.1</div>
   </div>
   <span id="state" class="badge b-off">Kiprim: non collegato</span>
 </header>
@@ -3859,9 +3859,11 @@ const EBC = {
     if (p[0] >= 0x64) {                                    // messaggio "chi sono" dei primi 15 secondi
       r.firmware = true;
       const f = n(9); r.versione = Math.floor(f / 100) + '.' + Math.floor(f % 100 / 10) + '.' + f % 10;
-    } else if (r.modo === 'CC') { r.aSet = n(9) * 10 / 1000; r.vStacco = n(11) / 1000; r.minuti = n(13); }
-    else if (r.modo === 'CP') { r.wSet = n(9); r.vStacco = n(11) / 1000; r.minuti = n(13); }
-    else { r.aSet = n(9) * 10 / 1000; r.vSet = n(11) / 1000; r.aFine = n(13) / 1000; }
+    // Le impostazioni l'EBC le ripete come le ha ricevute: centesimi di ampere e di volt. La tabella di Kazhuu dice «millivolt», ma il messaggio
+    // vero che riporta (stacco 3,30 V = 01 5a = 330) e il programma di dev-strom dicono centesimi. Coi millesimi 17,00 V diventavano 1,70.
+    } else if (r.modo === 'CC') { r.aSet = n(9) / 100; r.vStacco = n(11) / 100; r.minuti = n(13); }
+    else if (r.modo === 'CP') { r.wSet = n(9); r.vStacco = n(11) / 100; r.minuti = n(13); }
+    else { r.aSet = n(9) / 100; r.vSet = n(11) / 100; r.aFine = n(13) / 100; }
     return r;
   }
 };
@@ -4202,7 +4204,7 @@ function suMessaggio(r) {
   }
   if (r.stato === 'attivo' && ora - ebc.fermaChiesto > 3000) {
     const no = limiteEbc(r);
-    if (no) { allarmeSu('ebcLimite', 'Ho fermato l\'EBC. ' + no); fermaEbc('limite della batteria'); }
+    if (no) { allarmeSu('ebcLimite', 'Ho fermato l\'EBC. ' + no + (r.modo !== 'CV' && r.vStacco != null ? ' (L\'EBC dice: stacco ' + r.vStacco.toFixed(2) + ' V.)' : '')); fermaEbc('limite della batteria'); }
   }
   mostraEbc();
 }
@@ -4217,6 +4219,11 @@ function limiteEbc(r) {
     return 'Alle pinze ci sono ' + r.v.toFixed(2) + ' V: troppi per ' + nomeBatteria(b) + ', che arriva a ' + (K.max * n).toFixed(2) + ' V. C\'è attaccata un\'altra batteria.';
   const firma = [s.codice, r.modo, r.vStacco, r.vSet].join('|');
   if (s.controllata === firma) return '';
+  // Avviata da qui, con lo stacco già controllato prima di mandarlo: se l'EBC lo ripete uguale (in qualunque unità) va bene.
+  // Nei primi 3 secondi può ripetere ancora le impostazioni di prima: aspetto a giudicare.
+  const m = ebc.mandato;
+  if (m && r.modo === 'CC' && m.codice === s.codice && s.tInizio >= m.t && s.tInizio - m.t < 3500 &&
+      (Date.now() - m.t < 3000 || [1, 10, 0.1].some(k => Math.abs(r.vStacco * k - m.vs) < 0.02))) return '';
   let c = {};
   if (r.modo === 'CV') {                                       // una carica: conta il massimo, non lo stacco
     if (b && bloccoGuasta(b)) c = {vieta: bloccoGuasta(b)};
@@ -4335,7 +4342,7 @@ async function confermaScarica() {
   if (c.no) return no(c.no);
   if (Math.abs(c.v - p.v) > Math.max(0.1, 0.02 * p.v)) return no('Dopo la domanda i volt alle pinze sono passati da ' + p.v.toFixed(2) + ' a ' + c.v.toFixed(2) + ' V: hai staccato o cambiato la batteria? Premi di nuovo «Avvia scarica…».');
   const mio = ebc.nFerma;
-  ebc.avviato = Date.now();
+  ebc.avviato = Date.now(); ebc.mandato = {t: ebc.avviato, vs: p.vs, codice: c.b ? c.b.codice : ''};
   try { await ebc.tr.scrivi(EBC.scaricaCC(p.a, p.vs, p.min)); }
   catch (e) { ebcEsito('Comando non mandato: ' + (e && e.message || e), 'er'); return; }
   if (mio !== ebc.nFerma) return;
@@ -4406,7 +4413,7 @@ function mostraEbc() {
   const s = ebc.sess;
   $('ebcMah').textContent = s ? String(s.mah) : String(r.mah);
   $('ebcWh').textContent = s ? s.wh.toFixed(2) : '0.00';
-  const z = s && s.campioni.length ? s.campioni[s.campioni.length - 1].t : 0;
+  const z = s && s.campioni.length ? s.campioni[s.campioni.length - 1].t : s ? s.tInizio : 0;
   $('ebcTempo').textContent = s ? hhmmss((s.aperta ? Date.now() : z) - s.tInizio) : '00:00:00';
   const nomi = {CC: 'scarica', CP: 'scarica a potenza', CV: 'CARICA'};
   if (r.stato === 'attivo') ebcBadge(nomi[r.modo] + ' in corso', r.modo === 'CV' ? 'b-bad' : 'b-on');

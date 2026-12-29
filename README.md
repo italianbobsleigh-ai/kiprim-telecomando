@@ -26,6 +26,11 @@ I limiti legati alla batteria (tipo, celle, capacità) li controlla l'app, quind
 - Celle **guaste**: segnate nella scheda, l'app non accende su di loro né sul pacco che le contiene.
 - Aspetto scelto nelle **Opzioni** («Tutto nero» di partenza). Spunta per lasciar spegnere lo schermo durante la carica (parte spenta).
 
+## Versione 15.3.1: la scarica non si ferma più appena parte
+Alla prima scarica vera della 15.3 (un pacco Milwaukee, stacco 17,00 V) l'app ha fermato l'EBC subito, dicendo che lo stacco era sotto il minimo.
+L'EBC ripete lo stacco in centesimi di volt e l'app lo leggeva in millesimi: 17,00 V diventavano 1,70 V. Il finto EBC delle prove faceva lo stesso errore,
+per questo non si era visto: adesso ripete i numeri come quello vero.
+
 ## Versione 15.3: nove casi pericolosi chiusi
 Un'analisi della 15.2 con apparecchi finti ha trovato nove modi in cui l'app poteva lasciar rovinare una batteria. Adesso:
 1. **I limiti valgono anche a uscita accesa.** La stessa regola di «Accendi…» vale per «Applica» e a ogni misura: se con la manopola, dal frontale
