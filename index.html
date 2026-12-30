@@ -243,6 +243,17 @@
   .tab th{color:var(--dim);font-weight:600;border-top:0}
   .modulo{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel2);display:grid;gap:10px}
   .modulo label{margin:0 0 4px}
+  .modulo .row{align-items:flex-start}
+  /* i suggerimenti: scritte già usate, sotto il campo */
+  .sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .sugg button{min-height:40px;padding:6px 12px;font-size:14px;font-weight:500;background:transparent;color:var(--txt);border:1px solid var(--line);border-radius:10px}
+  .sugg button.sel{border-color:var(--volt);box-shadow:0 0 0 1px var(--volt) inset}
+  #nModelli .nome{white-space:normal} #nomiBox>.tipo{font-weight:650}
+  input[data-mio]{border-style:dashed;border-color:var(--volt)}
+  .nomi{display:grid;grid-template-columns:max-content auto max-content 1fr;gap:6px 10px;font-size:15px;align-items:baseline}
+  .nomi .prima{color:var(--dim);overflow-wrap:anywhere} .nomi .freccia{color:var(--dim)} .nomi .dopo{font-weight:650;overflow-wrap:anywhere}
+  .testaScheda{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+  .testaScheda h2{margin:0} .testaScheda button{min-height:40px;padding:8px 14px;font-size:14px}
   .risposta{white-space:pre-wrap;font-size:14.5px;line-height:1.55;margin-top:10px;background:var(--volt-bg);border:1px solid var(--volt-line);border-radius:12px;padding:12px 14px}
   .risposta:empty{display:none}
   @media(max-width:520px){.meas .l,.cnt .l{font-size:12px}.cnt .v{font-size:19px}}
@@ -379,7 +390,7 @@
   <div class="logo"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M36 4 L14 36 h14 l-5 24 L50 26 H35 z" fill="currentColor"/></svg></div>
   <div>
     <h1>Telecomando Kiprim ed EBC</h1>
-    <div class="sub">Versione 16.1</div>
+    <div class="sub">Versione 16.2</div>
   </div>
   <div class="stati">
     <span id="stateE" class="badge b-idle" data-no="1" hidden>EBC: non collegato</span>
@@ -739,9 +750,10 @@
     <button id="regNuova" class="ghost">Nuova</button>
   </div>
   <div id="formNuova" class="modulo" hidden>
+    <div id="nModelliBox" hidden><label>È uguale a una che hai già? Toccala e copio i dati</label><div id="nModelli" class="chips"></div></div>
     <div class="row">
-      <div class="half"><label for="nSist">Sistema (3 lettere)</label><input id="nSist" type="text" maxlength="3" placeholder="VES"></div>
-      <div class="half"><label for="nPacco">Pacco (numero)</label><input id="nPacco" type="number" min="1" max="999" step="1" placeholder="5"></div>
+      <div class="half"><label for="nSist">Sistema (3 lettere)</label><input id="nSist" type="text" maxlength="3" placeholder="VES" autocomplete="off"><div id="nSistSu" class="sugg" hidden></div></div>
+      <div class="half"><label for="nPacco">Pacco (numero)</label><input id="nPacco" type="number" min="1" max="999" step="1" placeholder="5"><div id="nPaccoSu" class="sugg" hidden></div></div>
     </div>
     <div class="row">
       <div class="half"><label for="nTipo">Cosa</label>
@@ -751,7 +763,7 @@
     <div class="row">
       <div class="half"><label for="nChim">Tipo di batteria</label>
         <select id="nChim" class="largo"><option value="">scegli…</option><option value="li-ion">litio (18650, Vesco, M18, DeWalt)</option><option value="LiFePO4">litio ferro fosfato (LiFePO4)</option><option value="piombo">piombo (auto, trattore)</option><option value="NiMH">NiMH</option><option value="altro">altro, o non lo so</option></select></div>
-      <div class="half"><label for="nCap">Capacità (mAh)</label><input id="nCap" type="number" min="0" step="1" placeholder="2600"></div>
+      <div class="half"><label for="nCap">Capacità (mAh)</label><input id="nCap" type="number" min="0" step="1" placeholder="2600"><div id="nCapSu" class="sugg" hidden></div></div>
     </div>
     <div class="row" id="nSerieBox">
       <div class="half"><label for="nVolt">Volt scritti sulla batteria</label><input id="nVolt" type="number" min="0" max="100" step="0.1" placeholder="14.4"></div>
@@ -759,16 +771,18 @@
     </div>
     <div id="nLimiti" class="hint" style="margin-top:0"></div>
     <div class="row">
-      <div class="half"><label for="nMarca">Marca</label><input id="nMarca" type="text" maxlength="40"></div>
-      <div class="half"><label for="nModello">Nome batteria</label><input id="nModello" type="text" maxlength="40"></div>
+      <div class="half"><label for="nMarca">Marca</label><input id="nMarca" type="text" maxlength="40" autocomplete="off"><div id="nMarcaSu" class="sugg" hidden></div></div>
+      <div class="half"><label for="nModello">Nome batteria (che modello è)</label><input id="nModello" type="text" maxlength="40" autocomplete="off"><div id="nModelloSu" class="sugg" hidden></div></div>
     </div>
     <div class="row">
-      <div class="half"><label for="nCella">Nome della pila</label><input id="nCella" type="text" maxlength="40"></div>
+      <div class="half"><label for="nCella">Nome della pila</label><input id="nCella" type="text" maxlength="40" autocomplete="off"><div id="nCellaSu" class="sugg" hidden></div></div>
       <div class="half"><label for="nDati">Altri dati</label><input id="nDati" type="text" maxlength="80"></div>
     </div>
-    <div id="nCodice" class="hint"></div>
+    <div id="nProposte" class="hint" style="margin-top:0"></div>
+    <div id="nCodice" class="hint" style="margin-top:0"></div>
     <div class="row"><button id="nSalva">Crea</button><button id="nAnnulla" class="ghost">Annulla</button></div>
   </div>
+  <div id="nomiBox" class="modulo" hidden></div>
   <div id="regLista"></div>
   <div class="row" style="margin-top:14px">
     <button id="regEsporta" class="ghost big">Esporta (copia)</button>
@@ -3273,6 +3287,217 @@ function rigaGradi(e, rifai) {
 }
 
 /* =====================================================================
+   NOMI: i campi imparano dalle batterie già scritte (16.2)
+   Il codice dice QUALE batteria è (MIL-02), il nome dice CHE MODELLO è
+   (M18 5 Ah): due batterie uguali hanno codici diversi e lo stesso nome.
+   Qui si propone e basta: quello che scrive la persona vince sempre.
+   ===================================================================== */
+
+const pulito = t => String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
+// Due scritte che per una persona sono la stessa: «M18 5 Ah», «m18 5,0ah», «M18-5Ah».
+const chiaveNome = t => pulito(t).toLowerCase().replace(/,/g, '.').replace(/(\d)\.0+(?!\d)/g, '$1').replace(/[\s_-]+/g, '');
+const intere = () => [...reg.batterie.values()].filter(b => b.tipo === 'pacco' || b.tipo === 'sfusa').sort((a, b) => (b.creato || 0) - (a.creato || 0) || a.codice.localeCompare(b.codice));   // la più nuova per prima
+const inAh = mah => String(Math.round(mah / 100) / 10).replace('.', ',');
+
+// I volt scritti di solito su una batteria con n celle in serie. 0 = non lo so.
+function voltScritti(chimica, n) {
+  const per = {'li-ion': 3.6, 'LiFePO4': 3.2, 'piombo': 2, 'NiMH': 1.2}[chimica];
+  return per && n >= 1 ? Math.round(per * n * 10) / 10 : 0;
+}
+/* Come si chiama la famiglia, prima degli Ah: Milwaukee scrive M12 e M18, le altre i volt. */
+function famigliaDi(b) {
+  if (chimicaDi(b) === 'li-ion' && (/milwaukee/i.test(b.marca || '') || b.sistema === 'MIL') && {3: 1, 5: 1}[b.celleSerie]) return b.celleSerie === 5 ? 'M18' : 'M12';
+  const v = voltScritti(chimicaDi(b), b.celleSerie);
+  return v ? String(v).replace('.', ',') + ' V' : '';
+}
+// «M2» sulla batteria MIL-02, «MIL 04», «n. 4», «Milwaukee 2»: ripete il codice e del modello non dice niente. M18 sulla MIL-18 invece è la famiglia.
+function ripeteCodice(b) {
+  const k = chiaveNome(b.modello), m = /^([a-z]*)\.?0*(\d+)$/.exec(k);
+  return !!m && Number(m[2]) === b.pacco && k !== chiaveNome(famigliaDi(b)) &&
+    ([b.sistema, b.marca].some(x => chiaveNome(x).startsWith(m[1])) || ['n', 'nr', 'num', 'numero', 'pacco', 'batteria'].includes(m[1]));
+}
+// Stesso modello = stesso sistema, stesso tipo, stesse celle, stessa capacità. '' = nella scheda manca qualcosa, non lo so dire.
+const modelloDi = b => b.capMah > 0 && chimicaDi(b) && (b.tipo === 'sfusa' || b.celleSerie > 0) ? [b.sistema, b.tipo, chimicaDi(b), b.tipo === 'sfusa' ? 1 : b.celleSerie, b.capMah].join('|') : '';
+
+/* Un nome va bene se c'è, non ripete il codice, non è solo la famiglia (M18: da quanti Ah?) e non è lo stesso di un modello diverso. */
+function nomeBuono(b, tutte) {
+  const k = chiaveNome(b.modello);
+  return !!k && !ripeteCodice(b) && k !== chiaveNome(famigliaDi(b)) && !tutte.some(x => x.sistema === b.sistema && chiaveNome(x.modello) === k && modelloDi(x) && modelloDi(b) && modelloDi(x) !== modelloDi(b));
+}
+/* Il nome per una batteria (anche non ancora creata). Prima quello delle uguali, poi lo stesso stile delle altre del sistema, poi volt e Ah.
+   '' = non ho abbastanza per proporlo. */
+function nomeProposto(b) {
+  const mio = modelloDi(b);
+  if (!mio) return '';
+  const tutte = intere(), voti = new Map();
+  tutte.filter(x => modelloDi(x) === mio && nomeBuono(x, tutte)).forEach(x => { const k = chiaveNome(x.modello), v = voti.get(k) || {nome: pulito(x.modello), quante: 0}; v.quante++; voti.set(k, v); });
+  const primi = [...voti.values()].sort((x, y) => y.quante - x.quante);
+  if (primi.length === 1 || primi.length > 1 && primi[0].quante > primi[1].quante) return primi[0].nome;
+  if (b.tipo === 'sfusa') return '';
+  for (const x of tutte) {                                        // «XR 5 Ah» da 5000 mAh: per una da 2000 viene «XR 2 Ah»
+    const m = /^(.*\S)\s*?\s(\d+(?:[.,]\d+)?)\s*ah$/i.exec(pulito(x.modello));
+    if (m && x.sistema === b.sistema && x.celleSerie === b.celleSerie && Math.abs(parseFloat(m[2].replace(',', '.')) * 1000 - x.capMah) < 51 && nomeBuono(x, tutte)) return m[1] + ' ' + inAh(b.capMah) + ' Ah';
+  }
+  const f = famigliaDi(b);
+  return f ? f + ' ' + inAh(b.capMah) + ' Ah' : '';
+}
+
+/* Le batterie intere col nome da sistemare. Se la persona ha detto «Lascia così», finché quel nome resta non lo chiedo più. */
+function nomiDaSistemare() {
+  const tutte = intere(), lascia = carica('kiprim3.nomiLasciati', null) || {}, gruppi = new Map();
+  return tutte.filter(b => b.tipo === 'pacco').map(b => {
+    const nome = nomeProposto(b), k = modelloDi(b);
+    if (!nome || chiaveNome(nome) === chiaveNome(b.modello) || Object.hasOwn(lascia, b.codice) && lascia[b.codice] === pulito(b.modello)) return null;
+    if (!gruppi.has(k)) gruppi.set(k, new Set(tutte.filter(x => modelloDi(x) === k && pulito(x.modello)).map(x => chiaveNome(x.modello))).size);
+    return !nomeBuono(b, tutte) || gruppi.get(k) > 1 ? {b, prima: pulito(b.modello), nome} : null;      // un nome buono e solo suo non si tocca
+  }).filter(Boolean).sort((x, y) => x.b.codice.localeCompare(y.b.codice));
+}
+// Cambia il nome di una batteria, e delle sue celle se avevano lo stesso.
+async function rinomina(b, nome) {
+  const prima = b.modello || '', chi = [b, ...(b.tipo === 'pacco' ? figli(b.codice).filter(c => (c.modello || '') === prima) : [])];
+  for (const x of chi) { x.modello = nome; await salvaBatteria(x); }
+}
+
+let nomiAnnulla = null;                                           // [{codice, prima, nome}] dell'ultimo giro, finché la pagina è aperta
+function disegnaNomi() {
+  const box = $('nomiBox'), da = nomiDaSistemare();
+  box.innerHTML = ''; box.hidden = !da.length && !nomiAnnulla;
+  const ridisegna = () => { riempiCellaSel(); disegnaElenco(); disegnaScheda(); };
+  if (nomiAnnulla) {
+    const fatto = nomiAnnulla;
+    box.append(el('div', 'tipo', 'Nomi cambiati'), el('div', '', fatto.map(x => x.codice + ' adesso si chiama «' + x.nome + '»').join('. ') + '.'));
+    const r = el('div', 'row'), ok = el('button', '', 'Va bene'), no = el('button', 'ghost', 'Annulla');
+    ok.onclick = () => { nomiAnnulla = null; disegnaNomi(); };
+    no.onclick = async () => {
+      nomiAnnulla = null;
+      for (const x of fatto) { const b = reg.batterie.get(x.codice); if (b && b.modello === x.nome) await rinomina(b, x.prima); }     // cambiato ancora nel frattempo: resta quello
+      ridisegna();
+    };
+    r.append(ok, no); box.appendChild(r);
+    return;
+  }
+  if (!da.length) return;
+  box.append(el('div', 'tipo', da.length === 1 ? 'Un nome da mettere in ordine' : da.length + ' nomi da mettere in ordine'),
+    el('div', 'hint', 'Il codice dice quale batteria è, il nome dice che modello è: due batterie uguali hanno lo stesso nome.'));
+  const t = el('div', 'nomi');
+  da.forEach(x => t.append(el('b', '', x.b.codice), el('span', 'prima', x.prima || 'senza nome'), el('span', 'freccia', '→'), el('span', 'dopo', x.nome)));
+  const r = el('div', 'row'), si = el('button', '', da.length === 1 ? 'Metti questo nome' : 'Metti questi nomi'), no = el('button', 'ghost', 'Lascia così');
+  si.onclick = async () => {
+    si.disabled = no.disabled = true;
+    for (const x of da) await rinomina(x.b, x.nome);
+    nomiAnnulla = da.map(x => ({codice: x.b.codice, prima: x.prima, nome: x.nome}));
+    ridisegna();
+  };
+  no.onclick = () => { salva('kiprim3.nomiLasciati', Object.assign(carica('kiprim3.nomiLasciati', null) || {}, Object.fromEntries(da.map(x => [x.b.codice, x.prima])))); disegnaNomi(); };
+  r.append(si, no); box.append(t, r);
+}
+
+/* ---------- i suggerimenti sotto un campo ---------- */
+
+/* Le scritte già usate in quel campo: prima quelle dello stesso sistema, le più usate davanti. Se la persona sta scrivendo, solo quelle che ci assomigliano. */
+function giaUsate(campo, sistema, scritto, tranne) {
+  const soloQui = campo === 'cella' && sistema;                   // che pila c'è dentro una Vesco non dice niente di una Milwaukee
+  const conta = new Map(), tutte = intere();
+  tutte.forEach(b => {
+    if (b === tranne || soloQui && b.sistema !== sistema || !pulito(b[campo]) || campo === 'modello' && !nomeBuono(b, tutte)) return;
+    const k = chiaveNome(b[campo]), v = conta.get(k) || {testo: pulito(b[campo]), qui: 0, quante: 0};
+    v.quante++; if (b.sistema === sistema) v.qui++;
+    conta.set(k, v);
+  });
+  const cerca = chiaveNome(scritto), ord = [...conta.entries()].sort((x, y) => (y[1].qui > 0) - (x[1].qui > 0) || y[1].quante - x[1].quante);
+  const esatta = conta.has(cerca), vicine = cerca && !esatta ? ord.filter(([k]) => k.includes(cerca)) : ord.filter(([k, v]) => !sistema || v.qui || !ord[0][1].qui || k === cerca);
+  return vicine.map(([, v]) => v.testo);
+}
+/* Mette i tasti sotto un campo. Un tocco scrive, come se avesse scritto la persona. */
+function mettiTasti(dove, campo, voci) {
+  const uniche = [];
+  voci.forEach(v => { v = pulito(v); if (v && !uniche.some(x => chiaveNome(x) === chiaveNome(v))) uniche.push(v); });
+  const lista = uniche.slice(0, 4), firma = lista.join('|');
+  dove.hidden = !lista.length;
+  if (dove.dataset.firma !== firma) {                             // rifatti solo se cambiano: un tasto non deve sparire sotto il dito
+    dove.dataset.firma = firma; dove.innerHTML = '';
+    lista.forEach(v => {
+      const t = el('button', '', v); t.type = 'button'; t.dataset.v = v;
+      t.onclick = () => { campo.value = v; campo.dispatchEvent(new Event('input', {bubbles: true})); };
+      dove.appendChild(t);
+    });
+  }
+  [...dove.children].forEach(t => { const si = chiaveNome(t.dataset.v) === chiaveNome(campo.value); t.classList.toggle('sel', si); t.setAttribute('aria-pressed', si); });
+}
+
+/* ---------- la scheda nuova ---------- */
+
+// Un campo riempito dall'app si può ancora cambiare da solo; appena ci scrive la persona, l'app non lo tocca più.
+const mioCampo = i => !i.value || i.dataset.mio === '1';
+function proponi(i, v) { if (!mioCampo(i)) return; i.value = v; if (v) i.dataset.mio = '1'; else delete i.dataset.mio; }
+const campoTesto = id => pulito($(id).value);
+const sistemaScritto = () => $('nSist').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
+// Il primo numero libero, e quello dopo l'ultimo: con 1, 2 e 4 già scritte sono 3 e 5.
+function numeriLiberi(sistema, sfusa) {
+  const presi = new Set(intere().filter(b => b.sistema === sistema && (b.tipo === 'sfusa') === sfusa).map(b => b.pacco));
+  let n = 1; while (presi.has(n)) n++;
+  return [n, Math.max(0, ...presi) + 1];
+}
+
+// La batteria che si sta scrivendo, con la stessa forma di una scheda.
+function bozza() {
+  const tipo = $('nTipo').value;
+  return {sistema: sistemaScritto(), tipo, pacco: parseInt($('nPacco').value, 10) || 0, marca: campoTesto('nMarca'), modello: campoTesto('nModello'), codice: '',
+    chimica: $('nChim').value, celleSerie: tipo === 'pacco' ? parseInt($('nSerie').value, 10) || 0 : 1, capMah: parseFloat($('nCap').value) || 0};
+}
+// Un modello per tasto: «Milwaukee M18 5 Ah», come MIL-01 e MIL-02.
+function modelliNoti() {
+  const m = new Map();
+  intere().forEach(b => { const k = modelloDi(b); if (!k) return; if (!m.has(k)) m.set(k, []); m.get(k).push(b); });
+  return [...m.values()].map(bb => ({da: bb[0], codici: bb.map(b => b.codice).sort(), nome: [bb[0].marca, nomeProposto(bb[0]) || pulito(bb[0].modello)].filter(Boolean).join(' ')}));
+}
+function copiaModello(m) {
+  const b = m.da, metti = (id, v) => { $(id).value = v; delete $(id).dataset.mio; };
+  metti('nSist', b.sistema); metti('nTipo', b.tipo); metti('nPos', '');
+  metti('nPacco', numeriLiberi(b.sistema, b.tipo === 'sfusa')[0]); $('nPacco').dataset.mio = '1';
+  const chim = chimicaDi(b), v = voltScritti(chim, b.celleSerie), c = v && celleDaiVolt(chim, v);
+  metti('nChim', chim); metti('nVolt', c && c.n === b.celleSerie ? v : ''); metti('nSerie', b.tipo === 'pacco' ? b.celleSerie || '' : ''); metti('nCap', b.capMah || '');
+  metti('nMarca', b.marca || ''); metti('nCella', b.cella || ''); metti('nDati', b.dati || '');
+  metti('nModello', ''); $('formNuova').dataset.come = b.codice;
+  anteprimaCodice(); aiutaNuova();
+}
+function aiutaNuova(chi) {
+  const s = sistemaScritto(), noto = intere().some(b => b.sistema === s), tipo = $('nTipo').value, sfusa = tipo === 'sfusa', intera = tipo === 'pacco' || sfusa;
+  if (chi && chi.dataset.mio) delete chi.dataset.mio;                                // ci ha scritto la persona
+  if (chi !== $('nPacco')) proponi($('nPacco'), noto && intera ? numeriLiberi(s, sfusa)[0] : '');
+  if (chi !== $('nMarca')) proponi($('nMarca'), intera ? giaUsate('marca', s, '').find(x => intere().some(b => b.sistema === s && pulito(b.marca) === x)) || '' : '');
+  if (chi !== $('nModello')) proponi($('nModello'), intera ? nomeProposto(bozza()) : '');       // una cella prende i dati del suo pacco
+  const sotto = (id, voci) => mettiTasti($(id + 'Su'), $(id), voci);
+  sotto('nPacco', noto && intera ? numeriLiberi(s, sfusa) : []);
+  sotto('nSist', giaUsate('sistema', '', $('nSist').value));
+  sotto('nMarca', giaUsate('marca', s, $('nMarca').value));
+  sotto('nModello', [intera ? nomeProposto(bozza()) : '', ...giaUsate('modello', s, $('nModello').value)]);
+  sotto('nCella', giaUsate('cella', s, $('nCella').value));
+  sotto('nCap', noto ? intere().filter(b => b.sistema === s && b.capMah).map(b => b.capMah).sort((x, y) => x - y) : []);
+  const note = [];
+  if ($('nPacco').dataset.mio && $('nPacco').value) note.push('Il numero ' + $('nPacco').value + ' è il primo libero: controlla che sia quello scritto sulla batteria.');
+  if ($('formNuova').dataset.come) note.push('Dati copiati da ' + $('formNuova').dataset.come + ': controlla volt e capacità sull\'etichetta.');
+  $('nProposte').textContent = note.join(' ');
+}
+function disegnaModelli() {
+  const box = $('nModelli'), mm = modelliNoti().slice(0, 6);
+  box.innerHTML = ''; $('nModelliBox').hidden = !mm.length;
+  mm.forEach(m => {
+    const t = el('button', 'chip'); t.type = 'button';
+    t.append(el('span', 'nome', m.nome), el('span', 'val', 'come ' + (m.codici.length > 3 ? m.codici.slice(0, 2).join(', ') + ' e altre ' + (m.codici.length - 2) : m.codici.join(', '))));
+    t.onclick = () => copiaModello(m);
+    box.appendChild(t);
+  });
+}
+const CAMPI_NUOVA = ['nSist', 'nPacco', 'nPos', 'nChim', 'nCap', 'nVolt', 'nSerie', 'nMarca', 'nModello', 'nCella', 'nDati'];
+function svuotaNuova() { CAMPI_NUOVA.forEach(id => { $(id).value = ''; delete $(id).dataset.mio; }); $('nTipo').value = 'pacco'; delete $('formNuova').dataset.come; }
+// Scritto come nelle altre: «milwaukee» diventa «Milwaukee», «m18 5ah» diventa «M18 5 Ah».
+function comeLeAltre(campo, sistema, scritto) {
+  const x = intere().find(b => b.sistema === sistema && pulito(b[campo]) && chiaveNome(b[campo]) === chiaveNome(scritto));
+  return x ? pulito(x[campo]) : scritto;
+}
+
+/* =====================================================================
    REGISTRO BATTERIE · CLAUDE · FOGLIO GOOGLE
    Questo pezzo non manda mai comandi all'alimentatore. Legge le misure
    della pagina, le salva per batteria e, se la persona lo vuole, le fa
@@ -3902,6 +4127,7 @@ function disegnaElenco() {
   f.appendChild(new Option('tutti i sistemi', ''));
   sistemi.forEach(s => f.appendChild(new Option(s, s)));
   f.value = sistemi.includes(scelto) ? scelto : '';
+  disegnaNomi();
   const box = $('regLista'); box.innerHTML = '';
   const pacchi = [...reg.batterie.values()].filter(b => (b.tipo === 'pacco' || b.tipo === 'sfusa') && (!f.value || b.sistema === f.value))
     .sort((a, b) => a.codice.localeCompare(b.codice));
@@ -3988,9 +4214,9 @@ function contaCelle() {                                          // dai volt scr
   if (c) $('nSerie').value = c.n;
 }
 ['nVolt', 'nChim'].forEach(id => $(id).addEventListener('input', contaCelle));      // prima questi, poi l'anteprima
-['nSist', 'nPacco', 'nTipo', 'nPos', 'nChim', 'nVolt', 'nSerie', 'nCap'].forEach(id => $(id).addEventListener('input', anteprimaCodice));
-$('regNuova').onclick = () => { $('formNuova').hidden = !$('formNuova').hidden; anteprimaCodice(); };
-$('nAnnulla').onclick = () => { $('formNuova').hidden = true; };
+['nTipo', ...CAMPI_NUOVA].forEach(id => $(id).addEventListener('input', () => { aiutaNuova($(id)); anteprimaCodice(); }));     // prima i suggerimenti: il numero proposto entra nel codice
+$('regNuova').onclick = () => { $('formNuova').hidden = !$('formNuova').hidden; disegnaModelli(); aiutaNuova(); anteprimaCodice(); };
+$('nAnnulla').onclick = () => { $('formNuova').hidden = true; svuotaNuova(); };
 $('nSalva').onclick = async () => {
   const c = anteprimaCodice();
   if (!c || reg.batterie.has(c)) return;
@@ -3998,13 +4224,13 @@ $('nSalva').onclick = async () => {
   const testo = id => $(id).value.replace(/\s+/g, ' ').trim();
   const cap = parseFloat($('nCap').value);
   const b = {codice: c, tipo, sistema: sist, pacco: parseInt($('nPacco').value, 10), pos: tipo === 'pacco' || tipo === 'sfusa' ? 0 : parseInt($('nPos').value, 10),
-    marca: testo('nMarca'), modello: testo('nModello'), dati: testo('nDati'), cella: testo('nCella'), capMah: cap > 0 ? cap : null,
+    marca: comeLeAltre('marca', sist, testo('nMarca')), modello: comeLeAltre('modello', sist, testo('nModello')), dati: testo('nDati'), cella: testo('nCella'), capMah: cap > 0 ? cap : null,
     chimica: $('nChim').value, celleSerie: tipo === 'pacco' ? parseInt($('nSerie').value, 10) || 0 : 1, note: '', creato: Date.now()};
   const padre = reg.batterie.get(codicePacco(c));                  // una cella eredita i dati del suo pacco
   if (padre && tipo !== 'pacco') ['marca', 'modello', 'cella', 'capMah', 'chimica'].forEach(k => { if (!b[k]) b[k] = padre[k]; });
   if (Object.hasOwn(guasteNote(), c)) metteGuasta(b, guasteNote()[c]);      // un codice segnato GUASTA resta GUASTA
   await salvaBatteria(b);
-  ['nChim', 'nVolt', 'nSerie', 'nCap'].forEach(id => { $(id).value = ''; });     // la prossima batteria può essere diversa
+  svuotaNuova();                                                   // la prossima batteria può essere diversa: riparte dai suggerimenti
   $('formNuova').hidden = true;
   reg.scelta = c; riempiCellaSel(); disegnaElenco(); disegnaScheda();
 };
@@ -4118,7 +4344,7 @@ async function spostaEvento(e, codice) {
 function modulo(titolo, campi, alSalva) {
   const m = el('div', 'modulo'); m.hidden = true;
   m.appendChild(el('div', 'tipo', titolo));
-  const letti = {};
+  const letti = {}, aiuti = [];
   campi.forEach(c => {
     const w = el('div');
     w.appendChild(el('label', '', c.nome));
@@ -4129,7 +4355,10 @@ function modulo(titolo, campi, alSalva) {
     if (c.valore != null) i.value = c.valore;
     if (c.segna) i.placeholder = c.segna;
     i.dataset.campo = c.id; letti[c.id] = i; w.appendChild(i); m.appendChild(w);
+    if (c.usate) { const s = el('div', 'sugg'); s.hidden = true; w.appendChild(s); aiuti.push(() => mettiTasti(s, i, c.usate(letti))); }
   });
+  const aiuta = () => aiuti.forEach(f => f());
+  m.addEventListener('input', aiuta); aiuta();
   const msg = el('div', 'hint'); m.appendChild(msg);
   const r = el('div', 'row'), si = el('button', '', 'Salva'), no = el('button', 'ghost', 'Annulla');
   si.onclick = async () => { const err = await alSalva(letti); if (err) msg.textContent = err; };
@@ -4143,7 +4372,8 @@ function disegnaScheda() {
   const b = reg.batterie.get(reg.scelta);
   if (!b) { box.appendChild(el('div', 'note', 'Tocca una batteria o una cella nell\'elenco.')); return; }
   const nomiTipo = {pacco: 'batteria intera', cella: 'cella ' + b.pos + ' contando dal meno', gruppo: 'gruppo in parallelo ' + b.pos, sfusa: 'cella sfusa'};
-  box.appendChild(el('h2', '', b.codice));
+  const testa = el('div', 'testaScheda'), tDati = el('button', 'ghost', 'Modifica dati');
+  testa.append(el('h2', '', b.codice), tDati); box.appendChild(testa);
   if (guasta(b)) box.appendChild(el('div', 'alert bad', 'GUASTA dal ' + dataOra(b.guastaDa || b.creato).slice(0, 10) + (b.guastaPerche ? ': ' + b.guastaPerche : '') + '. Non va ricaricata: l\'app non accende su questa scheda.'));
   else if (bloccoGuasta(b)) box.appendChild(el('div', 'alert bad', bloccoGuasta(b) + ' L\'app non accende.'));
   const voti = riquadroPagella(b.codice, () => { disegnaElenco(); disegnaScheda(); });
@@ -4155,7 +4385,7 @@ function disegnaScheda() {
   riga(dl, 'Note', b.note);
   box.appendChild(dl);
   if (!voti && !guasta(b) && (b.tipo === 'pacco' || b.tipo === 'sfusa')) box.appendChild(el('div', 'hint', 'Pagella: arriva con la prima scarica completa. Batteria piena, poi «Scarica (EBC)» fino allo stacco.'));
-  if (mancaDato(b)) box.appendChild(el('div', 'alert bad', mancaDato(b).replace(' Scrivilo in «Registro batterie», «Modifica dati».', ' Tocca «Modifica dati» qui sotto. Finché manca, l\'app non accende e non scarica.')));
+  if (mancaDato(b)) box.appendChild(el('div', 'alert bad', mancaDato(b).replace(' Scrivilo in «Registro batterie», «Modifica dati».', ' Tocca «Modifica dati» qui sopra. Finché manca, l\'app non accende e non scarica.')));
 
   if (b.tipo === 'pacco') {                                        // tabella delle celle e controllo del bilanciamento
     const celle = figli(b.codice);
@@ -4192,9 +4422,13 @@ function disegnaScheda() {
     const e = {id: nuovoId(), codice: b.codice, t: Date.now(), tipo: 'nota', testo: f.testo.value.trim()};
     await salvaEvento(e); mandaGoogle([e]); disegnaScheda();
   });
-  const fDati = modulo('Dati della scheda', [
-      {id: 'marca', nome: 'Marca', tipo: 'riga', valore: b.marca}, {id: 'modello', nome: 'Nome batteria', tipo: 'riga', valore: b.modello},
-      {id: 'cella', nome: 'Nome della pila', tipo: 'riga', valore: b.cella}, {id: 'capMah', nome: 'Capacità (mAh)', tipo: 'numero', passo: '1', valore: b.capMah || ''},
+  // la batteria come sarebbe coi dati scritti adesso nel modulo: da lì esce il nome proposto
+  const come = f => Object.assign({}, b, {marca: pulito(f.marca.value), modello: '', chimica: f.chimica.value, capMah: parseFloat(f.capMah.value) || 0, celleSerie: b.tipo === 'pacco' ? parseInt(f.celleSerie.value, 10) || 0 : 1});
+  const usate = campo => f => giaUsate(campo, b.sistema, f[campo].value, b), padre = padreDi(b), sue = b.tipo === 'pacco' ? figli(b.codice) : [];
+  const fDati = modulo('Dati di ' + b.codice, [
+      {id: 'marca', nome: 'Marca', tipo: 'riga', valore: b.marca, usate: usate('marca')},
+      {id: 'modello', nome: 'Nome batteria (che modello è, uguale per tutte quelle uguali)', tipo: 'riga', valore: b.modello, usate: f => f.capMah && f.chimica && f.celleSerie ? [padre ? padre.modello : nomeProposto(come(f)), ...usate('modello')(f)] : []},
+      {id: 'cella', nome: 'Nome della pila', tipo: 'riga', valore: b.cella, usate: usate('cella')}, {id: 'capMah', nome: 'Capacità (mAh)', tipo: 'numero', passo: '1', valore: b.capMah || ''},
       {id: 'chimica', nome: 'Tipo di batteria (li-ion è il litio più comune)', tipo: 'scelta', voci: ['', ...TIPI_BATTERIA], valore: chimicaDi(b)},
       {id: 'celleSerie', nome: 'Celle in serie (solo per la batteria intera)', tipo: 'numero', passo: '1', valore: b.celleSerie || ''},
       {id: 'dati', nome: 'Dati', tipo: 'riga', valore: b.dati}, {id: 'note', nome: 'Note', tipo: 'testo', valore: b.note}],
@@ -4203,7 +4437,8 @@ function disegnaScheda() {
       if (!f.chimica.value) return 'Scegli il tipo di batteria: senza, l\'app non sa quali volt sono giusti.';
       if (b.tipo === 'pacco' && limitiPer(f.chimica.value) && !(n > 0)) return 'Scrivi quante celle ha in serie: una 14,4 V al litio ne ha 4, una 18 V ne ha 5, una batteria da auto ne ha 6.';
       if (capSbagliata(cap, f.chimica.value)) return capSbagliata(cap, f.chimica.value);
-      Object.assign(b, {marca: f.marca.value.trim(), modello: f.modello.value.trim(), cella: f.cella.value.trim(), capMah: cap > 0 ? cap : null,
+      if (pulito(f.modello.value) !== (b.modello || '')) await rinomina(b, pulito(f.modello.value));       // anche alle sue celle, se si chiamavano uguale
+      Object.assign(b, {marca: pulito(f.marca.value), cella: f.cella.value.trim(), capMah: cap > 0 ? cap : null,
         chimica: f.chimica.value, celleSerie: n > 0 ? n : (b.tipo === 'pacco' ? 0 : 1), dati: f.dati.value.trim(), note: f.note.value.trim()});
       await salvaBatteria(b); riempiCellaSel(); disegnaElenco(); disegnaScheda();
     });
@@ -4225,7 +4460,7 @@ function disegnaScheda() {
 
   const apri = m => () => { [fMis, fNota, fDati, fDom, fGuasta].forEach(x => { if (x !== m) x.hidden = true; }); m.hidden = !m.hidden; };
   mk('Misura', apri(fMis), true); mk('Nota', apri(fNota)); mk('Foto', () => fotoIn.click());
-  mk('Chiedi a Claude', apri(fDom)); mk('Modifica dati', apri(fDati));
+  mk('Chiedi a Claude', apri(fDom)); tDati.onclick = apri(fDati);
   mk('Usa nel telecomando', () => { $('cellaSel').value = b.codice; $('cellaSel').dispatchEvent(new Event('change')); mostraVista('tele'); });
   if (guasta(b)) {
     const via = mk('Non è più guasta', async () => {              // due tocchi, come per «Elimina»
@@ -4239,7 +4474,9 @@ function disegnaScheda() {
     try { const e = {id: nuovoId(), codice: b.codice, t: Date.now(), tipo: 'foto', foto: await riduciFoto(f), testo: ''}; await salvaEvento(e); disegnaScheda(); }
     catch (err) { $('regMsg').textContent = 'Foto non salvata: ' + (err && err.message || err); }
   };
-  box.append(tasti, fotoIn, fMis, fNota, fDom, fDati, fGuasta);
+  fDati.insertBefore(el('div', 'hint', 'Il codice ' + b.codice + ' non si cambia: è scritto sulla batteria e nelle righe già mandate al foglio.'), fDati.children[1]);
+  testa.after(fDati);                                              // si apre lì dove hai toccato
+  box.append(tasti, fotoIn, fMis, fNota, fDom, fGuasta);
 
   const st = el('div', 'storia'), ev = eventiDi(b.codice);
   if (!ev.length) st.appendChild(el('div', 'note', 'Ancora niente in questa scheda. Le cariche arrivano dal telecomando; misure, note e foto le aggiungi da qui.'));

@@ -26,6 +26,13 @@ I limiti legati alla batteria (tipo, celle, capacità) li controlla l'app, quind
 - Celle **guaste**: segnate nella scheda, l'app non accende su di loro né sul pacco che le contiene.
 - Aspetto scelto nelle **Opzioni** («Tutto nero» di partenza). Spunta per lasciar spegnere lo schermo durante la carica (parte spenta).
 
+## Versione 16.2: i campi imparano dalle batterie già scritte
+Il codice dice **quale** batteria è (`MIL-02`), il nome dice **che modello** è (`M18 5 Ah`): due batterie uguali hanno codici diversi e lo stesso nome. Scrivendoli a mano ogni volta uscivano tre nomi diversi per tre batterie.
+- **Scheda nuova.** In cima ci sono i modelli che ci sono già: un tocco copia tutti i dati e propone il primo numero libero. Sotto i campi ci sono le scritte già usate. Il nome esce da solo: prima quello delle batterie uguali, poi lo stile delle altre dello stesso sistema, poi volt e ampere-ora.
+- **Propone, non comanda.** Un campo riempito dall'app ha il bordo tratteggiato e si aggiorna da solo; appena ci scrive la persona, l'app non lo tocca più. Tipo di batteria, volt e celle non li indovina mai dal solo sistema: da quelli dipendono i limiti di carica e scarica.
+- **Nomi già dati.** Se due batterie uguali hanno nomi diversi, o un nome ripete soltanto il codice, il registro mostra il nome di adesso e quello proposto. Cambia solo se la persona tocca «Metti questi nomi»; poi c'è «Annulla». Con «Lascia così» non lo chiede più.
+- **«Modifica dati»** è accanto al codice, in cima alla scheda, e ha gli stessi suggerimenti. Cambiando il nome di un pacco cambia anche quello delle sue celle.
+
 ## Versione 16.1: il giudizio alla prima prova, corretto sulla prima scarica vera
 La prima scarica completa fatta col vero EBC-A20 è di un pacco Milwaukee da 5000 mAh: 3407 mAh da 20,51 a 17,00 V con 2 A. La 16 scriveva «Da capire», la 16.1 «Sembra buona».
 - **Cosa non andava.** Dalla forma della curva l'app capisce a quali tipi di cella somiglia, e scarta un tipo se direbbe che la batteria tiene più del 15% sopra l'etichetta. Così, a parità di curva, chi dava più mAh poteva avere un giudizio peggiore.
@@ -133,6 +140,7 @@ il gemello libero di Helvetica. Testi delle licenze in `licenze/`.
 - `node prove/prove-conti.js` rifà i diciotto casi della 15.4 (tablet che dorme, app chiusa, cavo staccato, pinza staccata, foglio Google che non risponde).
 - `node prove/prove-grafico.js` controlla il grafico della 15.5: i numeri scritti devono essere quelli della prova, e le scritte non si devono toccare (anche su trecento prove inventate a caso; `SEME=7` ne sceglie altre).
 - `node prove/prove-pagella.js` controlla la pagella della 16 su scariche di cui si conosce la verità (`prove/curve-celle.json`, celle nuove e invecchiate, dai modelli di PyBaMM): prima prova, confronto, gradi, prove che non contano, voci storte.
+- `node prove/prove-nomi.js` controlla i suggerimenti della 16.2: la regola dei nomi, la scheda nuova, «Modifica dati», «Annulla», e i nomi cambiati mentre una scarica è in corso.
 - `node prove/prove-copia.js` controlla che la pagina si apra dalla copia sul tablet quando la rete è lenta o non c'è.
 - `node prove/prove-regole.js` controlla undici regole che le altre prove non toccano (pinze, limiti, ordine dei comandi, blocco fra i due apparecchi).
 - `node prove/prove-a-caso.js` fa otto giri di gesti a caso (cariche, scariche, manopole, batterie cambiate, SPEGNI nei momenti peggiori) e segna ogni regola di sicurezza che si rompe.
