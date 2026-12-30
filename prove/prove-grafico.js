@@ -111,7 +111,7 @@ CASI[4] = ['Nel registro: cariche vecchie, col buco, storte', {}, async (x, vero
 CASI[5] = ['Dopo la fine: cosa resta, e cosa si vede riaprendo l\'app', {}, async (x, vero) => {
   const {page} = x;
   vero(await scaricaM18(x), 'la scarica parte'); await aspetta(32000);
-  await page.evaluate(() => Object.assign(__ebcFinto, {vPieno: 17.3, vVuoto: 17.2})); await x.finche(() => ebc.sess && !ebc.sess.aperta, 5000); await aspetta(800);        // la batteria arriva in fondo
+  await page.evaluate(() => Object.assign(__ebcFinto, {vPieno: 17.3, vVuoto: 17.2})); await x.finche(() => ebc.sess && !ebc.sess.aperta, 5000); await x.finche(() => / alle \d\d:\d\d$/.test(document.querySelector('#ebcAndamento .lettura').textContent), 5000);        // la batteria arriva in fondo, e il grafico si ridisegna
   const e = await page.evaluate(() => reg.eventi.find(e => e.tipo === 'scarica'));
   vero(e && e.curva.every(q => q.length === 4) && e.curva[e.curva.length - 1][3] === e.mah && Math.abs(e.ohm - 0.22) < 0.01, 'nel registro ogni punto ha i suoi mAh (ultimo ' + (e && e.curva[e.curva.length - 1][3]) + ' su ' + (e && e.mah) + '), e c\'è la resistenza: ' + (e && e.ohm) + ' ohm');
   const t = await leggi(x), s = await page.evaluate(() => ({su: document.querySelector('#ebcAndamento .lettura').textContent, l: document.getElementById('ebcEntroL').textContent, attesa: document.getElementById('ebcAttesa').hidden}));
