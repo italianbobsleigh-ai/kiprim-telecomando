@@ -105,18 +105,20 @@ CASI[3] = ['«Fine carica» solo quando è vera', {prima: foglio}, async (x, ver
 
 CASI[4] = ['Carica: app chiusa e riaperta con l\'uscita accesa', {prima: foglio}, async (x, vero) => {
   await inCarica(x, 'VES-01-C3'); await sposta(x, 9000); await aspetta(1200); await sposta(x, 9000); await aspetta(5500);
-  const prima = await x.page.evaluate(() => sess.mah);
+  const [prima, gia] = await x.page.evaluate(() => [sess.mah, sess.sBuco]), chiusa = Date.now();       // gia: a computer carico uno dei due salti da 9 s può passare i 10, e allora era già tempo non visto
   await x.riapri(10 * MIN);
   await x.finche(() => reg.eventi.some(e => e.parziale), 4000);
   const tracce = await eventi(x, 'carica'); await aspetta(3500);
   vero(tracce.length <= 1 && !(await righe(x, 'VES-01-C3')).length, 'app chiusa a metà carica: alla riapertura c\'è al massimo una traccia, e nel foglio Google ancora niente');
-  await x.collegaKiprim(); await aspetta(2500);
+  await x.collegaKiprim();
+  const finoA = gia + 600 + (Date.now() - chiusa) / 1000 + 6, giusto = s => s >= gia + 598 && s <= finoA;       // i 10 minuti, più quello che è passato davvero fino al collegamento (a computer carico è di più), più i 5 secondi fra due salvataggi
+  await aspetta(2500);
   const m = await x.page.evaluate(() => ({mah: sess.mah, buco: sess.sBuco, cella: document.getElementById('cellaSel').value}));
-  vero(m.cella === 'VES-01-C3' && m.mah > prima && vicino(m.buco, 600, 25), 'ricollegata: riprende da ' + n1(prima) + ' mAh, adesso ' + n1(m.mah) + ', e segna ' + Math.round(m.buco) + ' s non visti');
+  vero(m.cella === 'VES-01-C3' && m.mah > prima && giusto(m.buco), 'ricollegata: riprende da ' + n1(prima) + ' mAh, adesso ' + n1(m.mah) + ', e segna ' + Math.round(m.buco) + ' s non visti');
   await x.spegni(); await x.finche(() => reg.eventi.some(e => e.tipo === 'carica' && !e.parziale)); await aspetta(400);
   if (process.env.VEDI) console.log(await x.page.evaluate(() => JSON.stringify(campioni.map(c => [Math.round((c.t - campioni[0].t) / 1000), c.a, +c.acceso, +c.mah.toFixed(2), Math.round(c.buco)]))));
   const c = await eventi(x, 'carica');
-  vero(c.length === 1 && !c[0].parziale && c[0].durataMs > 10 * MIN && vicino(c[0].bucoS, 600, 25) && vicino(c[0].mahMancanti[1], 167, 9), 'nel registro una carica sola e intera: ' + JSON.stringify(c.map(e => [e.parziale || false, n1(e.mah), e.bucoS, e.mahMancanti, Math.round(e.durataMs / 1000)])));
+  vero(c.length === 1 && !c[0].parziale && c[0].durataMs > 10 * MIN && giusto(c[0].bucoS) && c[0].mahMancanti[1] >= (gia + 598) / 3.6 - 2 && c[0].mahMancanti[1] <= finoA / 3.6 + 2, 'nel registro una carica sola e intera: ' + JSON.stringify(c.map(e => [e.parziale || false, n1(e.mah), e.bucoS, e.mahMancanti, Math.round(e.durataMs / 1000)])));
   await x.finche(() => rete.righe.some(r => r.tipo === 'carica')); await aspetta(300);
   vero((await righe(x, 'VES-01-C3')).map(r => r.tipo).join() === 'carica', 'e nel foglio una riga sola, quella intera');
 }];

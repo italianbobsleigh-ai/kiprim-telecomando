@@ -26,6 +26,13 @@ I limiti legati alla batteria (tipo, celle, capacità) li controlla l'app, quind
 - Celle **guaste**: segnate nella scheda, l'app non accende su di loro né sul pacco che le contiene.
 - Aspetto scelto nelle **Opzioni** («Tutto nero» di partenza). Spunta per lasciar spegnere lo schermo durante la carica (parte spenta).
 
+## Versione 16.3: gli ampere giusti per ogni batteria
+Scegliendo una batteria l'app aggiornava lo stacco e il tempo, ma lasciava gli ampere di quella di prima: i 3 A di una 12 Ah restavano scritti anche per una 3 Ah.
+- **Ampere dalla capacità.** 0,4 volte la capacità: 2 A per una da 5 Ah, 1,2 A per una da 3 Ah, 1 A per una cella da 2600 mAh. È lo stesso sforzo per tutte, così le prove si confrontano. Mai più di 3 A (e di 63 W), per non scaldare i contatti e l'EBC; il piombo 0,1 volte.
+- **Una batteria già provata** ripropone gli ampere dell'ultima prova completa, come prima: se si scrivono ampere diversi, la domanda avvisa che la pagella non potrà confrontarle.
+- **Troppi ampere** per una batteria piccola: la domanda lo dice, poi decide la persona.
+- Se nella scheda manca la capacità il campo resta vuoto. I tasti pronti («Milwaukee M18 · 2 A») si vedono solo quando non è scelta nessuna batteria.
+
 ## Versione 16.2: i campi imparano dalle batterie già scritte
 Il codice dice **quale** batteria è (`MIL-02`), il nome dice **che modello** è (`M18 5 Ah`): due batterie uguali hanno codici diversi e lo stesso nome. Scrivendoli a mano ogni volta uscivano tre nomi diversi per tre batterie.
 - **Scheda nuova.** In cima ci sono i modelli che ci sono già: un tocco copia tutti i dati e propone il primo numero libero. Sotto i campi ci sono le scritte già usate. Il nome esce da solo: prima quello delle batterie uguali, poi lo stile delle altre dello stesso sistema, poi volt e ampere-ora.
@@ -140,6 +147,7 @@ il gemello libero di Helvetica. Testi delle licenze in `licenze/`.
 - `node prove/prove-conti.js` rifà i diciotto casi della 15.4 (tablet che dorme, app chiusa, cavo staccato, pinza staccata, foglio Google che non risponde).
 - `node prove/prove-grafico.js` controlla il grafico della 15.5: i numeri scritti devono essere quelli della prova, e le scritte non si devono toccare (anche su trecento prove inventate a caso; `SEME=7` ne sceglie altre).
 - `node prove/prove-pagella.js` controlla la pagella della 16 su scariche di cui si conosce la verità (`prove/curve-celle.json`, celle nuove e invecchiate, dai modelli di PyBaMM): prima prova, confronto, gradi, prove che non contano, voci storte.
+- `node prove/prove-ampere.js` controlla gli ampere proposti dalla 16.3, batteria per batteria, e gli avvisi nella domanda.
 - `node prove/prove-nomi.js` controlla i suggerimenti della 16.2: la regola dei nomi, la scheda nuova, «Modifica dati», «Annulla», e i nomi cambiati mentre una scarica è in corso.
 - `node prove/prove-copia.js` controlla che la pagina si apra dalla copia sul tablet quando la rete è lenta o non c'è.
 - `node prove/prove-regole.js` controlla undici regole che le altre prove non toccano (pinze, limiti, ordine dei comandi, blocco fra i due apparecchi).
