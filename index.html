@@ -252,6 +252,7 @@
   input[data-mio]{border-style:dashed;border-color:var(--volt)}
   .nomi{display:grid;grid-template-columns:max-content auto max-content 1fr;gap:6px 10px;font-size:15px;align-items:baseline}
   .nomi .prima{color:var(--dim);overflow-wrap:anywhere} .nomi .freccia{color:var(--dim)} .nomi .dopo{font-weight:650;overflow-wrap:anywhere}
+  #ebcRicette button.sel{border-color:var(--volt);box-shadow:0 0 0 1px var(--volt) inset}
   .testaScheda{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
   .testaScheda h2{margin:0} .testaScheda button{min-height:40px;padding:8px 14px;font-size:14px}
   .risposta{white-space:pre-wrap;font-size:14.5px;line-height:1.55;margin-top:10px;background:var(--volt-bg);border:1px solid var(--volt-line);border-radius:12px;padding:12px 14px}
@@ -684,11 +685,7 @@
   <div class="row">
     <div class="half"><label for="ebcSetMin">Tempo massimo (minuti, 0 = nessuno)</label><input id="ebcSetMin" type="number" min="0" max="999" step="1" value="0"></div>
   </div>
-  <div class="row" id="ebcRicette" style="margin-top:6px">
-    <button class="ghost" data-a="1.00" data-v="3.00">Cella 18650 · 1 A · 3,00 V</button>
-    <button class="ghost" data-a="1.00" data-v="13.60">Vesco 4S · 1 A · 13,6 V</button>
-    <button class="ghost" data-a="2.00" data-v="17.00">Milwaukee M18 · 2 A · 17,0 V</button>
-  </div>
+  <div class="row" id="ebcRicette" style="margin-top:6px"></div>
   <div class="row" style="margin-top:14px">
     <button id="ebcAvvia" class="accendi" disabled>Avvia scarica…</button>
   </div>
@@ -5217,7 +5214,7 @@ function controlloScarica(b, v, p) {
 
 function notaEbcCella() {
   const b = ebcBatteria(), ferma = b ? bloccoGuasta(b) || mancaDato(b) : '', cons = ampereConsigliati(b);
-  $('ebcRicette').hidden = !!cons;                                // con la batteria scelta i valori sono già i suoi: un tasto «M18 · 2 A» va bene solo per una da 5 Ah
+  disegnaRicette();
   $('ebcCellaNota').classList.toggle('guasta', !!ferma);
   if (!b) { $('ebcCellaNota').textContent = 'Scegli la cella o la batteria: l\'app propone lo stacco giusto e a fine scarica salva da sola i mAh nel registro.'; return; }
   if (ferma) { $('ebcCellaNota').textContent = ferma + ' L\'app non avvia la scarica.'; return; }
@@ -5237,6 +5234,37 @@ function daRifare(b) {
   const u = b ? ultimaCompleta(b.codice) : null, vs = b ? staccoConsigliato(b) : null;
   return u && !(vs && u.vStacco < 0.99 * vs) ? u : null;
 }
+// I valori giusti per una batteria: quelli dell'ultima prova completa, oppure quelli consigliati. null = non li so.
+const minutiPer = (capMah, a) => { const m = Math.ceil(capMah / (a * 1000) * 60 * 1.3); return m > 999 ? 0 : m; };      // l'EBC non va oltre 999: fermarsi prima dello stacco darebbe una capacità più piccola di quella vera
+function valoriPer(b) {
+  const u = daRifare(b), a = u ? u.aSet : ampereConsigliati(b), vs = u ? u.vStacco : staccoConsigliato(b);
+  return a && vs && b.capMah > 0 ? {a: a.toFixed(2), v: vs.toFixed(2), min: String(minutiPer(b.capMah, a))} : null;
+}
+/* I tasti pronti. Con una batteria scelta ce n'è uno solo, coi suoi valori: serve a rimetterli dopo averli cambiati.
+   Senza batteria scelta ce n'è uno per ogni modello che c'è nel registro. Un tasto uguale per tutte le M18 andrebbe bene solo per quella da 5 Ah. */
+function disegnaRicette() {
+  const box = $('ebcRicette'), b = ebcBatteria(), lista = [], scrivi = r => r.a + ' A · ' + r.v + ' V' + (r.min === '0' ? '' : ' · ' + r.min + ' minuti');
+  if (b) { const r = bloccoGuasta(b) || mancaDato(b) ? null : valoriPer(b); if (r) lista.push(['Valori per ' + b.codice + ': ' + scrivi(r), r]); }
+  else {
+    lista.push(['Cella 18650 · ' + scrivi({a: '1.00', v: '3.00', min: '0'}), {a: '1.00', v: '3.00', min: '0'}]);
+    modelliNoti().filter(m => m.da.tipo === 'pacco').slice(0, 6).forEach(m => { const vs = staccoConsigliato(m.da), a = ampereConsigliati(m.da); if (a && vs) { const r = {a: a.toFixed(2), v: vs.toFixed(2), min: String(minutiPer(m.da.capMah, a))}; lista.push([m.nome + ' · ' + scrivi(r), r]); } });
+  }
+  const firma = lista.map(x => x[0]).join('|');
+  box.hidden = !lista.length;
+  if (box.dataset.firma !== firma) {                              // rifatti solo se cambiano: un tasto non deve sparire sotto il dito
+    box.dataset.firma = firma; box.innerHTML = '';
+    lista.forEach(([testo, r]) => {
+      const t = document.createElement('button'); t.className = 'ghost'; t.textContent = testo; Object.assign(t.dataset, r);
+      t.onclick = () => { chiudiDomandaEbc(); $('ebcSetA').value = r.a; $('ebcSetV').value = r.v; $('ebcSetMin').value = r.min; ['ebcSetA', 'ebcSetV', 'ebcSetMin'].forEach(id => salva('kiprim3.' + id, $(id).value)); ebcEsito('', ''); segnaRicetta(); };
+      box.appendChild(t);
+    });
+  }
+  segnaRicetta();
+}
+function segnaRicetta() {                                         // il tasto acceso è quello coi valori scritti adesso
+  const n = id => parseFloat($(id).value);
+  [...$('ebcRicette').children].forEach(t => t.classList.toggle('sel', n('ebcSetA') === +t.dataset.a && n('ebcSetV') === +t.dataset.v && (n('ebcSetMin') || 0) === +t.dataset.min));
+}
 // Scegliendo una batteria propongo ampere, stacco e un tempo massimo di riserva; se l'ho già provata, i valori di allora. Se non so cos'è, il campo resta vuoto: meglio che un numero a caso.
 function proponiDaBatteria() {
   const u = daRifare(ebcBatteria()), vs = u ? u.vStacco : staccoConsigliato(ebcBatteria());
@@ -5244,13 +5272,12 @@ function proponiDaBatteria() {
   if (b) { $('ebcSetA').value = u ? u.aSet.toFixed(2) : cons ? cons.toFixed(2) : ''; salva('kiprim3.ebcSetA', $('ebcSetA').value); }     // mai gli ampere rimasti dalla batteria di prima
   $('ebcSetV').value = vs ? vs.toFixed(2) : '';
   salva('kiprim3.ebcSetV', $('ebcSetV').value);
-  propostaTempo();
+  propostaTempo(); segnaRicetta();
 }
 function propostaTempo() {
   const b = ebcBatteria(), a = parseFloat($('ebcSetA').value);
   if (!(b && b.capMah > 0 && a > 0)) return;
-  const min = Math.ceil(b.capMah / (a * 1000) * 60 * 1.3);
-  $('ebcSetMin').value = min > 999 ? 0 : min;                  // l'EBC non va oltre 999: fermarsi prima dello stacco darebbe una capacità più piccola di quella vera
+  $('ebcSetMin').value = minutiPer(b.capMah, a);
 }
 
 /* ---------- Kiprim ed EBC sulla stessa batteria: blocco reciproco ----------
@@ -5958,13 +5985,11 @@ $('ebcCella').addEventListener('change', () => {
   disegnaEbc();
 });
 $('ebcSetA').addEventListener('change', propostaTempo);
-document.querySelectorAll('#ebcRicette button').forEach(b => {
-  b.onclick = () => { chiudiDomandaEbc(); $('ebcSetA').value = b.dataset.a; $('ebcSetV').value = b.dataset.v; propostaTempo(); ebcEsito('', ''); };
-});
 ['ebcSetA', 'ebcSetV', 'ebcSetMin'].forEach(id => {
   const v = carica('kiprim3.' + id, null); if (v !== null) $(id).value = v;
   $(id).addEventListener('change', () => salva('kiprim3.' + id, $(id).value));
   $(id).addEventListener('input', () => chiudiDomandaEbc('hai cambiato i valori'));
+  $(id).addEventListener('change', segnaRicetta); $(id).addEventListener('input', segnaRicetta);
 });
 ebc.guardia = setInterval(guardiaEbc, 1000);
 if (!haSeriale && !haUSB && !window.__trasportoEbcDiProva) $('ebcConn').disabled = true;

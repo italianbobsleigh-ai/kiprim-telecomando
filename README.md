@@ -31,7 +31,8 @@ Scegliendo una batteria l'app aggiornava lo stacco e il tempo, ma lasciava gli a
 - **Ampere dalla capacità.** 0,4 volte la capacità: 2 A per una da 5 Ah, 1,2 A per una da 3 Ah, 1 A per una cella da 2600 mAh. È lo stesso sforzo per tutte, così le prove si confrontano. Mai più di 3 A (e di 63 W), per non scaldare i contatti e l'EBC; il piombo 0,1 volte.
 - **Una batteria già provata** ripropone gli ampere dell'ultima prova completa, come prima: se si scrivono ampere diversi, la domanda avvisa che la pagella non potrà confrontarle.
 - **Troppi ampere** per una batteria piccola: la domanda lo dice, poi decide la persona.
-- Se nella scheda manca la capacità il campo resta vuoto. I tasti pronti («Milwaukee M18 · 2 A») si vedono solo quando non è scelta nessuna batteria.
+- **Il tasto segue la batteria.** Al posto di «Milwaukee M18 · 2 A», che andava bene solo per una da 5 Ah, c'è «Valori per MIL-04: 3.00 A · 17.00 V · 312 minuti»: è acceso quando i campi sono quelli, e li rimette se sono stati cambiati. Senza batteria scelta c'è un tasto per ogni modello scritto nel registro.
+- Se nella scheda manca la capacità il campo resta vuoto.
 
 ## Versione 16.2: i campi imparano dalle batterie già scritte
 Il codice dice **quale** batteria è (`MIL-02`), il nome dice **che modello** è (`M18 5 Ah`): due batterie uguali hanno codici diversi e lo stesso nome. Scrivendoli a mano ogni volta uscivano tre nomi diversi per tre batterie.
