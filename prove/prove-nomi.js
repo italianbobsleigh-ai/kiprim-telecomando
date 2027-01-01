@@ -139,6 +139,25 @@ CASI[6] = ['Cambiare i nomi mentre una scarica è in corso', async (x, vero) => 
   vero(await x.finche(() => reg.eventi.some(e => e.tipo === 'scarica' && e.codice === 'MIL-04'), 6000), 'la scarica è nel registro di MIL-04');
 }];
 
+CASI[7] = ['L\'elenco delle batterie: una riga sola per ognuna', async (x, vero) => {
+  const {page} = x;
+  await page.evaluate(async src => { const mil = eval(src); await mil(1, 'M18 5 Ah', 5000); await mil(2, 'M18 5 Ah', 5000); await mil(5, '', null, {marca: ''}); await mil(6, 'M18 2 Ah', 2000, {stato: 'guasta'});
+    await salvaBatteria({codice: 'SFU-001', tipo: 'sfusa', sistema: 'SFU', pacco: 1, pos: 0, marca: 'Samsung', modello: '26E', capMah: 2600, chimica: 'li-ion', celleSerie: 1, note: '', creato: 1e12}); riempiCellaSel(); }, MIL);
+  const leggi = id => page.evaluate(id => [...document.getElementById(id).children].map(r => r.tagName === 'OPTGROUP' ? {titolo: r.label, dentro: [...r.children].map(o => o.value + '|' + o.textContent)} : r.value + '|' + r.textContent), id);
+  const e = await leggi('ebcCella'), k = await leggi('cellaSel'), righe = e.filter(r => typeof r === 'string'), titoli = e.filter(r => r.titolo);
+  vero(JSON.stringify(e) === JSON.stringify(k), 'le due liste, EBC e Kiprim, sono uguali');
+  vero(righe.includes('MIL-01|MIL-01 · Milwaukee M18 5 Ah') && righe.includes('MIL-02|MIL-02 · Milwaukee M18 5 Ah'), '«MIL-01 · Milwaukee M18 5 Ah» è una riga che si sceglie');
+  vero([...righe, ...titoli.map(t => t.titolo), ...titoli.flatMap(t => t.dentro)].filter(r => /MIL-01/.test(r)).length === 1, 'e MIL-01 compare una volta sola');
+  vero(righe.includes('MIL-05|MIL-05') && righe.includes('SFU-001|SFU-001 · Samsung 26E') && righe.includes('MIL-06|MIL-06 · Milwaukee M18 2 Ah · GUASTA'), 'senza nome resta il codice; una cella sfusa ha una riga; la guasta è scritta');
+  vero(righe.includes('VES-01|VES-01 · Vesco X30-B1 (batteria intera)') && titoli.length === 4 && titoli[0].titolo === 'celle di VES-01' && titoli[0].dentro[0] === 'VES-01-C1|VES-01-C1 (cella 1 dal meno)' && titoli[0].dentro.length === 4, 'un pacco con le sue celle: il pacco intero, e sotto «celle di VES-01»');
+  const tutti = [...righe, ...titoli.flatMap(t => t.dentro)].map(r => r.split('|')[0]).filter(Boolean);
+  vero(new Set(tutti).size === tutti.length && tutti.length === await page.evaluate(() => reg.batterie.size), 'ci sono tutte le batterie del registro, nessuna due volte');
+  await x.vista('ebc'); await x.scrivi('ebcCella', 'MIL-02');
+  vero(await page.evaluate(() => ebcBatteria().codice) === 'MIL-02' && await page.inputValue('#ebcSetV') === '17.00', 'scelta MIL-02: lo stacco è il suo');
+  await page.evaluate(() => rinomina(reg.batterie.get('MIL-02'), 'M18 5 Ah B')); await page.evaluate(() => riempiCellaSel());
+  vero(await page.evaluate(() => ebcCella.value === 'MIL-02' && ebcCella.selectedOptions[0].textContent) === 'MIL-02 · Milwaukee M18 5 Ah B', 'cambiato il nome, resta scelta e la riga si aggiorna');
+}];
+
 (async () => {
   const soli = process.argv.slice(2).map(Number).filter(Boolean);
   const fai = async (n) => {
