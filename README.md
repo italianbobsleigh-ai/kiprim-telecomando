@@ -33,6 +33,7 @@ Scegliendo una batteria l'app aggiornava lo stacco e il tempo, ma lasciava gli a
 - **Troppi ampere** per una batteria piccola: la domanda lo dice, poi decide la persona.
 - **Il tasto segue la batteria.** Al posto di «Milwaukee M18 · 2 A», che andava bene solo per una da 5 Ah, c'è «Valori per MIL-04: 3.00 A · 17.00 V · 312 minuti»: è acceso quando i campi sono quelli, e li rimette se sono stati cambiati. Senza batteria scelta c'è un tasto per ogni modello scritto nel registro.
 - Se nella scheda manca la capacità il campo resta vuoto.
+- **Una riga sola per batteria** negli elenchi «Cosa c'è attaccato»: prima ogni batteria chiusa compariva due volte, un titolo che non si poteva toccare e sotto la riga vera. Adesso c'è solo «MIL-01 · Milwaukee M18 5 Ah». I pacchi con le schede delle celle hanno il pacco intero e sotto «celle di VES-01».
 
 ## Versione 16.2: i campi imparano dalle batterie già scritte
 Il codice dice **quale** batteria è (`MIL-02`), il nome dice **che modello** è (`M18 5 Ah`): due batterie uguali hanno codici diversi e lo stesso nome. Scrivendoli a mano ogni volta uscivano tre nomi diversi per tre batterie.

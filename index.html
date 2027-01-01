@@ -3693,17 +3693,25 @@ document.querySelectorAll('#viste button').forEach(b => { b.onclick = () => most
 
 /* ---------- cosa c'è attaccato ai morsetti ---------- */
 
-function riempiCellaSel() {
-  const sel = $('cellaSel'), prima = carica('kiprim3.cella', '');
+/* L'elenco delle batterie, uguale per i morsetti del Kiprim e per le pinze dell'EBC: una riga sola per batteria, e ogni riga con un nome si può scegliere.
+   Solo i pacchi con le schede delle celle hanno sotto il titolo «celle di VES-01»: lì bisogna dire se è attaccato il pacco intero o una cella. */
+function riempiElencoBatterie(sel) {
+  const male = b => guasta(b) ? ' · GUASTA' : '';
   sel.innerHTML = '';
   sel.appendChild(new Option('niente da registrare', ''));
-  const pacchi = [...reg.batterie.values()].filter(b => b.tipo === 'pacco' || b.tipo === 'sfusa').sort((a, b) => a.codice.localeCompare(b.codice));
-  pacchi.forEach(p => {
-    const g = document.createElement('optgroup'); g.label = p.codice + ' · ' + [p.marca, p.modello].filter(Boolean).join(' ');
-    figli(p.codice).forEach(c => g.appendChild(new Option(c.codice + ' (cella ' + c.pos + ' dal meno)' + (guasta(c) ? ' · GUASTA' : ''), c.codice)));
-    g.appendChild(new Option(p.codice + (p.tipo === 'pacco' ? ' (batteria intera)' : '') + (guasta(p) ? ' · GUASTA' : ''), p.codice));
+  [...reg.batterie.values()].filter(b => b.tipo === 'pacco' || b.tipo === 'sfusa').sort((a, b) => a.codice.localeCompare(b.codice)).forEach(p => {
+    const celle = figli(p.codice), nome = [p.marca, p.modello].filter(Boolean).join(' ');
+    sel.appendChild(new Option(p.codice + (nome ? ' · ' + nome : '') + (celle.length ? ' (batteria intera)' : '') + male(p), p.codice));
+    if (!celle.length) return;
+    const g = document.createElement('optgroup'); g.label = 'celle di ' + p.codice;
+    celle.forEach(c => g.appendChild(new Option(c.codice + ' (cella ' + c.pos + ' dal meno)' + male(c), c.codice)));
     sel.appendChild(g);
   });
+}
+
+function riempiCellaSel() {
+  const sel = $('cellaSel'), prima = carica('kiprim3.cella', '');
+  riempiElencoBatterie(sel);
   sel.value = reg.batterie.has(prima) ? prima : '';
   notaCella();
   chiudiDomande('è cambiata una scheda del registro');            // i limiti vengono dalle schede: una domanda di prima non vale più
@@ -5146,15 +5154,7 @@ const ebcAttivo = () => !!(ebc.aperto && ebc.ultimo && ebc.ultimo.stato === 'att
 
 function riempiEbcCella() {
   const sel = $('ebcCella'), prima = sel.value || carica('kiprim3.ebcCella', '');
-  sel.innerHTML = '';
-  sel.appendChild(new Option('niente da registrare', ''));
-  const pacchi = [...reg.batterie.values()].filter(b => b.tipo === 'pacco' || b.tipo === 'sfusa').sort((a, b) => a.codice.localeCompare(b.codice));
-  pacchi.forEach(p => {
-    const g = document.createElement('optgroup'); g.label = p.codice + ' · ' + [p.marca, p.modello].filter(Boolean).join(' ');
-    figli(p.codice).forEach(c => g.appendChild(new Option(c.codice + ' (cella ' + c.pos + ' dal meno)' + (guasta(c) ? ' · GUASTA' : ''), c.codice)));
-    g.appendChild(new Option(p.codice + (p.tipo === 'pacco' ? ' (batteria intera)' : '') + (guasta(p) ? ' · GUASTA' : ''), p.codice));
-    sel.appendChild(g);
-  });
+  riempiElencoBatterie(sel);
   sel.value = reg.batterie.has(prima) ? prima : '';
   notaEbcCella();
   chiudiDomandaEbc('è cambiata una scheda del registro');      // i limiti vengono dalle schede

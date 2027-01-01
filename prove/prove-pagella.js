@@ -200,7 +200,7 @@ CASI[8] = ['Nella scheda «Scarica (EBC)»: compare alla fine, col consiglio di 
   vero(/^2\.00 17\.00 \|/.test(proposta) && /L'ultima prova completa era a 2\.00 A fino a 17\.00 V: rifalla con gli stessi valori/.test(proposta), 'scelta la batteria propone gli ampere e lo stacco dell\'ultima prova');
   vero(/Sembra buona/.test(await vista()) && !/ricarica MIL-02/.test(await vista()), 'scelta la batteria, si vede la sua ultima pagella');
   vero(await x.scarica(), 'la scarica parte'); await aspetta(600); vero(await vista() === '', 'durante la prova non c\'è: conta la curva');
-  vero(await x.finche(() => ebc.sess && !ebc.sess.aperta, 45000), 'arriva allo stacco da sola'); await aspetta(900);
+  vero(await x.finche(() => ebc.sess && !ebc.sess.aperta, 45000), 'arriva allo stacco da sola'); await x.finche(() => !document.getElementById('ebcPagella').hidden, 8000);   // salva e poi disegna: a computer carico ci mette di più
   const t = await vista(); vero(/^PAGELLA DI MIL-02 \| Consumata/.test(t) && /Adesso ricarica MIL-02, se non l'hai già fatto: una batteria al litio non va lasciata scarica/.test(t) && /della prima prova/.test(t), 'finita: «' + t.slice(0, 200) + '…»');
   const posto = await page.evaluate(() => ({su: document.getElementById('ebcPagella').getBoundingClientRect().bottom <= document.getElementById('ebcAndamento').getBoundingClientRect().top, id: reg.eventi.filter(e => e.codice === 'MIL-02' && e.tipo === 'scarica').length}));
   vero(posto.su && posto.id === 2, 'sta sopra la curva');
