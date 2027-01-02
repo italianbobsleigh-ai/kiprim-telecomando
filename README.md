@@ -30,6 +30,7 @@ I limiti legati alla batteria (tipo, celle, capacità) li controlla l'app, quind
 In «Registro batterie», il pulsante «Classifica» mette in fila le batterie con una scarica completa (`classifica.js`). Legge soltanto: non comanda e non salva niente.
 - **Tre ordini, non un voto solo**, perché di solito non vince la stessa. *Energia* (Wh): quanto lavoro fa. *Resa*: quanta parte dell'energia scritta sull'etichetta è uscita (volt per Ah: una M18 da 5 Ah ha scritto 90 Wh). *Resistenza* (ohm): quanto frena la corrente.
 - **Cosa non dice.** La resa non è la salute: la scarica si ferma prima di svuotare la batteria, quindi anche una nuova resta sotto il 100%. Gli ohm comprendono le pinze e i contatti. La pagina lo scrive, e accanto a ogni batteria c'è il giudizio della pagella.
+- **La didascalia** (dalla 16.6), sotto i tre pulsanti, spiega con parole semplici energia, resa e resistenza; quella scelta è in evidenza.
 - **Confronti alla pari.** Di ogni batteria conta l'ultima scarica completa. Se è stata fatta con uno stacco o con ampere diversi da quelli proposti, la riga lo dice. Differenze piccole (5% per energia e resa, un quarto per gli ohm) sono «quasi alla pari».
 - **Pacchi e celle** stanno in due elenchi. In fondo c'è chi è fuori classifica, e perché: guaste, prove interrotte, schede senza capacità.
 
