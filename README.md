@@ -26,6 +26,14 @@ I limiti legati alla batteria (tipo, celle, capacità) li controlla l'app, quind
 - Celle **guaste**: segnate nella scheda, l'app non accende su di loro né sul pacco che le contiene.
 - Aspetto scelto nelle **Opzioni** («Tutto nero» di partenza). Spunta per lasciar spegnere lo schermo durante la carica (parte spenta).
 
+## Versione 16.4: due batterie a confronto
+Per guardare, non comanda e non salva niente: legge le scariche del registro (`confronto.js`).
+- **Nel grafico.** In «Scarica (EBC)», il pulsante «Confronta» apre un menu con le altre batterie che hanno una scarica, prima quelle uguali. La curva scelta si disegna sopra quella che si sta guardando, anche mentre la scarica è in corso, col suo colore e il suo nome in fondo.
+  Le due curve sono messe **a parità di mAh usciti**, non di tempo: a 3 A una batteria arriva in fondo prima che a 2 A anche se è uguale. Se le celle in serie sono diverse, i volt dell'altra sono riportati a quelle che si guardano.
+- **Una accanto all'altra.** Dalla pagella («Confronta con un'altra») o dal grafico si apre una pagina con le due pagelle affiancate: giudizio, capacità, resistenza, energia, partenza, prova e cosa fare, riga per riga. Accanto ci sono le due curve; se le etichette sono diverse partono dalla percentuale dell'etichetta, perché in mAh la più grande vincerebbe sempre.
+- **Cosa dice in breve.** Con la stessa etichetta e la stessa prova dice quanto dà di meno una rispetto all'altra. Se una partiva più piena lo toglie dal conto: provato su 864 coppie di celle simulate, a contatti uguali sbaglia di 3 punti su cento (i mAh da soli 9). Sotto il 5% le dice uguali. Se quella che dà meno aveva anche contatti peggiori, non dà la colpa alla batteria.
+  Con prove diverse (stacco, ampere), prove interrotte o batterie di tipo diverso lo scrive e non giudica.
+
 ## Versione 16.3: gli ampere giusti per ogni batteria
 Scegliendo una batteria l'app aggiornava lo stacco e il tempo, ma lasciava gli ampere di quella di prima: i 3 A di una 12 Ah restavano scritti anche per una 3 Ah.
 - **Ampere dalla capacità.** 0,4 volte la capacità: 2 A per una da 5 Ah, 1,2 A per una da 3 Ah, 1 A per una cella da 2600 mAh. È lo stesso sforzo per tutte, così le prove si confrontano. Mai più di 3 A (e di 63 W), per non scaldare i contatti e l'EBC; il piombo 0,1 volte.
@@ -149,6 +157,7 @@ il gemello libero di Helvetica. Testi delle licenze in `licenze/`.
 - `node prove/prove-conti.js` rifà i diciotto casi della 15.4 (tablet che dorme, app chiusa, cavo staccato, pinza staccata, foglio Google che non risponde).
 - `node prove/prove-grafico.js` controlla il grafico della 15.5: i numeri scritti devono essere quelli della prova, e le scritte non si devono toccare (anche su trecento prove inventate a caso; `SEME=7` ne sceglie altre).
 - `node prove/prove-pagella.js` controlla la pagella della 16 su scariche di cui si conosce la verità (`prove/curve-celle.json`, celle nuove e invecchiate, dai modelli di PyBaMM): prima prova, confronto, gradi, prove che non contano, voci storte.
+- `node prove/prove-confronto.js` controlla il confronto della 16.4: il conto su celle di cui si conosce la capacità, il menu nel grafico, la pagina affiancata, e che guardare non mandi comandi.
 - `node prove/prove-ampere.js` controlla gli ampere proposti dalla 16.3, batteria per batteria, e gli avvisi nella domanda.
 - `node prove/prove-nomi.js` controlla i suggerimenti della 16.2: la regola dei nomi, la scheda nuova, «Modifica dati», «Annulla», e i nomi cambiati mentre una scarica è in corso.
 - `node prove/prove-copia.js` controlla che la pagina si apra dalla copia sul tablet quando la rete è lenta o non c'è.
