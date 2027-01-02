@@ -204,6 +204,16 @@
   #confTabella .chi b{font-size:18px} #confTabella .chi span{display:block;color:var(--dim);font-size:14px}
   #confTabella .chi i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:8px;vertical-align:5px;background:var(--volt)} #confTabella .chi i.due{background:var(--altra)}
   @media(min-width:980px){#vistaConf .colonne{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} #vistaConf .colonna:last-child .card{position:sticky;top:10px}}
+  /* la classifica */
+  #vistaClas .card{max-width:980px;margin:0 auto}
+  .posto{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 10px;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px 14px;min-height:0;margin-top:8px;font-weight:500;font-size:15px;line-height:1.4}
+  .posto .num{font-size:24px;font-weight:650;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--dim)} .posto .corpo,.posto .sotto{display:block;min-width:0}
+  .posto .capo{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px} .posto .capo b{font-size:17px} .posto .nome{flex:1 1 auto;color:var(--dim);font-size:14px;overflow-wrap:anywhere;min-width:0} .posto .b-idle{background:var(--panel)}
+  .striscia{display:block;height:14px;border:1px solid var(--asse);border-radius:4px;margin:9px 0 8px;overflow:hidden} .striscia i{display:block;height:100%;background:var(--accent);border-radius:0 3px 3px 0} .striscia.sola{border-color:transparent}
+  .posto .tre{display:grid;grid-template-columns:1.3fr .8fr 1fr;gap:10px} .posto .tre b{display:block;font-size:17px;font-weight:600;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap} .posto .tre .sel b{color:var(--txt);font-weight:700}
+  .posto .tre span span{font-size:13px;color:var(--dim)} .posto .sotto{font-size:13px;color:var(--dim);margin-top:6px} .posto .sotto.wa{color:var(--warn-fg)}
+  @media(max-width:480px){.posto{grid-template-columns:20px minmax(0,1fr);padding:12px} .posto .tre{grid-template-columns:1.1fr .7fr 1.1fr;gap:8px} .posto .tre b{font-size:16px}}
+  .titoletto{font-size:14px;font-weight:650;margin:18px 0 4px}
   #ebcPagella .pagella{border:0;padding:0;margin:0;background:none} #ebcPagella .alert{margin:8px 0 10px}
   /* contatori */
   .cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -404,7 +414,7 @@
   <div class="logo"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M36 4 L14 36 h14 l-5 24 L50 26 H35 z" fill="currentColor"/></svg></div>
   <div>
     <h1>Telecomando Kiprim ed EBC</h1>
-    <div class="sub">Versione 16.4</div>
+    <div class="sub">Versione 16.5</div>
   </div>
   <div class="stati">
     <span id="stateE" class="badge b-idle" data-no="1" hidden>EBC: non collegato</span>
@@ -787,12 +797,25 @@
 </div>
 </div><!-- fine vistaConf -->
 
+<!-- ================= LA CLASSIFICA ================= -->
+<div id="vistaClas" hidden>
+<section class="card">
+  <div class="misureTesta"><h2 style="margin:0">Classifica delle batterie</h2><button id="clasIndietro" class="ghost piccolo">Indietro</button></div>
+  <div class="seg" id="clasPer" role="group" aria-label="In ordine di"><button data-p="wh">Energia</button><button data-p="resa">Resa</button><button data-p="ohm">Resistenza</button></div>
+  <div class="breve"><b id="clasTitolo"></b><div id="clasSpiega" class="note"></div></div>
+  <div id="clasLista"></div>
+  <div id="clasNota" class="hint"></div>
+  <div id="clasFuori"></div>
+  <div class="hint">Tocca una batteria per aprire la sua scheda e la pagella.</div>
+</section>
+</div><!-- fine vistaClas -->
+
 <!-- ================= REGISTRO BATTERIE ================= -->
 <div id="vistaReg" hidden>
 <div class="colonne">
 <div class="colonna">
 <section class="card">
-  <h2>Batterie e celle</h2>
+  <div class="misureTesta"><h2 style="margin:0">Batterie e celle</h2><button id="regClassifica" class="ghost piccolo">Classifica</button></div>
   <div class="row">
     <select id="regFiltro" style="flex:1"></select>
     <button id="regNuova" class="ghost">Nuova</button>
@@ -3751,10 +3774,11 @@ const comeFinita = e => !e ? '' : e.parziale ? ' (senza fine)' : e.interrotta ==
 function ridisegnaRegistro() {
   if (!$('vistaReg').hidden) { disegnaElenco(); disegnaScheda(); }
   if (!$('vistaConf').hidden) disegnaConfronto();
+  if (!$('vistaClas').hidden) disegnaClassifica();
 }
 function mostraVista(v) {
-  $('vistaTele').hidden = v !== 'tele'; $('vistaReg').hidden = v !== 'reg'; $('vistaImp').hidden = v !== 'imp'; $('vistaEbc').hidden = v !== 'ebc'; $('vistaConf').hidden = v !== 'conf';
-  document.querySelectorAll('#viste button').forEach(b => b.classList.toggle('sel', b.dataset.v === (v === 'conf' ? 'reg' : v)));      // il confronto è una pagina del registro
+  $('vistaTele').hidden = v !== 'tele'; $('vistaReg').hidden = v !== 'reg'; $('vistaImp').hidden = v !== 'imp'; $('vistaEbc').hidden = v !== 'ebc'; $('vistaConf').hidden = v !== 'conf'; $('vistaClas').hidden = v !== 'clas';
+  document.querySelectorAll('#viste button').forEach(b => b.classList.toggle('sel', b.dataset.v === (v === 'conf' || v === 'clas' ? 'reg' : v)));      // il confronto e la classifica sono pagine del registro
   ridisegnaRegistro();
   if (v === 'tele') disegnaGrafico();
   if (v === 'ebc' && typeof disegnaEbc === 'function') disegnaEbc();
@@ -6247,6 +6271,117 @@ function disegnaConfronto() {
   conf[qui] = nuova; conf.parte = null; disegnaConfronto();
 }));
 document.querySelectorAll('#confAsse button').forEach(b => { b.onclick = () => { conf.parte = b.dataset.p === '1'; disegnaConfronto(); }; });
+
+/* =====================================================================
+   LA CLASSIFICA DELLE BATTERIE: chi fa più lavoro, chi dà la parte più grande della sua etichetta, chi frena meno la corrente.
+   Sono tre domande diverse, e di solito non vince la stessa: per questo non c'è un voto solo.
+
+   Di ogni batteria conta l'ultima scarica completa (le stesse regole della pagella). I pacchi e le celle singole stanno in due elenchi:
+   si fermano a volt diversi, e una cella da sola non si confronta con un pacco.
+   Qui non si salva niente e non si comanda niente: si leggono solo le voci del registro.
+   ===================================================================== */
+
+const clas = {per: 'wh', vai: ''};                                // in che ordine, e quale batteria aprire tornando al registro
+const whTesto = x => x.toFixed(x < 99.95 ? 1 : 0) + ' Wh';
+// L'energia scritta sull'etichetta: volt per ampereora. Una M18 da 5 Ah: 18 x 5 = 90 Wh. null = nella scheda manca qualcosa.
+function targaWh(b) {
+  const v = voltScritti(chimicaDi(b), serieDi(b)), ah = ampereMax(b);
+  return v && ah ? v * ah : null;
+}
+/* La prova è stata fatta coi valori che propone l'app? Sono lo stesso sforzo e lo stesso stacco per cella per tutte: solo così si confrontano alla pari.
+   '' = sì, o non lo posso dire. */
+function valoriDiversi(b, e) {
+  const vs = staccoConsigliato(b), a = ampereConsigliati(b), k = a && numero(e.aSet) ? e.aSet / a : 1;
+  return e.wSet || vs && !vicini(e.vStacco, vs, 0.011) || k > 1.5 || k < 1 / 1.5 ? 'Prova fatta con altri valori (' + (e.wSet ? e.wSet + ' W' : e.aSet.toFixed(2) + ' A') + ' fino a ' + e.vStacco.toFixed(2) + ' V): con le altre il confronto è solo un\'idea.' : '';
+}
+// Una voce per batteria. fuori = perché non è in classifica ('' = c'è).
+function vociClassifica() {
+  return [...reg.batterie.values()].map(b => {
+    const prove = eventiDi(b.codice).filter(e => e.tipo === 'scarica' && Array.isArray(e.curva)), e = prove.find(x => !percheNonVale(x)) || null, targa = targaWh(b), wh = e && numero(e.wh) ? e.wh : null;
+    return {b, e, targa, wh, resa: wh && targa ? 100 * wh / targa : null, ohm: e ? ohmProva(e) : null, diversa: e ? valoriDiversi(b, e) : '', intera: b.tipo === 'pacco',
+      fuori: bloccoGuasta(b) ? 'guasta' : e ? '' : prove.length ? 'la scarica del ' + giornoDi(prove[0].t) + ' non vale: ' + percheNonVale(prove[0]) : 'mai'};
+  }).sort((x, y) => x.b.codice.localeCompare(y.b.codice));
+}
+
+const ORDINI = {
+  wh: {verso: -1, manca: 'non so quanta energia è uscita',
+    barra: 'La barra piena è l\'energia uscita, la parte vuota è quella scritta sull\'etichetta.',
+    spiega: 'L\'energia (Wh) sono i volt per gli ampere per le ore: quanto lavoro fa una batteria prima di fermarsi. Vale anche fra batterie con volt diversi.'},
+  resa: {verso: -1, manca: 'nella scheda manca la capacità o il numero di celle',
+    barra: 'La barra intera è l\'energia scritta sull\'etichetta.',
+    spiega: 'La resa è quanta parte dell\'energia scritta sull\'etichetta è uscita. Non è la salute: ci fermiamo prima di svuotarle, quindi anche una nuova resta sotto il 100%, e contano anche il tipo di celle e quanto era piena alla partenza. Per la salute conta la pagella.'},
+  ohm: {verso: 1, manca: 'non so quanto frena',
+    barra: 'Qui la barra più corta è la migliore.',
+    spiega: 'Meno ohm, meno i volt crollano quando l\'utensile sforza. Però ci sono dentro anche le pinze e i contatti di quel giorno: se non sono sempre gli stessi, è solo un\'idea. E una batteria grande di solito frena meno, perché ha più celle in parallelo.'}};
+const inOrdine = (voci, per) => voci.filter(x => !x.fuori && x[per] != null).sort((x, y) => ORDINI[per].verso * (x[per] - y[per]));
+
+// Una differenza così piccola può venire dalla prova stessa: x è quella davanti, y quella dopo. Negli ohm basta un contatto diverso per cambiare di un quarto.
+const quasiPari = (x, y, per) => per === 'ohm' ? y.ohm / x.ohm < 1.25 : per === 'wh' ? x.wh / y.wh < 1.05 : x.resa - y.resa < 5;
+
+// Cosa dire in breve delle prime due. Ritorna [titolo, spiegazione].
+function chiVince(fila, per) {
+  const [x, y] = fila, chi = z => z.b.codice;
+  if (!x) return ['Ancora nessuna in classifica', 'Serve una scarica completa: batteria piena, poi «Scarica (EBC)» fino allo stacco.'];
+  if (!y) return ['Per ora c\'è solo ' + chi(x), 'La classifica comincia con la seconda ' + (x.intera ? 'batteria' : 'cella') + ' che ha una scarica completa.'];
+  const k = x.wh / y.wh, pari = quasiPari(x, y, per);
+  const diverse = [x, y].filter(z => z.diversa).map(chi), nota = diverse.length ? ' Attenzione: ' + (diverse.length > 1 ? 'le prove di ' + diverse.join(' e ') + ' sono state fatte' : 'la prova di ' + diverse[0] + ' è stata fatta') + ' con altri valori.' : '';
+  const quanto = {                                                // solo quella che serve: le altre due possono mancare
+    wh: () => whTesto(x.wh) + ' contro ' + whTesto(y.wh) + ' di ' + chi(y) + (pari ? '.' : k >= 1.5 ? ', la seconda: ' + k.toFixed(1).replace('.', ',') + ' volte tanto.' : ', la seconda: ' + ilPer(Math.round(100 * (k - 1))) + ' in più.'),
+    resa: () => maiuscola(ilPer(Math.round(x.resa))) + ' contro ' + ilPer(Math.round(y.resa)) + ' di ' + chi(y) + (pari ? '.' : ', la seconda.'),
+    ohm: () => ohmTesto(x.ohm) + ' contro ' + ohmTesto(y.ohm) + ' di ' + chi(y) + (pari ? '.' : ', la seconda.')}[per]();
+  return [pari ? chi(x) + ' e ' + chi(y) + ' sono quasi alla pari' : chi(x) + {wh: ' fa più lavoro di tutte', resa: ' dà la parte più grande della sua etichetta', ohm: ' frena meno la corrente'}[per], quanto + nota];
+}
+
+function rigaClassifica(x, posto, fila) {
+  const per = clas.per, r = el('button', 'posto'), corpo = el('span', 'corpo'), capo = el('span', 'capo'), p = pagella(x.b.codice);
+  capo.append(el('b', '', x.b.codice), el('span', 'nome', [x.b.marca, x.b.modello].filter(Boolean).join(' ')), el('span', 'badge ' + VOTI[p.voto][1], nomeVoto(p)));
+  // la barra: nell'energia è lunga quanto l'etichetta, così si vedono insieme quanto dovrebbe dare e quanto ha dato
+  const max = per === 'wh' ? Math.max(...fila.map(z => Math.max(z.wh, z.targa || 0))) : per === 'ohm' ? Math.max(...fila.map(z => z.ohm)) : 100, intera = per === 'wh' ? Math.max(x.targa || 0, x.wh) : per === 'ohm' ? x.ohm : 100;
+  const barra = el('span', 'striscia' + (per === 'ohm' ? ' sola' : '')), piena = el('i');
+  barra.style.width = 100 * intera / max + '%'; piena.style.width = 100 * Math.min(1, per === 'ohm' ? 1 : x[per] / intera) + '%'; barra.append(piena); barra.setAttribute('aria-hidden', 'true');
+  const tre = el('span', 'tre'), dato = (id, v, nome) => { const c = el('span', id === per ? 'sel' : ''); c.append(el('b', '', v), el('span', '', nome)); tre.append(c); };
+  dato('wh', x.wh ? whTesto(x.wh) : '—', x.targa ? 'energia, di\u00a0' + whTesto(x.targa).replace('.0', '').replace(' ', '\u00a0') : 'energia');
+  dato('resa', x.resa ? Math.round(x.resa) + '%' : '—', 'resa');
+  dato('ohm', x.ohm ? ohmTesto(x.ohm) : '—', 'resistenza');
+  corpo.append(capo, barra, tre, el('span', 'sotto', titoloProva(x.e) + (numero(x.e.vPrima) ? ', partiva da ' + x.e.vPrima.toFixed(2) + ' V' : '')));
+  const davanti = fila[posto - 2], sforzo = z => numero(z.e.aSet) && z.b.capMah > 0 ? z.e.aSet / z.b.capMah : 0, avvisa = t => corpo.append(el('span', 'sotto wa', t));
+  if (davanti && quasiPari(davanti, x, per)) corpo.append(el('span', 'sotto', 'Quasi alla pari con ' + davanti.b.codice + '.'));
+  if (x.diversa) avvisa(x.diversa);
+  else if (per === 'resa' && sforzo(x) && Math.max(...fila.map(sforzo)) > 1.25 * sforzo(x)) corpo.append(el('span', 'sotto', 'Lavorava con meno ampere per la sua misura: così rende qualcosa in più.'));
+  if (x.resa > 100) avvisa('Ha dato più di quanto c\'è scritto: controlla la capacità nella sua scheda.');
+  if (per === 'ohm' && fila.some(z => serieDi(z.b) !== serieDi(x.b))) avvisa('Ha ' + quanteCelle(serieDi(x.b)) + ': gli ohm si confrontano bene solo fra batterie con gli stessi volt.');
+  r.append(el('span', 'num', posto), corpo);
+  r.onclick = () => { clas.vai = x.b.codice; history.back(); };   // torna al registro, con la sua scheda aperta
+  return r;
+}
+
+function disegnaClassifica() {
+  const voci = vociClassifica(), o = ORDINI[clas.per], box = $('clasLista'), pacchi = inOrdine(voci.filter(x => x.intera), clas.per), celle = inOrdine(voci.filter(x => !x.intera), clas.per);
+  document.querySelectorAll('#clasPer button').forEach(b => { const si = b.dataset.p === clas.per; b.classList.toggle('sel', si); b.setAttribute('aria-pressed', si); });
+  const [titolo, spiega] = chiVince(pacchi.length ? pacchi : celle, clas.per);
+  $('clasTitolo').textContent = titolo; $('clasSpiega').textContent = spiega;
+  box.replaceChildren();
+  [[pacchi, ''], [celle, pacchi.length ? 'Celle da sole' : '']].forEach(([fila, nome]) => {
+    if (nome && fila.length) box.append(el('div', 'titoletto', nome));
+    fila.forEach((x, k) => box.append(rigaClassifica(x, k + 1, fila)));
+  });
+  $('clasNota').textContent = pacchi.length || celle.length ? o.barra + ' ' + o.spiega : '';
+  // Chi non c'è, e perché. Delle celle dentro un pacco dico solo quelle con una scarica: le altre di solito non si provano da sole.
+  const mai = voci.filter(x => x.fuori === 'mai' && (x.intera || x.b.tipo === 'sfusa')).map(x => x.b.codice), guaste = voci.filter(x => x.fuori === 'guasta' && (x.intera || !padreDi(x.b))).map(x => x.b.codice);
+  const righe = voci.filter(x => x.fuori && x.fuori !== 'mai' && x.fuori !== 'guasta' || !x.fuori && x[clas.per] == null).map(x => x.b.codice + ': ' + (x.fuori || o.manca) + '.');
+  if (mai.length) righe.push('Senza una scarica completa: ' + mai.join(', ') + '.');
+  if (guaste.length) righe.push('Guaste, o con una cella guasta: ' + guaste.join(', ') + '.');
+  $('clasFuori').replaceChildren(...(righe.length ? [el('div', 'titoletto', 'Fuori classifica'), ...righe.map(t => el('div', 'note', t))] : []));
+}
+document.querySelectorAll('#clasPer button').forEach(b => { b.onclick = () => { clas.per = b.dataset.p; disegnaClassifica(); }; });
+$('regClassifica').onclick = () => { clas.vai = ''; history.pushState('classifica', ''); mostraVista('clas'); scrollTo(0, 0); };
+$('clasIndietro').onclick = () => history.back();                  // lo stesso giro del tasto Indietro di Android
+window.addEventListener('popstate', () => {
+  if ($('vistaClas').hidden) return;
+  const codice = clas.vai; clas.vai = '';
+  mostraVista('reg');
+  if (reg.batterie.has(codice)) apriVoce(codice);
+});
 
 </script>
 </body>

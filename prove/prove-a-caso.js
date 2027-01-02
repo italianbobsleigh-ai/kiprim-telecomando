@@ -65,7 +65,7 @@ async function mano({seme, guasti, secondi}) {
     () => { E.vStacco = uno([3, 5]); E.stato = 'attivo'; tTastoE = Date.now(); segna('dal tasto dell\'EBC, stacco ' + E.vStacco + ' V'); }, () => { E.vStacco = 5; segna('stacco 5 V'); },
     () => { const v = uno([4.1, 16.2]), g = E.stato; allePinze(v); E.stato = g; segna('alle pinze ' + v + ' V'); }, () => scrivi('ebcCella', uno(TUTTE)), () => scrivi('ebcSetV', uno([3, 5, 13.6])),
     () => { K.acceso = true; tTastoK = Date.now(); segna('tasto del Kiprim: acceso'); }, () => premi('ebcFerma'), () => vista(uno(['reg', 'tele', 'imp'])),
-    () => { if (typeof apriConfronto !== 'function' || forse(0.4)) premi('ebcConfronta'); else { apriConfronto('', ''); segna('due batterie a confronto'); } }];      // guardare non deve cambiare niente
+    () => { if (typeof apriConfronto !== 'function' || forse(0.3)) premi('ebcConfronta'); else if (typeof disegnaClassifica === 'function' && forse(0.5)) { vista('reg'); premi('regClassifica'); } else { apriConfronto('', ''); segna('due batterie a confronto'); } }];      // guardare non deve cambiare niente
   if (guasti) {
     disturbiK.push(() => { K.guasto.perdiProssima = uno([1, 2]); segna('messaggi persi'); }, () => { K.guasto.muto = true; setTimeout(() => { K.guasto.muto = false; }, uno([1500, 5000])); segna('Kiprim muto'); });
     disturbiE.push(() => { E.muto = true; setTimeout(() => { E.muto = false; }, uno([1000, 5000])); segna('EBC muto'); });

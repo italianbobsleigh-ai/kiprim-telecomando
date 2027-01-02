@@ -26,6 +26,13 @@ I limiti legati alla batteria (tipo, celle, capacità) li controlla l'app, quind
 - Celle **guaste**: segnate nella scheda, l'app non accende su di loro né sul pacco che le contiene.
 - Aspetto scelto nelle **Opzioni** («Tutto nero» di partenza). Spunta per lasciar spegnere lo schermo durante la carica (parte spenta).
 
+## Versione 16.5: la classifica delle batterie
+In «Registro batterie», il pulsante «Classifica» mette in fila le batterie con una scarica completa (`classifica.js`). Legge soltanto: non comanda e non salva niente.
+- **Tre ordini, non un voto solo**, perché di solito non vince la stessa. *Energia* (Wh): quanto lavoro fa. *Resa*: quanta parte dell'energia scritta sull'etichetta è uscita (volt per Ah: una M18 da 5 Ah ha scritto 90 Wh). *Resistenza* (ohm): quanto frena la corrente.
+- **Cosa non dice.** La resa non è la salute: la scarica si ferma prima di svuotare la batteria, quindi anche una nuova resta sotto il 100%. Gli ohm comprendono le pinze e i contatti. La pagina lo scrive, e accanto a ogni batteria c'è il giudizio della pagella.
+- **Confronti alla pari.** Di ogni batteria conta l'ultima scarica completa. Se è stata fatta con uno stacco o con ampere diversi da quelli proposti, la riga lo dice. Differenze piccole (5% per energia e resa, un quarto per gli ohm) sono «quasi alla pari».
+- **Pacchi e celle** stanno in due elenchi. In fondo c'è chi è fuori classifica, e perché: guaste, prove interrotte, schede senza capacità.
+
 ## Versione 16.4: due batterie a confronto
 Per guardare, non comanda e non salva niente: legge le scariche del registro (`confronto.js`).
 - **Nel grafico.** In «Scarica (EBC)», il pulsante «Confronta» apre un menu con le altre batterie che hanno una scarica, prima quelle uguali. La curva scelta si disegna sopra quella che si sta guardando, anche mentre la scarica è in corso, col suo colore e il suo nome in fondo.
@@ -158,6 +165,7 @@ il gemello libero di Helvetica. Testi delle licenze in `licenze/`.
 - `node prove/prove-grafico.js` controlla il grafico della 15.5: i numeri scritti devono essere quelli della prova, e le scritte non si devono toccare (anche su trecento prove inventate a caso; `SEME=7` ne sceglie altre).
 - `node prove/prove-pagella.js` controlla la pagella della 16 su scariche di cui si conosce la verità (`prove/curve-celle.json`, celle nuove e invecchiate, dai modelli di PyBaMM): prima prova, confronto, gradi, prove che non contano, voci storte.
 - `node prove/prove-confronto.js` controlla il confronto della 16.4: il conto su celle di cui si conosce la capacità, il menu nel grafico, la pagina affiancata, e che guardare non mandi comandi.
+- `node prove/prove-classifica.js` controlla la classifica della 16.5: i tre ordini con i numeri di quattro batterie vere, chi resta fuori e perché, le prove fatte con altri valori, e che guardare non mandi comandi.
 - `node prove/prove-ampere.js` controlla gli ampere proposti dalla 16.3, batteria per batteria, e gli avvisi nella domanda.
 - `node prove/prove-nomi.js` controlla i suggerimenti della 16.2: la regola dei nomi, la scheda nuova, «Modifica dati», «Annulla», e i nomi cambiati mentre una scarica è in corso.
 - `node prove/prove-copia.js` controlla che la pagina si apra dalla copia sul tablet quando la rete è lenta o non c'è.

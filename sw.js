@@ -1,7 +1,7 @@
 /* Copia della pagina per usarla senza internet.
    Prima prova la rete (così prendi sempre la versione nuova). Se la rete non c'è, o in 3 secondi non risponde, usa la copia:
    in officina il WiFi può esserci ma non andare, e la pagina restava bianca. La versione nuova intanto finisce di scaricarsi per la volta dopo. */
-const CASSETTO = 'kiprim-v16-4', PAZIENZA_MS = 3000;
+const CASSETTO = 'kiprim-v16-5', PAZIENZA_MS = 3000;
 const FILE = ['./', 'index.html', 'manifest.webmanifest', 'icona-192.png', 'icona-512.png',
   'font/IBMPlexSans-400.woff2', 'font/IBMPlexMono-500.woff2', 'font/IBMPlexMono-600.woff2',
   'font/Geist-400_700.woff2', 'font/GeistMono-500_600.woff2', 'font/Manrope-400_800.woff2',
