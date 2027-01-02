@@ -205,6 +205,9 @@
   #confTabella .chi i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:8px;vertical-align:5px;background:var(--volt)} #confTabella .chi i.due{background:var(--altra)}
   @media(min-width:980px){#vistaConf .colonne{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} #vistaConf .colonna:last-child .card{position:sticky;top:10px}}
   /* la classifica */
+  .dida{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0} .dida>div{border-top:3px solid var(--line);padding-top:8px} .dida>div.sel{border-color:var(--accent)}
+  .dida dt{font-size:14px;font-weight:650;color:var(--dim)} .dida dd{margin:2px 0 0;font-size:13px;line-height:1.45;color:var(--dim)} .dida .sel dt,.dida .sel dd{color:var(--txt)}
+  @media(max-width:640px){.dida{grid-template-columns:minmax(0,1fr);gap:10px} .dida>div{border-top:0;border-left:3px solid var(--line);padding:0 0 0 10px}}
   #vistaClas .card{max-width:980px;margin:0 auto}
   .posto{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 10px;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px 14px;min-height:0;margin-top:8px;font-weight:500;font-size:15px;line-height:1.4}
   .posto .num{font-size:24px;font-weight:650;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--dim)} .posto .corpo,.posto .sotto{display:block;min-width:0}
@@ -414,7 +417,7 @@
   <div class="logo"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M36 4 L14 36 h14 l-5 24 L50 26 H35 z" fill="currentColor"/></svg></div>
   <div>
     <h1>Telecomando Kiprim ed EBC</h1>
-    <div class="sub">Versione 16.5</div>
+    <div class="sub">Versione 16.6</div>
   </div>
   <div class="stati">
     <span id="stateE" class="badge b-idle" data-no="1" hidden>EBC: non collegato</span>
@@ -802,6 +805,11 @@
 <section class="card">
   <div class="misureTesta"><h2 style="margin:0">Classifica delle batterie</h2><button id="clasIndietro" class="ghost piccolo">Indietro</button></div>
   <div class="seg" id="clasPer" role="group" aria-label="In ordine di"><button data-p="wh">Energia</button><button data-p="resa">Resa</button><button data-p="ohm">Resistenza</button></div>
+  <dl class="dida" id="clasDida">
+    <div data-p="wh"><dt>Energia (Wh)</dt><dd>Quanto lavoro fa la batteria prima di fermarsi. Più è alta, più a lungo lavori.</dd></div>
+    <div data-p="resa"><dt>Resa (%)</dt><dd>Quanta dell'energia scritta sull'etichetta esce davvero. Più è alta, meglio è, ma nemmeno una nuova arriva al 100%: ci fermiamo prima di svuotarla.</dd></div>
+    <div data-p="ohm"><dt>Resistenza (ohm)</dt><dd>Quanto la batteria frena la corrente, come un tubo stretto con l'acqua. Più è bassa, più l'utensile spinge.</dd></div>
+  </dl>
   <div class="breve"><b id="clasTitolo"></b><div id="clasSpiega" class="note"></div></div>
   <div id="clasLista"></div>
   <div id="clasNota" class="hint"></div>
@@ -6306,13 +6314,13 @@ function vociClassifica() {
 const ORDINI = {
   wh: {verso: -1, manca: 'non so quanta energia è uscita',
     barra: 'La barra piena è l\'energia uscita, la parte vuota è quella scritta sull\'etichetta.',
-    spiega: 'L\'energia (Wh) sono i volt per gli ampere per le ore: quanto lavoro fa una batteria prima di fermarsi. Vale anche fra batterie con volt diversi.'},
+    spiega: 'I Wh sono i volt per gli ampere per le ore, quindi si confrontano anche batterie con volt diversi.'},
   resa: {verso: -1, manca: 'nella scheda manca la capacità o il numero di celle',
     barra: 'La barra intera è l\'energia scritta sull\'etichetta.',
-    spiega: 'La resa è quanta parte dell\'energia scritta sull\'etichetta è uscita. Non è la salute: ci fermiamo prima di svuotarle, quindi anche una nuova resta sotto il 100%, e contano anche il tipo di celle e quanto era piena alla partenza. Per la salute conta la pagella.'},
+    spiega: 'La resa non è la salute: cambia anche col tipo di celle e con quanto era piena la batteria alla partenza. Per la salute conta la pagella.'},
   ohm: {verso: 1, manca: 'non so quanto frena',
     barra: 'Qui la barra più corta è la migliore.',
-    spiega: 'Meno ohm, meno i volt crollano quando l\'utensile sforza. Però ci sono dentro anche le pinze e i contatti di quel giorno: se non sono sempre gli stessi, è solo un\'idea. E una batteria grande di solito frena meno, perché ha più celle in parallelo.'}};
+    spiega: 'Negli ohm ci sono dentro anche le pinze e i contatti di quel giorno: se non sono sempre gli stessi, è solo un\'idea. E una batteria grande di solito frena meno, perché ha più celle in parallelo.'}};
 const inOrdine = (voci, per) => voci.filter(x => !x.fuori && x[per] != null).sort((x, y) => ORDINI[per].verso * (x[per] - y[per]));
 
 // Una differenza così piccola può venire dalla prova stessa: x è quella davanti, y quella dopo. Negli ohm basta un contatto diverso per cambiare di un quarto.
@@ -6358,6 +6366,7 @@ function rigaClassifica(x, posto, fila) {
 function disegnaClassifica() {
   const voci = vociClassifica(), o = ORDINI[clas.per], box = $('clasLista'), pacchi = inOrdine(voci.filter(x => x.intera), clas.per), celle = inOrdine(voci.filter(x => !x.intera), clas.per);
   document.querySelectorAll('#clasPer button').forEach(b => { const si = b.dataset.p === clas.per; b.classList.toggle('sel', si); b.setAttribute('aria-pressed', si); });
+  document.querySelectorAll('#clasDida > div').forEach(d => d.classList.toggle('sel', d.dataset.p === clas.per));      // la didascalia spiega sempre tutte e tre le parole: quella scelta è in evidenza
   const [titolo, spiega] = chiVince(pacchi.length ? pacchi : celle, clas.per);
   $('clasTitolo').textContent = titolo; $('clasSpiega').textContent = spiega;
   box.replaceChildren();
