@@ -31,7 +31,7 @@
   :root{
     --bg:#0f1316; --panel:#171c20; --panel2:#1e252a; --line:#283037;
     --txt:#e9edf0; --dim:#8d99a2; --faint:#5d6870;
-    --volt:#2ec4b6; --amp:#f2a541; --off:#e5484d; --ok:#3dd68c; --warn:#f2a541;
+    --volt:#2ec4b6; --amp:#f2a541; --altra:#c77dff; --off:#e5484d; --ok:#3dd68c; --warn:#f2a541;
     --accent:#2ec4b6; --su-accent:#04201d;
     --ok-bg:#123527; --ok-fg:#3dd68c; --off-bg:#2a1517; --off-fg:#ff9aa0; --warn-bg:#241d10; --warn-fg:#ffd38a;
     --volt-bg:#0f3330; --volt-fg:#2ec4b6; --volt-line:#245a55; --amp-bg:#3a2a10; --amp-fg:#f2a541;
@@ -191,6 +191,19 @@
   .pila i.sana{color:var(--asse);background:repeating-linear-gradient(135deg,currentColor 0 2px,transparent 2px 7px);border-radius:0 3px 3px 0}
   .pila b{position:absolute;top:100%;transform:translateX(-50%);padding-top:5px;font-size:12px;line-height:16px;font-weight:500;color:var(--dim);white-space:nowrap}
   .pila s{position:absolute;top:-5px;height:32px;width:2px;margin-left:-1px;background:var(--txt)}
+  .pagella .accanto{margin-top:12px} .pagella .accanto button{min-height:0;padding:9px 16px;font-size:15px}
+  /* due batterie a confronto: nel grafico dell'EBC, e nella sua pagina */
+  button.piccolo{min-height:0;padding:8px 14px;font-size:14px} button.piccolo.sel{border-color:var(--altra)}
+  .altraRiga{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 12px;align-items:center;margin-top:12px} .altraRiga label{margin:0} .altraRiga .hint{grid-column:1/-1;margin:0}
+  @media(max-width:640px){.altraRiga{grid-template-columns:minmax(0,1fr) auto} .altraRiga label{grid-column:1/-1}}
+  .affianco{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px}
+  .breve{margin:16px 0 4px} .breve b{display:block;font-size:19px;line-height:1.3;margin-bottom:4px}
+  #confTabella .materia{grid-column:1/-1;margin-top:0;padding-top:10px;border-top:1px solid var(--line);font-size:13px;font-weight:600;color:var(--dim)}
+  #confTabella .casella{padding:4px 0 12px;font-size:15px;line-height:1.45} #confTabella .v{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums}
+  #confTabella .b-idle{background:var(--panel)}
+  #confTabella .chi b{font-size:18px} #confTabella .chi span{display:block;color:var(--dim);font-size:14px}
+  #confTabella .chi i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:8px;vertical-align:5px;background:var(--volt)} #confTabella .chi i.due{background:var(--altra)}
+  @media(min-width:980px){#vistaConf .colonne{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} #vistaConf .colonna:last-child .card{position:sticky;top:10px}}
   #ebcPagella .pagella{border:0;padding:0;margin:0;background:none} #ebcPagella .alert{margin:8px 0 10px}
   /* contatori */
   .cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -267,7 +280,7 @@
     color-scheme:light; --font:"IBM Plex Sans"; --font-num:"IBM Plex Mono";
     --bg:#e3e6e2; --panel:#f7f8f6; --panel2:#eceeea; --line:#bfc5be;
     --txt:#141a1d; --dim:#4f5a5e; --faint:#7d8789;
-    --volt:#0b6f8f; --amp:#c2540a; --off:#c8232c; --ok:#1c7c45; --warn:#b26a00;
+    --volt:#0b6f8f; --amp:#c2540a; --altra:#6b21a8; --off:#c8232c; --ok:#1c7c45; --warn:#b26a00;
     --accent:#17262e; --su-accent:#f4f6f3;
     --ok-bg:#d9ecdf; --ok-fg:#14633a; --off-bg:#f6dcdc; --off-fg:#a11a22; --warn-bg:#f4e7cc; --warn-fg:#7a4a00;
     --volt-bg:#d6e8ee; --volt-fg:#0a5a75; --volt-line:#8fbfce; --amp-bg:#f6e0cf; --amp-fg:#9a4307;
@@ -290,7 +303,7 @@
     color-scheme:light; --font:"Geist"; --font-num:"Geist Mono";
     --bg:#fafafa; --panel:#ffffff; --panel2:#f4f4f5; --line:#e4e4e7;
     --txt:#0a0a0b; --dim:#62626b; --faint:#9a9aa3;
-    --volt:#0b63d6; --amp:#c2410c; --off:#dc2626; --ok:#15803d; --warn:#b45309;
+    --volt:#0b63d6; --amp:#c2410c; --altra:#b0267e; --off:#dc2626; --ok:#15803d; --warn:#b45309;
     --accent:#0a0a0b; --su-accent:#ffffff;
     --ok-bg:#e8f6ec; --ok-fg:#166534; --off-bg:#fdecec; --off-fg:#b91c1c; --warn-bg:#fdf3e1; --warn-fg:#92400e;
     --volt-bg:#e8f0fd; --volt-fg:#0b55b8; --volt-line:#b9d2f8; --amp-bg:#fdeee3; --amp-fg:#9a3412;
@@ -309,7 +322,7 @@
     color-scheme:light; --font:"IBM Plex Sans"; --font-num:"Geist Mono";
     --bg:#000000; --panel:#ffffff; --panel2:#f4f4f5; --line:#e4e4e7;
     --txt:#0a0a0b; --dim:#55555e; --faint:#9a9aa3;
-    --volt:#0b63d6; --amp:#c2410c; --off:#dc2626; --ok:#15803d; --warn:#b45309;
+    --volt:#0b63d6; --amp:#c2410c; --altra:#b0267e; --off:#dc2626; --ok:#15803d; --warn:#b45309;
     --accent:#0a0a0b; --su-accent:#ffffff;
     --ok-bg:#e8f6ec; --ok-fg:#166534; --off-bg:#fdecec; --off-fg:#b91c1c; --warn-bg:#fdf3e1; --warn-fg:#92400e;
     --volt-bg:#e8f0fd; --volt-fg:#0b55b8; --volt-line:#b9d2f8; --amp-bg:#fdeee3; --amp-fg:#9a3412;
@@ -337,7 +350,7 @@
     color-scheme:dark; --font:"Helvetica Neue","TeX Gyre Heros",Helvetica; --font-num:"Geist Mono";
     --bg:#000000; --panel:#0e0e10; --panel2:#18181b; --line:#27272a;
     --txt:#f4f4f5; --dim:#a1a1aa; --faint:#71717a;
-    --volt:#4c9aff; --amp:#fb8c3c; --off:#ef4444; --ok:#22c55e; --warn:#f59e0b;
+    --volt:#4c9aff; --amp:#fb8c3c; --altra:#e05fa8; --off:#ef4444; --ok:#22c55e; --warn:#f59e0b;
     --accent:#f4f4f5; --su-accent:#0a0a0b;
     --ok-bg:#0d2a18; --ok-fg:#4ade80; --off-bg:#2a0d0f; --off-fg:#fca5a5; --warn-bg:#2a1d06; --warn-fg:#fcd34d;
     --volt-bg:#0c1a2e; --volt-fg:#7db6ff; --volt-line:#1e3a5f; --amp-bg:#2a1608; --amp-fg:#fdba74;
@@ -357,7 +370,7 @@
     color-scheme:light; --font:"Manrope"; --font-num:"Manrope";
     --bg:#edf1f5; --panel:#ffffff; --panel2:#f2f5f8; --line:#e2e8ee;
     --txt:#16202a; --dim:#5a6876; --faint:#93a0ad;
-    --volt:#0c8577; --amp:#c85a08; --off:#e03b41; --ok:#16864a; --warn:#b86a00;
+    --volt:#0c8577; --amp:#c85a08; --altra:#6b21a8; --off:#e03b41; --ok:#16864a; --warn:#b86a00;
     --accent:#0c8577; --su-accent:#ffffff;
     --ok-bg:#dff5e8; --ok-fg:#12693b; --off-bg:#fde6e7; --off-fg:#b3232a; --warn-bg:#fdf0d9; --warn-fg:#8a4f00;
     --volt-bg:#daf3ef; --volt-fg:#096b60; --volt-line:#a6ddd5; --amp-bg:#fde8d6; --amp-fg:#9d4606;
@@ -391,7 +404,7 @@
   <div class="logo"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M36 4 L14 36 h14 l-5 24 L50 26 H35 z" fill="currentColor"/></svg></div>
   <div>
     <h1>Telecomando Kiprim ed EBC</h1>
-    <div class="sub">Versione 16.3</div>
+    <div class="sub">Versione 16.4</div>
   </div>
   <div class="stati">
     <span id="stateE" class="badge b-idle" data-no="1" hidden>EBC: non collegato</span>
@@ -725,8 +738,15 @@
         <button data-s="3600">1 ora</button>
         <button data-s="0">Tutto</button>
       </div>
-      <button id="ebcGrande" class="ghost" style="min-height:0;padding:8px 14px;font-size:14px">Ingrandisci</button>
+      <button id="ebcConfronta" class="ghost piccolo" aria-expanded="false" aria-controls="ebcAltraRiga">Confronta</button>
+      <button id="ebcGrande" class="ghost piccolo">Ingrandisci</button>
     </div>
+  </div>
+  <div id="ebcAltraRiga" class="altraRiga" hidden>
+    <label for="ebcAltra">Confronta con</label>
+    <select id="ebcAltra" class="largo"></select>
+    <button id="ebcAffianca" class="ghost piccolo">Una accanto all'altra</button>
+    <div id="ebcAltraNota" class="hint" hidden></div>
   </div>
   <div id="ebcCurvaQui"></div>
   <div id="ebcAttesa" class="hint" hidden></div>
@@ -735,6 +755,37 @@
 </div>
 </div>
 </div><!-- fine vistaEbc -->
+
+<!-- ================= DUE BATTERIE A CONFRONTO ================= -->
+<div id="vistaConf" hidden>
+<div class="colonne">
+<div class="colonna">
+<section class="card">
+  <div class="misureTesta"><h2 style="margin:0">Due batterie a confronto</h2><button id="confIndietro" class="ghost piccolo">Indietro</button></div>
+  <div class="affianco">
+    <div><label for="confA">Questa</label><select id="confA" class="largo"></select></div>
+    <div><label for="confB">Con questa</label><select id="confB" class="largo"></select></div>
+  </div>
+  <div id="confNiente" class="note" style="margin-top:12px" hidden>Servono due batterie con almeno una scarica ciascuna. Le scariche si fanno in «Scarica (EBC)».</div>
+  <div id="confTutto">
+    <div class="breve"><b id="confTitolo"></b><div id="confSpiega" class="note"></div></div>
+    <div id="confTabella" class="affianco pagella"></div>
+    <div class="hint">Nessuna batteria arriva a dare tutti i mAh scritti: ci fermiamo prima di svuotarla, per non rovinarla.</div>
+  </div>
+</section>
+</div>
+<div class="colonna">
+<section class="card">
+  <div class="misureTesta" style="flex-wrap:wrap;gap:8px">
+    <h2 style="margin:0">Le due curve</h2>
+    <div class="seg" id="confAsse" style="margin:0" hidden><button data-p="0">mAh</button><button data-p="1">% dell'etichetta</button></div>
+  </div>
+  <div id="confCurvaQui"></div>
+  <div class="hint">Più una curva resta in alto e va a destra, più la batteria dà energia. Quella che scende prima è arrivata prima in fondo.</div>
+</section>
+</div>
+</div>
+</div><!-- fine vistaConf -->
 
 <!-- ================= REGISTRO BATTERIE ================= -->
 <div id="vistaReg" hidden>
@@ -1909,7 +1960,7 @@ let temaVisto = null;
 function tema() {
   if (temaVisto) return temaVisto;
   const st = getComputedStyle(document.documentElement), v = n => st.getPropertyValue(n).trim();
-  temaVisto = {volt: v('--volt') || '#2ec4b6', amp: v('--amp') || '#f2a541', griglia: v('--griglia') || '#232b31', asse: v('--asse') || '#7d8a93', tela: v('--tela') || '#0c1013', testo: v('--txt') || '#e9edf0'};
+  temaVisto = {volt: v('--volt') || '#2ec4b6', amp: v('--amp') || '#f2a541', griglia: v('--griglia') || '#232b31', asse: v('--asse') || '#7d8a93', tela: v('--tela') || '#0c1013', altra: v('--altra') || '#c77dff', testo: v('--txt') || '#e9edf0'};
   return temaVisto;
 }
 
@@ -2752,7 +2803,12 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.__
      vFino     la riga tratteggiata dei volt: lo stacco di una scarica, i volt impostati di una carica
      aFine     la riga tratteggiata degli ampere: sotto quella la carica è finita
      celle     quante in serie: da 2 in su, a destra si leggono anche i volt per cella
-     altra     una prova vecchia per confronto, in grigio: {nome, punti}
+     altra     una prova per confronto: {nome, punti}. In grigio se è la prima prova della stessa batteria; colore: true = un'altra batteria, col suo colore.
+               etichetta = il nome scritto in fondo alla sua curva, leggi(volt) = come si leggono i suoi volt
+     nome      come si chiama la curva dei volt nella legenda, se non basta «volt»; etichetta = cosa scrivere in fondo alla curva al posto dei volt
+     asse      al posto del tempo, sotto, un'altra misura: {nome, tacche, testo(x)}. Allora si vedono solo i volt, senza ampere.
+     buchi     dove non ho misurato, se lo sa già chi prepara la prova (se no lo trovo dai tempi). Anche per l'altra
+     leggi     il punto toccato in parole, se non basta leggiPunto; tabella = la tabella, se non basta tabellaProva
      finestra  quanti secondi mostrare, gli ultimi. 0 = tutta la prova
    ===================================================================== */
 
@@ -2818,15 +2874,15 @@ function graficoProva(cv, p, mirino, vuoto) {
   }
 
   // --- quanto spazio: i volt sopra, 26 pixel, gli ampere sotto. In una carica gli ampere contano di più: calano loro, alla fine
-  const celle = p.celle > 1 ? p.celle : 0, sanMah = p.punti.some(q => q[3] != null), R = celle ? 46 : 16, T = 28, B = sanMah ? 38 : 22, pw = w - L - R;
-  const hA = Math.round(p.carica ? 0.32 * (h - T - B) : Math.max(38, Math.min(62, 0.16 * h))), hV = h - T - B - hA - 26, yA = T + hV + 26, fondo = yA + hA;
+  const asse = p.asse, celle = p.celle > 1 ? p.celle : 0, sanMah = !asse && p.punti.some(q => q[3] != null), R = celle ? 46 : 16, T = 28, B = sanMah ? 38 : 22, pw = w - L - R;
+  const hA = asse ? 0 : Math.round(p.carica ? 0.32 * (h - T - B) : Math.max(38, Math.min(62, 0.16 * h))), mezzo = asse ? 0 : 26, hV = h - T - B - hA - mezzo, yA = T + hV + mezzo, fondo = yA + hA;
 
-  // --- il tempo
+  // --- il tempo (o l'altra misura)
   const punti = p.punti, z = punti[punti.length - 1], altra = p.altra && p.altra.punti.length > 1 ? p.altra.punti : null;
   const stretto = p.finestra > 0 && z[0] > p.finestra, fino = Math.max(z[0], altra ? altra[altra.length - 1][0] : 0, 1);
   const da = stretto ? z[0] - p.finestra : 0, a = stretto ? z[0] : p.viva ? 60 * (LARGO_MIN.find(m => m * 60 >= fino * 1.04) || fino / 50) : fino;
-  const X = s => L + pw * (s - da) / (a - da), buchi = buchiDi(punti), buchiAltra = altra ? buchiDi(altra) : null;
-  const tacca = TACCHE_S.find(t => pw * t / (a - da) >= 76) || 86400;
+  const X = s => L + pw * (s - da) / (a - da), buchi = p.buchi || buchiDi(punti), buchiAltra = altra ? p.altra.buchi || buchiDi(altra) : null;
+  const tacche = asse ? asse.tacche : TACCHE_S, tacca = tacche.find(t => pw * t / (a - da) >= 76) || tacche[tacche.length - 1], coloreAltra = altra && p.altra.colore ? K.altra : K.asse;
 
   // --- i volt: la scala contiene quello che si vede, e se si vede tutta la prova anche il riposo, lo stacco e la prova di confronto
   const visti = punti.filter((q, k) => q[0] >= da || punti[k + 1] && punti[k + 1][0] >= da), riposo = !stretto && p.vPrima > 0.5;
@@ -2846,23 +2902,24 @@ function graficoProva(cv, p, mirino, vuoto) {
   // --- gli ampere, sempre da zero
   const aMax = 1.18 * Math.max(0.02, p.aFine || 0, ...visti.map(q => q[2])), YA = x => yA + hA * (1 - x / aMax);
   const passoA = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10].find(x => hA * x / aMax >= 20) || 10;
-  for (let k = 0; k * passoA <= aMax; k++) { riga(L, YA(k * passoA), L + pw, YA(k * passoA), K.griglia); scritta((k * passoA).toFixed(k ? decimali(passoA) : 0), L - 8, YA(k * passoA) + 4, 'right'); }
+  for (let k = 0; !asse && k * passoA <= aMax; k++) { riga(L, YA(k * passoA), L + pw, YA(k * passoA), K.griglia); scritta((k * passoA).toFixed(k ? decimali(passoA) : 0), L - 8, YA(k * passoA) + 4, 'right'); }
 
   // --- le tacche del tempo, coi mAh
   if (sanMah) scritta('mAh', L - 18, fondo + 32, 'right');
+  if (asse) scritta(asse.nome, L - 14, fondo + 16, 'right');
   for (let s = Math.ceil(da / tacca - 1e-9) * tacca; s <= a + 1e-6; s += tacca) {
     const x = X(s), q = puntoA(punti, Math.max(s, punti[0][0]), buchi), lato = x > w - 24 ? 'right' : 'center', dove = lato === 'right' ? w - 4 : x;
-    riga(x, T, x, T + hV, K.griglia); riga(x, yA, x, fondo, K.griglia);
-    scritta(tempoCorto(s), dove, fondo + 16, lato);
+    riga(x, T, x, T + hV, K.griglia); if (!asse) riga(x, yA, x, fondo, K.griglia);
+    scritta((asse ? asse.testo : tempoCorto)(s), dove, fondo + 16, lato);
     if (sanMah && q && q[3] != null) scritta(String(Math.round(q[3])), dove, fondo + 32, lato);
   }
 
   // --- chi è chi
   const chi = (x, y, colore, nome) => { riga(x, y - 4, x + 14, y - 4, colore, 2.5); return x + 20 + scritta(nome, x + 20, y) + 18; };
-  const dopo = chi(L, T - 11, K.volt, 'volt');
-  if (altra) chi(dopo, T - 11, K.asse, dopo + 20 + g.measureText(p.altra.nome).width < w - (celle ? 70 : 10) ? p.altra.nome : p.altra.nome.split(',')[0]);
+  const dopo = chi(L, T - 11, K.volt, p.nome || 'volt');
+  if (altra) chi(dopo, T - 11, coloreAltra, dopo + 20 + g.measureText(p.altra.nome).width < w - (celle ? 70 : 10) ? p.altra.nome : p.altra.nome.split(',')[0]);
   if (celle) scritta('per cella', w - 6, T - 11, 'right');
-  chi(L, yA - 8, K.amp, 'ampere');
+  if (!asse) chi(L, yA - 8, K.amp, 'ampere');
 
   // --- le curve, senza uscire dai riquadri
   const xz = X(z[0]), buiX = [...buchi].map(k => [Math.max(L, X(punti[k][0])), Math.min(L + pw, X(punti[k + 1][0]))]).filter(([x1, x2]) => x2 > x1);
@@ -2877,7 +2934,7 @@ function graficoProva(cv, p, mirino, vuoto) {
   // la velatura fra la curva e lo stacco è quello che manca alla fine
   const terra = !p.carica && p.vFino > 0 ? Math.min(T + hV, Math.max(T, Y(p.vFino))) : T + hV;
   g.globalAlpha = 0.1; g.fillStyle = K.volt;
-  for (let k = 0, k0 = 0; k < punti.length; k++) if (buchi.has(k) || k === punti.length - 1) {
+  for (let k = 0, k0 = 0; !asse && k < punti.length; k++) if (buchi.has(k) || k === punti.length - 1) {
     g.beginPath(); g.moveTo(X(punti[k0][0]), terra);
     for (let j = k0; j <= k; j++) g.lineTo(X(punti[j][0]), Math.min(terra, Y(punti[j][1])));
     g.lineTo(X(punti[k][0]), terra); g.fill(); k0 = k + 1;
@@ -2885,11 +2942,13 @@ function graficoProva(cv, p, mirino, vuoto) {
   g.globalAlpha = 1;
   const yFino = p.vFino > base && p.vFino < base + alto ? Y(p.vFino) : null, yFine = p.aFine > 0 ? YA(p.aFine) : null;
   [yFino, yFine].forEach(y => { if (y != null) riga(L, y, L + pw, y, K.asse, 1.5, [6, 4]); });
-  if (altra) { g.globalAlpha = 0.75; linea(altra, buchiAltra, 1, Y, K.asse); g.globalAlpha = 1; }
-  linea(punti, buchi, 1, Y, K.volt); linea(punti, buchi, 2, YA, K.amp);
+  if (altra) { g.globalAlpha = p.altra.colore ? 1 : 0.75; linea(altra, buchiAltra, 1, Y, coloreAltra); g.globalAlpha = 1; }
+  linea(punti, buchi, 1, Y, K.volt); if (!asse) linea(punti, buchi, 2, YA, K.amp);
   g.restore();
   if (riposo) punto(L, Y(p.vPrima), K.volt, true);
-  punto(xz, Y(z[1]), K.volt); punto(xz, YA(z[2]), K.amp);
+  punto(xz, Y(z[1]), K.volt); if (!asse) punto(xz, YA(z[2]), K.amp);
+  const zAltra = altra && p.altra.etichetta && altra[altra.length - 1][0] >= da && altra[altra.length - 1][0] <= a + 1e-6 ? altra[altra.length - 1] : null;      // non se finisce fuori dal pezzo che si vede
+  if (zAltra) punto(X(zAltra[0]), Y(zAltra[1]), coloreAltra);
 
   // --- le scritte sulla curva: ognuna prova più posti e prende il primo dove non ne copre un'altra. Se non ce n'è, non la metto
   const prese = [], metti = (testo, posti, su, giu, forte) => {
@@ -2902,7 +2961,10 @@ function graficoProva(cv, p, mirino, vuoto) {
     }
   };
   const vicino = punti.filter(q => X(q[0]) >= xz - 70).map(q => Y(q[1])), destra = L + pw - 8, yz = Y(z[1]);
-  metti(voltTesto(z[1]) + ' V', [[xz + 11, yz + 5, 'left'], [xz - 6, Math.min(...vicino) - 10, 'right'], [xz - 6, Math.max(...vicino) + 22, 'right'], [xz + 11, yz + 5 - 12, 'left']], T - 6, T + hV, true);      // il valore di adesso
+  const nome = (t, x, y) => metti(t, [[x + 11, y + 5, 'left'], [x, y + 20, 'center'], [x, y + 20, 'right'], [x - 4, y + 20, 'left']], T - 6, T + hV, true);      // il nome accanto al suo ultimo punto, o sotto: sopra sembrerebbe dell'altra curva
+  if (p.etichetta) nome(p.etichetta, xz, yz);
+  else metti(voltTesto(z[1]) + ' V', [[xz + 11, yz + 5, 'left'], [xz - 6, Math.min(...vicino) - 10, 'right'], [xz - 6, Math.max(...vicino) + 22, 'right'], [xz + 11, yz + 5 - 12, 'left']], T - 6, T + hV, true);      // il valore di adesso
+  if (zAltra) nome(p.altra.etichetta, X(zAltra[0]), Y(zAltra[1]));
   if (riposo) metti('a riposo ' + voltTesto(p.vPrima) + ' V', (p.carica ? [18, -9] : [-9, 18]).map(d => [L + 9, Y(p.vPrima) + d, 'left']), T - 6, T + hV);
   const accanto = y => [[L + 8, y - 6, 'left'], [destra, y - 6, 'right'], [L + 8, y + 16, 'left'], [destra, y + 16, 'right']];
   if (yFino != null) metti((p.carica ? 'arrivo ' : 'stacco ') + p.vFino.toFixed(2) + ' V', accanto(yFino), T - 2, T + hV);
@@ -2913,9 +2975,9 @@ function graficoProva(cv, p, mirino, vuoto) {
   let letto = null;
   if (mirino != null && mirino >= da - 1e-6 && mirino <= a) {
     const s = Math.max(punti[0][0], Math.min(mirino, altra && !stretto ? fino : z[0])), q = puntoA(punti, s, buchi), r = altra ? puntoA(altra, Math.max(s, altra[0][0]), buchiAltra) : null;
-    riga(X(s), T, X(s), T + hV, K.testo); riga(X(s), yA, X(s), fondo, K.testo);
-    if (r) punto(X(s), Y(r[1]), K.asse);
-    if (q) { punto(X(s), Y(q[1]), K.volt); punto(X(s), YA(q[2]), K.amp); }
+    riga(X(s), T, X(s), T + hV, K.testo); if (!asse) riga(X(s), yA, X(s), fondo, K.testo);
+    if (r) punto(X(s), Y(r[1]), coloreAltra);
+    if (q) { punto(X(s), Y(q[1]), K.volt); if (!asse) punto(X(s), YA(q[2]), K.amp); }
     letto = {s, q, r};
   }
   return {da, a, L, pw, letto};
@@ -2924,8 +2986,8 @@ function graficoProva(cv, p, mirino, vuoto) {
 // Il punto toccato, in parole.
 function leggiPunto(p, {s, q, r}) {
   const quando = hhmmss(s * 1000) + (p.t0 ? ' (' + oraMinuti(p.t0 + s * 1000) + ')' : ''), ultimo = p.punti[p.punti.length - 1][0];
-  const allora = r ? p.altra.nome.split(',')[0] + ' ' + voltTesto(r[1]) : '';
-  if (!q) return [quando, s > ultimo ? '' : 'qui l\'app non ha misurato', allora && allora + ' V'].filter(Boolean).join(' · ');
+  const sua = r && p.altra.leggi, allora = r ? p.altra.nome.split(',')[0] + ' ' + (sua || voltTesto)(r[1]) : '';
+  if (!q) return [quando, s > ultimo ? '' : 'qui l\'app non ha misurato', allora && allora + (sua ? '' : ' V')].filter(Boolean).join(' · ');
   return [quando, voltTesto(q[1]) + ' V' + (allora && ' (' + allora + ')'), p.celle > 1 ? (q[1] / p.celle).toFixed(3) + ' per cella' : '', q[2].toFixed(3) + ' A', allora ? '' : (q[1] * q[2]).toFixed(1) + ' W',
     q[3] != null ? Math.round(q[3]) + ' mAh' : ''].filter(Boolean).join(' · ');
 }
@@ -2958,10 +3020,10 @@ function riquadroProva(dati, vuoto) {
     scala = s;
     r.sopra.hidden = r.sotto.hidden = !p;
     if (!p) return;
-    r.sopra.textContent = s.letto ? leggiPunto(p, s.letto) : p.titolo;
+    r.sopra.textContent = s.letto ? (p.leggi || leggiPunto)(p, s.letto) : p.titolo;
     r.sopra.classList.toggle('punto', !!s.letto);
-    r.cv.setAttribute('aria-label', 'Grafico: volt e ampere nel tempo. I numeri sono nella tabella qui sotto.');
-    if (r.sotto.open) corpo.replaceChildren(tabellaProva(p));
+    r.cv.setAttribute('aria-label', (p.asse ? 'Grafico: i volt di due batterie, ' + p.nome + ' e ' + p.altra.nome : 'Grafico: volt e ampere nel tempo') + '. I numeri sono nella tabella qui sotto.');
+    if (r.sotto.open) corpo.replaceChildren((p.tabella || tabellaProva)(p));
   };
   const tocca = e => {
     if (!scala || !scala.pw) return;
@@ -3246,6 +3308,10 @@ function riquadroPagella(codice, rifai) {
   if (p.ohm) materia('Quanto frena la corrente', paroleOhm(p));
   if (no) r.append(el('div', 'hint wa', no));
   r.append(el('div', 'fare', cosaFare(p)));
+  if (daConfrontare(codice).length) {
+    const riga = el('div', 'row accanto'), k = el('button', 'ghost', 'Confronta con un\'altra');
+    k.onclick = () => apriConfronto(codice); riga.append(k); r.append(riga);
+  }
   r.append(rigaGradi(p.e, rifai));
   return r;
 }
@@ -3681,10 +3747,15 @@ const comeFinita = e => !e ? '' : e.parziale ? ' (senza fine)' : e.interrotta ==
 
 /* ---------- le tre viste ---------- */
 
+// È cambiata una voce: rifaccio la pagina che la mostra, se è aperta.
+function ridisegnaRegistro() {
+  if (!$('vistaReg').hidden) { disegnaElenco(); disegnaScheda(); }
+  if (!$('vistaConf').hidden) disegnaConfronto();
+}
 function mostraVista(v) {
-  $('vistaTele').hidden = v !== 'tele'; $('vistaReg').hidden = v !== 'reg'; $('vistaImp').hidden = v !== 'imp'; $('vistaEbc').hidden = v !== 'ebc';
-  document.querySelectorAll('#viste button').forEach(b => b.classList.toggle('sel', b.dataset.v === v));
-  if (v === 'reg') { disegnaElenco(); disegnaScheda(); }
+  $('vistaTele').hidden = v !== 'tele'; $('vistaReg').hidden = v !== 'reg'; $('vistaImp').hidden = v !== 'imp'; $('vistaEbc').hidden = v !== 'ebc'; $('vistaConf').hidden = v !== 'conf';
+  document.querySelectorAll('#viste button').forEach(b => b.classList.toggle('sel', b.dataset.v === (v === 'conf' ? 'reg' : v)));      // il confronto è una pagina del registro
+  ridisegnaRegistro();
   if (v === 'tele') disegnaGrafico();
   if (v === 'ebc' && typeof disegnaEbc === 'function') disegnaEbc();
   disegnaTestata();
@@ -3983,7 +4054,7 @@ async function registraCarica(c, codice, finita) {
   evento('carica ' + (finita ? 'salvata' : 'annotata (non ne ho visto la fine)') + ' nel registro: ' + codice + ', ' + c.mah.toFixed(0) + ' mAh', finita ? 'ok' : 'wa');
   mandaGoogle([c]);                                            // una traccia aspetta: se la carica continua, nel foglio va solo quella intera
   notaCella();
-  if (!$('vistaReg').hidden) { disegnaElenco(); disegnaScheda(); }
+  ridisegnaRegistro();
   return c;
 }
 
@@ -5658,7 +5729,7 @@ async function annota(s, motivo) {
     salvaScarica();
     await salvaEvento(e);
     if (typeof mandaGoogle === 'function') mandaGoogle([e]);
-    if (!$('vistaReg').hidden) { disegnaElenco(); disegnaScheda(); }
+    ridisegnaRegistro();
   } else salvaScarica();
 }
 
@@ -5668,7 +5739,7 @@ async function registraScarica(e, codice, vecchiaId) {
   else if (vecchiaId) await prendiPosto(vecchiaId, e);
   evento('EBC: ' + e.tipo + ' salvata nel registro: ' + codice + ', ' + e.mah + ' mAh', 'ok');
   if (typeof mandaGoogle === 'function') mandaGoogle([e]);
-  if (!$('vistaReg').hidden) { disegnaElenco(); disegnaScheda(); }
+  ridisegnaRegistro();
 }
 
 async function chiudiScarica(motivo, opz = {}) {
@@ -5881,10 +5952,11 @@ function mostraEbc() {
 let ebcFinestra = [600, 3600].find(x => x === carica('kiprim3.ebcFinestra', 0)) || 0;       // quanti secondi mostrare; 0 = tutta la prova
 const celleDi = codice => { const b = reg.batterie.get(codice); return b && tipoDi(b) ? serieDi(b) : 0; };
 
+// La prova da mostrare. Una prova finita resta qui finché non si sceglie un'altra batteria: poi conta quella scelta.
+const sessioneEbc = () => [ebc.sess, ebc.sospesa].find(x => x && x.campioni.length > 1 && (x.aperta || x === ebc.sospesa || !x.codice || x.codice === $('ebcCella').value)) || null;
 // Cosa mostrare: la prova in corso o appena finita, quella lasciata a metà, altrimenti l'ultima scarica salvata della batteria scelta.
 function provaEbc() {
-  // Una prova finita resta qui finché non si sceglie un'altra batteria: poi conta quella scelta.
-  const s = [ebc.sess, ebc.sospesa].find(x => x && x.campioni.length > 1 && (x.aperta || x === ebc.sospesa || !x.codice || x.codice === $('ebcCella').value));
+  const s = sessioneEbc();
   if (!s) {
     const e = eventiDi($('ebcCella').value).find(e => e.tipo === 'scarica');
     return e ? Object.assign(provaDaVoce(e), {finestra: ebcFinestra, titolo: 'Ultima scarica di ' + e.codice + ', ' + dataOra(e.t) + ': ' + e.mah.toFixed(0) + ' mAh.'}) : null;
@@ -5896,7 +5968,8 @@ function provaEbc() {
     titolo: (s.codice || 'Nessuna batteria scelta') + ' · ' + come + ' · dalle ' + oraMinuti(s.tInizio) + (s.aperta ? '. Tocca la curva per leggere un punto.' : (s === ebc.sospesa ? ', vista fino alle ' : ' alle ') + oraMinuti(z.t)),
     vPrima: s.vPrima, vFino: carica ? s.vSet : s.vStacco, aFine: carica ? s.aFine : null, celle: celleDi(s.codice), altra: prima ? {nome: nomePrima(prima), punti: puntiDi(prima)} : null};
 }
-const ebcGrafico = riquadroProva(provaEbc, 'La curva compare qui appena parte una scarica.');
+const provaInVista = () => conAltra(provaEbc(), sessioneEbc() || eventiDi($('ebcCella').value).find(e => e.tipo === 'scarica'));      // con sopra l'altra batteria, se è scelta nel menu «Confronta»
+const ebcGrafico = riquadroProva(provaInVista, 'La curva compare qui appena parte una scarica.');
 ebcGrafico.cv.id = 'ebcCurva';
 $('ebcCurvaQui').append(ebcGrafico.sopra, ebcGrafico.cv, ebcGrafico.sotto);
 
@@ -5945,6 +6018,7 @@ function disegnaEbc() {
   mostraEbc();
   $('vistaEbc').classList.toggle('prova', !!(ebc.sess || ebc.sospesa));
   pagellaEbc();
+  menuConfronto();
   ebcGrafico.disegna();
   const t = attesaEbc();
   $('ebcAttesa').textContent = t; $('ebcAttesa').hidden = !t;
@@ -5996,6 +6070,183 @@ if (!haSeriale && !haUSB && !window.__trasportoEbcDiProva) $('ebcConn').disabled
 if (reg.pronto) riempiEbcCella();
 
 window.__ebc = ebc;            // per le prove
+
+/* =====================================================================
+   DUE BATTERIE A CONFRONTO.
+   Nel grafico di «Scarica (EBC)»: il pulsante «Confronta» e un menu mettono sopra la curva quella di un'altra batteria.
+   Nella pagina «Due batterie a confronto»: le due pagelle una accanto all'altra, riga per riga, e le due curve insieme.
+
+   Due prove si confrontano a parità di mAh usciti, non di tempo: a 3 A una batteria arriva in fondo prima che a 2 A anche se è uguale.
+   Qui non si salva niente e non si comanda niente: si leggono solo le voci del registro.
+   ===================================================================== */
+
+const nomeIntero = b => b.codice + (b.marca || b.modello ? ' · ' + [b.marca, b.modello].filter(Boolean).join(' ') : '');
+const conTutto = e => 'scarica del ' + giornoDi(e.t) + ': ' + e.mah.toFixed(0) + ' mAh' + (numero(e.aSet) ? ' a ' + e.aSet.toFixed(2) + ' A' : '');
+
+// La scarica con cui una batteria entra nel confronto: l'ultima completa fatta come quella di come, se no l'ultima completa, se no l'ultima e basta.
+function provaPerConfronto(codice, come) {
+  const sue = eventiDi(codice).filter(e => e.tipo === 'scarica' && Array.isArray(e.curva) && e.curva.length > 8 && e.mah > 0), buone = sue.filter(e => !percheNonVale(e));
+  return come && buone.find(e => stessiValori(e, come)) || buone[0] || sue[0] || null;
+}
+// Le altre batterie che hanno una scarica da mostrare: prima quelle uguali, poi quelle con le stesse celle in serie, poi le altre.
+function daConfrontare(codice, come) {
+  const b = reg.batterie.get(codice), lontana = x => !b ? 0 : (chimicaDi(x) !== chimicaDi(b) ? 4 : 0) + (serieDi(x) !== serieDi(b) ? 2 : 0) + (x.sistema !== b.sistema || x.capMah !== b.capMah ? 1 : 0);
+  return [...reg.batterie.values()].filter(x => x.codice !== codice).map(x => ({b: x, e: provaPerConfronto(x.codice, come), lontana: lontana(x)})).filter(x => x.e)
+    .sort((x, y) => x.lontana - y.lontana || x.b.codice.localeCompare(y.b.codice));
+}
+function riempiMenu(sel, voci, scelta, vuota) {
+  sel.replaceChildren(...(vuota ? [new Option(vuota, '')] : []), ...voci.map(({b, e}) => new Option(nomeIntero(b) + ' · ' + e.mah.toFixed(0) + ' mAh' + (percheNonVale(e) ? ', prova parziale' : ''), b.codice)));
+  sel.value = voci.some(x => x.b.codice === scelta) ? scelta : '';
+}
+
+/* ---------- nel grafico di «Scarica (EBC)» ---------- */
+
+let menuVisto = '';
+const batteriaNelGrafico = () => { const s = sessioneEbc(); return s ? s.codice || '' : $('ebcCella').value; };
+
+// Il menu si rifà solo se è cambiato qualcosa: rifarlo mentre è aperto lo chiuderebbe sotto il dito.
+function menuConfronto() {
+  const aperto = !$('ebcAltraRiga').hidden, codice = batteriaNelGrafico();
+  $('ebcConfronta').classList.toggle('sel', aperto); $('ebcConfronta').setAttribute('aria-expanded', aperto);
+  if (!aperto) return;
+  const voci = daConfrontare(codice), chiave = JSON.stringify([codice, voci.map(({b, e}) => [nomeIntero(b), e.id, percheNonVale(e)])]);
+  if (chiave === menuVisto) return;
+  const prima = menuVisto ? $('ebcAltra').value : voci.length && codice && voci[0].lontana === 0 ? voci[0].b.codice : '';      // appena aperto: se c'è una batteria uguale la mostro subito
+  menuVisto = chiave;
+  riempiMenu($('ebcAltra'), voci, prima, voci.length ? 'scegli una batteria…' : 'nessun\'altra batteria ha una scarica');
+  $('ebcAltra').disabled = !voci.length;
+}
+$('ebcConfronta').onclick = () => { $('ebcAltraRiga').hidden = !$('ebcAltraRiga').hidden; menuVisto = ''; disegnaEbc(); };
+$('ebcAltra').addEventListener('change', disegnaEbc);
+$('ebcAffianca').onclick = () => apriConfronto(batteriaNelGrafico(), $('ebcAltra').value);
+
+/* Mette sulla prova p la curva dell'altra batteria scelta nel menu, al posto della prima prova. come = {aSet, wSet, vStacco} di p.
+   Ogni suo punto va dove p aveva, o avrà, gli stessi mAh usciti. Con un numero diverso di celle i suoi volt li riporto a quelle di p. */
+function conAltra(p, come) {
+  const codice = $('ebcAltraRiga').hidden ? '' : $('ebcAltra').value, b = reg.batterie.get(codice), e = b && p ? provaPerConfronto(codice, come) : null, nota = t => { $('ebcAltraNota').textContent = t; $('ebcAltraNota').hidden = !t; };
+  if (!e) { nota(codice && !p ? 'Il confronto compare con la prima curva.' : ''); return p; }
+  const z = p.punti[p.punti.length - 1], a = numero(come.aSet) ? come.aSet : z && z[3] > 0 && z[0] > 0 ? z[3] * 3.6 / z[0] : 0, sua = puntiDi(e), coi = sua.filter(q => q[3] != null);
+  if (p.carica || !a || coi.length < 2) { nota(p.carica ? 'Il confronto vale solo per le scariche.' : !a ? '' : 'Della scarica di ' + codice + ' non so i mAh punto per punto: non posso metterla qui sopra.'); return p; }
+  const n = celleDi(codice), riporta = p.celle > 0 && n > 0 && n !== p.celle, k = riporta ? p.celle / n : 1, no = percheNonVale(e), diversi = numero(e.aSet) && Math.abs(e.aSet - a) > 0.05 * a;
+  nota([codice + ', ' + conTutto(e) + '.', no ? 'Attenzione: ' + no + '.' : '', diversi ? 'Gli ampere sono diversi: le curve sono messe a parità di mAh usciti, non di tempo, e con più ampere una curva sta più in basso.' : '',
+    riporta ? 'Ha ' + quanteCelle(n) + ' e non ' + p.celle + ': i suoi volt sono riportati a ' + p.celle + '.' : ''].filter(Boolean).join(' '));
+  return Object.assign(p, {nome: batteriaNelGrafico() || 'questa', altra: {nome: codice + ', ' + giornoDi(e.t), etichetta: codice, colore: true, punti: coi.map(q => [q[3] * 3.6 / a, q[1] * k, q[2], q[3]]), buchi: buchiDi(coi),
+    leggi: riporta ? v => (v / p.celle).toFixed(3) + ' per cella' : null}});
+}
+
+/* ---------- la pagina ---------- */
+
+const conf = {a: '', b: '', da: 'reg', parte: null};              // le due batterie, da dove si è aperta, e cosa c'è sotto il grafico (null = decide l'app)
+function apriConfronto(a, b) {
+  const voci = daConfrontare(''), uno = voci.find(x => x.b.codice === a) ? a : voci.length ? voci[0].b.codice : '', altre = uno ? daConfrontare(uno, provaPerConfronto(uno)) : [];
+  Object.assign(conf, {a: uno, b: altre.find(x => x.b.codice === b) ? b : altre.length ? altre[0].b.codice : '', da: $('vistaEbc').hidden ? 'reg' : 'ebc', parte: null});
+  history.pushState('confronto', ''); mostraVista('conf'); scrollTo(0, 0);
+}
+$('confIndietro').onclick = () => history.back();                  // lo stesso giro del tasto Indietro di Android
+window.addEventListener('popstate', () => { if (!$('vistaConf').hidden) { mostraVista(conf.da); } });
+
+/* Due batterie con la stessa etichetta, una partita più piena dell'altra: di quanto correggere i mAh di x divisi per quelli di y. È la parte di capacità che
+   sarebbe uscita in più, la via di mezzo fra i sette tipi di cella. Provato su 864 coppie di celle finte: a contatti uguali sbaglia di 3 punti su cento (i mAh
+   da soli 9). Il conto della pagella, che guarda un pezzo di curva, qui non va bene: fra celle di tipo diverso sbaglia di più dei mAh da soli. */
+function partenzePari(x, y) {
+  const n = serieDi(x.b), r = (ohmProva(x.e) + ohmProva(y.e)) / 2;
+  if (!numero(x.e.vPrima) || !numero(y.e.vPrima) || Math.abs(x.e.vPrima - y.e.vPrima) < 0.01 * n) return 1;
+  const a = uscita(x.b, x.e.vPrima, x.e.vStacco, x.e.aSet, r), b = uscita(y.b, y.e.vPrima, x.e.vStacco, x.e.aSet, r);
+  return a && b ? b.map((q, k) => q / a[k]).sort((p, q) => p - q)[b.length >> 1] : 1;
+}
+const ohmLontani = (x, y) => { const a = ohmProva(x.e), b = ohmProva(y.e); return !!a && !!b && Math.max(a / b, b / a) >= 1.25; };
+// Cosa dire in breve di due prove. x e y sono {b, e}. Ritorna [titolo, spiegazione].
+function inBreve(x, y) {
+  const no = [x, y].filter(z => percheNonVale(z.e)), cap = z => z.b.capMah > 0 ? z.b.capMah : 0, n = z => serieDi(z.b), chi = z => z.b.codice;
+  const come = z => chi(z) + ' ' + (numero(z.e.aSet) ? z.e.aSet.toFixed(2) + ' A' : z.e.wSet + ' W') + ' fino a ' + z.e.vStacco.toFixed(2) + ' V';
+  if (no.length) return ['I mAh non si possono confrontare', no.map(z => 'La scarica di ' + chi(z) + ' del ' + giornoDi(z.e.t) + ' non vale come prova: ' + percheNonVale(z.e) + '.').join(' ') + ' Le curve si possono guardare lo stesso, fin dove arrivano.'];
+  if (chimicaDi(x.b) !== chimicaDi(y.b)) return ['Sono batterie di tipo diverso', 'Una curva diversa qui è normale: non dice quale sta meglio.'];
+  if (!cap(x) || !cap(y) || !n(x) || !n(y)) return ['Manca un dato', 'Nella scheda di ' + [x, y].filter(z => !cap(z) || !n(z)).map(chi).join(' e ') + ' manca la capacità o il numero di celle: senza, non so dire quale sta meglio.'];
+  const sforzo = z => numero(z.e.aSet) ? z.e.aSet / cap(z) : 0, gradi = [x, y].every(z => Number.isFinite(z.e.gradi)) ? x.e.gradi - y.e.gradi : 0;
+  const freddo = Math.abs(gradi) >= 5 ? ' Nella stanza però c\'erano ' + Math.abs(gradi).toFixed(0) + ' gradi di differenza: quella provata al freddo (' + chi(gradi < 0 ? x : y) + ') dà meno del vero.' : '';
+  const stessa = cap(x) === cap(y) && n(x) === n(y), salto = Math.max(sforzo(x) / sforzo(y), sforzo(y) / sforzo(x));      // una grossa a 3 A lavora meno di una da 5 Ah a 2 A: fino al doppio si può ancora confrontare, dicendolo
+  if (!sforzo(x) || !sforzo(y) || !vicini(x.e.vStacco / n(x), y.e.vStacco / n(y), 0.011) || salto > (stessa ? 1.25 : 2))
+    return ['Le due prove non sono uguali', come(x) + '; ' + come(y) + '. Il confronto è solo un\'idea: per farlo bene le due scariche vanno fatte con lo stesso sforzo e lo stesso stacco per cella.' + freddo];
+  if (!stessa) {
+    const parte = z => 100 * z.e.mah / cap(z), [su, giu] = parte(x) >= parte(y) ? [x, y] : [y, x], d = parte(su) - parte(giu);
+    return ['Etichette diverse: conta quanta parte danno', chi(su) + ' ha dato ' + ilPer(Math.round(parte(su))) + ' dei mAh scritti, ' + chi(giu) + ' ' + ilPer(Math.round(parte(giu))) + '. ' +
+      (d < 5 ? 'Sono vicine: in proporzione stanno più o meno uguali.' : chi(su) + ' in proporzione dà di più: può essere più sana, ma può anche avere celle di un altro tipo.') + (salto > 1.25 ? ' ' + chi(sforzo(x) < sforzo(y) ? x : y) + ' però lavorava con meno ampere per la sua misura, e così una batteria dà qualcosa in più.' : '') + freddo];
+  }
+  const nudo = x.e.mah / y.e.mah, giusto = nudo * partenzePari(x, y), [su, giu, k] = giusto >= 1 ? [x, y, giusto] : [y, x, 1 / giusto], meno = Math.round(100 * (1 - 1 / k)), soli = Math.round(100 * (1 - giu.e.mah / su.e.mah));
+  const [piena, altra] = su.e.vPrima >= giu.e.vPrima ? [su, giu] : [giu, su], conto = Math.abs(meno - soli) < 2 ? '' : ' I mAh da soli direbbero ' + (soli > 0 ? ilPer(soli) + ' in meno' : soli < 0 ? 'il contrario' : 'che sono uguali') + ', ma ' + chi(piena) + ' partiva più piena (' + piena.e.vPrima.toFixed(2) + ' V contro ' + altra.e.vPrima.toFixed(2) + ') e questo l\'ho tolto dal conto.';
+  if (meno < (ohmLontani(x, y) ? 8 : 5)) return ['Stanno più o meno uguali', 'Stessa etichetta, stessa prova: ' + chi(su) + ' ' + mahTesto(su.e.mah) + ', ' + chi(giu) + ' ' + mahTesto(giu.e.mah) + '. Una differenza così piccola può venire dalla prova stessa.' + conto + freddo];
+  return [chi(giu) + ' dà circa ' + ilPer(meno) + ' in meno di ' + chi(su), 'Stessa etichetta, stessa prova.' + conto + (meno < 20 && ohmLontani(su, giu) && ohmProva(giu.e) > ohmProva(su.e) ? ' Però non è detto che sia più consumata: chi frena di più la corrente si ferma un po\' prima.'
+    : ' Se dentro hanno le stesse celle, ' + chi(giu) + ' è ' + (meno >= 20 ? 'molto più consumata.' : 'un po\' più consumata.')) + freddo];
+}
+function inBreveOhm(x, y) {
+  if (!ohmLontani(x, y) || x.b.capMah !== y.b.capMah || serieDi(x.b) !== serieDi(y.b) || chimicaDi(x.b) !== chimicaDi(y.b)) return '';      // una più grande frena meno per forza: ha più celle in parallelo
+  const [piu, meno] = ohmProva(x.e) > ohmProva(y.e) ? [x, y] : [y, x];
+  return piu.b.codice + ' frena di più la corrente (' + ohmTesto(ohmProva(piu.e)).replace(' ohm', '') + ' contro ' + ohmTesto(ohmProva(meno.e)) + '): può essere la batteria, oppure i contatti di quel giorno.';
+}
+
+// Le due curve insieme: sotto ci sono i mAh usciti, oppure quanta parte dell'etichetta sono.
+const MAH_TACCHE = [5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000], PARTE_TACCHE = [1, 2, 5, 10, 20, 50];
+function curveAffiancate(x, y, parte) {
+  const n = [x, y].map(z => serieDi(z.b)), perCella = n[0] > 0 && n[1] > 0 && n[0] !== n[1], unita = parte ? '%' : ' mAh';
+  const fai = (z, celle) => {
+    const coi = puntiDi(z.e).filter(q => q[3] != null), k = parte ? 100 / z.b.capMah : 1;
+    return {punti: coi.map(q => [q[3] * k, perCella ? q[1] / celle : q[1], q[2], null]), buchi: new Set([...buchiDi(coi)])};
+  };
+  const a = fai(x, n[0]), b = fai(y, n[1]), vs = [x, y].map((z, k) => z.e.vStacco / (perCella ? n[k] : 1)), chi = [x.b.codice, y.b.codice], V = perCella ? ' V per cella' : ' V';
+  if (a.punti.length < 2 || b.punti.length < 2) return null;
+  const v = q => q ? voltTesto(q[1]) + V : 'già finita', quanto = s => (parte ? Math.round(s) + '% dell\'etichetta' : Math.round(s) + ' mAh');
+  return {punti: a.punti, buchi: a.buchi, nome: chi[0], etichetta: chi[0], titolo: 'Tocca il grafico per leggere le due curve nello stesso punto.' + (perCella ? ' I volt sono per cella.' : ''), carica: false, vPrima: null, aFine: null, finestra: 0, viva: false,
+    vFino: vicini(vs[0], vs[1], 0.011) ? vs[0] : null, celle: perCella ? 0 : n[0], altra: {punti: b.punti, buchi: b.buchi, nome: chi[1], etichetta: chi[1], colore: true},
+    asse: {nome: parte ? '%' : 'mAh', tacche: parte ? PARTE_TACCHE : MAH_TACCHE, testo: s => String(Math.round(s))},
+    leggi: (p, {s, q, r}) => [quanto(s), chi[0] + ' ' + v(q), chi[1] + ' ' + v(r), q && r ? 'differenza ' + Math.abs(q[1] - r[1]).toFixed(2) + ' V' : ''].filter(Boolean).join(' · '),
+    tabella: p => {
+      const t = el('table', 'tab'), fino = Math.max(a.punti[a.punti.length - 1][0], b.punti[b.punti.length - 1][0]), passo = p.asse.tacche.find(d => fino / d <= 12) || fino;
+      const fila = (voci, tag) => { const r = el('tr'); voci.forEach(x => r.appendChild(el(tag, '', x))); t.appendChild(r); };
+      fila([parte ? 'dell\'etichetta' : 'mAh usciti', chi[0] + ', volt' + (perCella ? ' per cella' : ''), chi[1] + ', volt' + (perCella ? ' per cella' : '')], 'th');
+      for (let s = passo; s < fino; s += passo) fila([Math.round(s) + unita.trim().replace('mAh', ''), ...[a, b].map(z => { const q = puntoA(z.punti, Math.max(s, z.punti[0][0]), z.buchi); return q ? voltTesto(q[1]) : s > z.punti[z.punti.length - 1][0] ? 'già finita' : 'non misurato'; })], 'td');
+      return t;
+    }};
+}
+
+let curveConf = null;
+const confGrafico = riquadroProva(() => curveConf, 'Di una delle due non so i mAh punto per punto.');
+confGrafico.cv.id = 'confCurva';
+$('confCurvaQui').append(confGrafico.sopra, confGrafico.cv, confGrafico.sotto);
+
+function disegnaConfronto() {
+  const voci = daConfrontare(''), trova = c => voci.find(x => x.b.codice === c), x = trova(conf.a), y = trova(conf.b);
+  riempiMenu($('confA'), voci, conf.a); riempiMenu($('confB'), voci, conf.b);
+  $('confNiente').hidden = !!(x && y); $('confTutto').hidden = !(x && y);
+  if (!x || !y) { curveConf = null; return; }
+  y.e = provaPerConfronto(conf.b, x.e) || y.e;                     // se c'è una prova fatta come quella dell'altra, prendo quella
+  const due = [x, y].map(z => { const p = pagella(z.b.codice); return {b: z.b, e: z.e, p: p && (p.e || p.voto === 'guasta') ? p : null, n: serieDi(z.b)}; });      // p = il giudizio della batteria
+  const [titolo, spiega] = inBreve(x, y), box = $('confTabella'), ohm = inBreveOhm(x, y);
+  $('confTitolo').textContent = titolo; $('confSpiega').textContent = [spiega, ohm].filter(Boolean).join(' ');
+  box.replaceChildren();
+  const riga = (nome, fai) => { box.append(el('div', 'materia', nome)); due.forEach(z => { const c = el('div', 'casella'); c.append(...fai(z).filter(Boolean)); box.append(c); }); };
+  const grande = t => el('div', 'v', t), sotto = t => t ? el('div', 'hint', t) : null;
+  due.forEach((z, k) => { const c = el('div', 'casella chi'), s = el('i', k ? 'due' : 'uno'); c.append(s, el('b', '', z.b.codice), el('span', '', [z.b.marca, z.b.modello].filter(Boolean).join(' '))); box.append(c); });
+  riga('Giudizio', z => [el('span', 'badge ' + (z.p ? VOTI[z.p.voto][1] : 'b-idle'), z.p ? nomeVoto(z.p) : 'Senza giudizio'), sotto(!z.p ? 'La scarica non vale come prova: ' + percheNonVale(z.e) + '.' : z.p.voto === 'guasta' ? '' : z.p.prima ? 'rispetto alla sua prima prova' : 'è una stima: ha una prova sola')]);
+  riga('Capacità uscita', z => [grande(mahTesto(z.e.mah)), z.p && z.p.e === z.e && (z.p.prima || z.p.sana) ? pila(z.p) : null, sotto([z.b.capMah > 0 ? ilPer(Math.round(100 * z.e.mah / z.b.capMah)) + ' dei ' + z.b.capMah + ' scritti' : '', z.p && z.p.e === z.e && z.p.prima ? ilPer(Math.round(100 * z.p.parte)) + ' della prima prova' : ''].filter(Boolean).join(', '))]);
+  riga('Quanto frena la corrente', z => [grande(ohmProva(z.e) ? ohmTesto(ohmProva(z.e)) : 'non lo so'), sotto('batteria e contatti insieme')]);
+  if (due.some(z => z.e.wh > 0)) riga('Energia uscita', z => [grande(z.e.wh > 0 ? z.e.wh.toFixed(1) + ' Wh' : 'non la so')]);
+  riga('Partiva da', z => [grande(numero(z.e.vPrima) ? z.e.vPrima.toFixed(2) + ' V' : 'non lo so'), sotto(numero(z.e.vPrima) && z.n > 1 ? (z.e.vPrima / z.n).toFixed(2) + ' per cella' : '')]);
+  riga('La prova', z => [el('div', '', titoloProva(z.e).replace(/^Prova del /, '')), sotto([z.e.durataMs > 0 ? 'durata ' + durataTesto(z.e.durataMs) : '', Number.isFinite(z.e.gradi) ? 'stanza a ' + z.e.gradi + ' °C' : 'gradi della stanza non scritti'].filter(Boolean).join(', '))]);
+  riga('Cosa fare', z => [el('div', '', z.p ? cosaFare(z.p) : 'Serve una scarica completa: batteria piena, poi «Scarica (EBC)» fino allo stacco.')]);
+
+  const capienze = x.b.capMah > 0 && y.b.capMah > 0, diverse = capienze && x.b.capMah !== y.b.capMah, parte = diverse && (conf.parte ?? true);      // con etichette diverse parto dalla percentuale: in mAh la più grande vincerebbe sempre
+  $('confAsse').hidden = !diverse;
+  document.querySelectorAll('#confAsse button').forEach(b => b.classList.toggle('sel', (b.dataset.p === '1') === parte));
+  curveConf = curveAffiancate(x, y, parte);
+  confGrafico.disegna();
+}
+// Le due batterie sono sempre diverse: se scelgo in un menu quella dell'altro, si scambiano.
+[['a', 'b', 'confA'], ['b', 'a', 'confB']].forEach(([qui, la, id]) => $(id).addEventListener('change', () => {
+  const nuova = $(id).value;
+  if (nuova === conf[la]) conf[la] = conf[qui];
+  conf[qui] = nuova; conf.parte = null; disegnaConfronto();
+}));
+document.querySelectorAll('#confAsse button').forEach(b => { b.onclick = () => { conf.parte = b.dataset.p === '1'; disegnaConfronto(); }; });
 
 </script>
 </body>
